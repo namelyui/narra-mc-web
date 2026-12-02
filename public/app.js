@@ -12,6 +12,7 @@
   let hasNodeServer = false;
   let hasCloudDB = false;
   let hasSignalApi = false;
+  let isGuestMode = false;
   let currentUser = null;
   let authMode = 'login';
   let renderer = null;
@@ -41,6 +42,7 @@
   };
 
   function getStore() {
+    if (isGuestMode) return LocalDB;
     if (hasNodeServer) return nodeStore;
     if (hasCloudDB) return CloudDB;
     return LocalDB;
@@ -72,7 +74,13 @@
       const t = setTimeout(() => ctrl.abort(), 1500);
       const r = await fetch('/health', { signal: ctrl.signal });
       clearTimeout(t);
-      hasNodeServer = r.ok;
+      const ct = r.headers.get('content-type') || '';
+      if (r.ok && ct.includes('application/json')) {
+        const d = await r.json().catch(() => null);
+        hasNodeServer = Boolean(d && d.ok === true);
+      } else {
+        hasNodeServer = false;
+      }
     } catch {
       hasNodeServer = false;
     }
@@ -86,7 +94,8 @@
         const t = setTimeout(() => ctrl.abort(), 1500);
         const r = await fetch('/api/signal?action=ping', { signal: ctrl.signal });
         clearTimeout(t);
-        hasSignalApi = r.status === 400 || r.ok;
+        const ct = r.headers.get('content-type') || '';
+        hasSignalApi = ct.includes('application/json') && (r.status === 400 || r.ok);
       } catch {
         hasSignalApi = false;
       }
@@ -118,6 +127,7 @@
     const username = $('auth-username').value.trim();
     const password = $('auth-password').value;
     try {
+      isGuestMode = false;
       const store = getStore();
       const data = authMode === 'login'
         ? await store.login(username, password)
@@ -130,8 +140,25 @@
     }
   });
 
+  $('guest-btn').addEventListener('click', async () => {
+    const errBox = $('auth-error');
+    errBox.classList.add('hidden');
+    try {
+      isGuestMode = true;
+      const typedName = $('auth-username').value.trim();
+      const data = await LocalDB.enterGuest(typedName);
+      currentUser = data.user;
+      await enterLobby();
+    } catch (err) {
+      isGuestMode = false;
+      errBox.textContent = err.message;
+      errBox.classList.remove('hidden');
+    }
+  });
+
   $('logout-btn').addEventListener('click', async () => {
     await getStore().logout().catch(() => {});
+    isGuestMode = false;
     currentUser = null;
     showView('auth-view');
   });
@@ -146,9 +173,11 @@
   async function enterLobby() {
     $('user-name').textContent = currentUser.username;
     $('user-dot').style.background = currentUser.color || '#38bdf8';
-    $('storage-badge').textContent = hasNodeServer
-      ? 'Server Sync'
-      : (hasCloudDB ? 'Cloud Accounts + P2P' : 'On-Device (Free Scale)');
+    $('storage-badge').textContent = isGuestMode
+      ? 'Guest (On-Device + P2P)'
+      : (hasNodeServer
+        ? 'Server Sync'
+        : (hasCloudDB ? 'Cloud Accounts + P2P' : 'On-Device (Free Scale)'));
     $('server-rooms-section').classList.toggle('hidden', !hasNodeServer);
     showView('lobby-view');
     await loadWorlds();
@@ -1030,6 +1059,16 @@
       currentUser = user;
       await enterLobby();
     } catch {
+      try {
+        const g = await LocalDB.me();
+        if (g && g.user && g.user.isGuest) {
+          isGuestMode = true;
+          currentUser = g.user;
+          await enterLobby();
+          return;
+        }
+      } catch {
+      }
       showView('auth-view');
     }
   })();

@@ -160,6 +160,29 @@
     return { user: { id: user.id, username: user.username, color: user.color } };
   }
 
+  async function enterGuest(customName) {
+    let guest = await withStore('kv', 'readonly', (s) => txReq(s, (st) => st.get('guest_user')));
+    const clean = (customName || '').trim().replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20);
+    if (!guest || !guest.user) {
+      const suffix = String(1000 + Math.floor(Math.random() * 9000));
+      guest = {
+        k: 'guest_user',
+        user: {
+          id: 'guest_local',
+          username: clean || `Guest_${suffix}`,
+          color: '#facc15',
+          isGuest: true
+        }
+      };
+      await withStore('kv', 'readwrite', (s) => txReq(s, (st) => st.put(guest)));
+    } else if (clean && clean !== guest.user.username) {
+      guest.user.username = clean;
+      await withStore('kv', 'readwrite', (s) => txReq(s, (st) => st.put(guest)));
+    }
+    await withStore('kv', 'readwrite', (s) => txReq(s, (st) => st.put({ k: 'session', guest: true })));
+    return { user: guest.user };
+  }
+
   async function logout() {
     await withStore('kv', 'readwrite', (s) => txReq(s, (st) => st.delete('session')));
     return { ok: true };
@@ -167,7 +190,13 @@
 
   async function me() {
     const sess = await withStore('kv', 'readonly', (s) => txReq(s, (st) => st.get('session')));
-    if (!sess || !sess.userLower) throw new Error('Not signed in');
+    if (!sess) throw new Error('Not signed in');
+    if (sess.guest) {
+      const guest = await withStore('kv', 'readonly', (s) => txReq(s, (st) => st.get('guest_user')));
+      if (!guest || !guest.user) throw new Error('Not signed in');
+      return { user: guest.user };
+    }
+    if (!sess.userLower) throw new Error('Not signed in');
     const user = await withStore('users', 'readonly', (s) => txReq(s, (st) => st.get(sess.userLower)));
     if (!user) throw new Error('Not signed in');
     return { user: { id: user.id, username: user.username, color: user.color } };
@@ -267,6 +296,7 @@
   global.NarraStorage = {
     register,
     login,
+    enterGuest,
     logout,
     me,
     listWorlds,

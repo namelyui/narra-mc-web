@@ -166,6 +166,22 @@ textarea {
 .btn.full { width: 100%; }
 .btn.sm { padding: 5px 10px; font-size: 0.82rem; }
 
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #8490a6;
+  font-size: 0.82rem;
+}
+
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #2f3749;
+}
+
 .import-label {
   display: inline-block;
   margin: 0;
