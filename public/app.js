@@ -611,6 +611,24 @@
   }
 
   // --- Real Java Minecraft Bridge ---
+  function syncJavaAuthUi() {
+    const mode = $('java-auth').value;
+    const note = $('java-auth-note');
+    const userInput = $('java-user');
+    if (mode === 'microsoft') {
+      note.className = 'info-note';
+      note.textContent = 'For official Java servers — sign in with a Microsoft account that owns Minecraft: Java Edition. Clicking Join gives you a quick code for microsoft.com/link.';
+      userInput.classList.add('hidden');
+    } else {
+      note.className = 'info-note warn';
+      note.textContent = 'For private, LAN, or offline-mode servers (online-mode=false) — no Microsoft login needed. Official Java servers will reject offline login.';
+      userInput.classList.remove('hidden');
+    }
+  }
+
+  $('java-auth').addEventListener('change', syncJavaAuthUi);
+  syncJavaAuthUi();
+
   function setJavaStatus(text, isErr = false) {
     const el = $('java-status');
     el.textContent = text;
@@ -638,6 +656,7 @@
       if (!wsUrl) {
         badge.className = 'badge offline';
         badge.textContent = 'Bridge Offline';
+        setJavaStatus('Host bridge is offline right now — Private Worlds & P2P still work anytime.');
         return;
       }
       const ctrl = new AbortController();
@@ -648,13 +667,16 @@
       if (d && d.ok === true && d.protocol === 'java-mc') {
         badge.className = 'badge online';
         badge.textContent = 'Bridge Online';
+        setJavaStatus('Bridge is online and ready to connect!');
       } else {
         badge.className = 'badge offline';
         badge.textContent = 'Bridge Offline';
+        setJavaStatus('Host bridge is offline right now — Private Worlds & P2P still work anytime.');
       }
     } catch {
       badge.className = 'badge offline';
       badge.textContent = 'Bridge Offline';
+      setJavaStatus('Host bridge is offline right now — Private Worlds & P2P still work anytime.');
     }
   }
 
@@ -697,7 +719,10 @@
     }
     const auth = $('java-auth').value;
     const version = $('java-version').value;
-    const username = ($('java-user').value.trim() || currentUser?.username || 'NarraPlayer')
+    const rawUser = auth === 'microsoft'
+      ? (currentUser?.username || 'NarraPlayer')
+      : ($('java-user').value.trim() || currentUser?.username || 'NarraPlayer');
+    const username = rawUser
       .replace(/[^a-zA-Z0-9_]/g, '')
       .slice(0, 16) || 'NarraPlayer';
 
@@ -812,7 +837,10 @@
           for (const id of msg.ids) sessionRef.remotePlayers.delete(id);
         }
       } else if (msg.type === 'mc_kick' || msg.type === 'mc_error') {
-        const errText = msg.reason || msg.error || 'Disconnected from Java server.';
+        let errText = msg.reason || msg.error || 'Disconnected from Java server.';
+        if (auth === 'offline' && /verify username|invalid session|not authenticated|online mode/i.test(errText)) {
+          errText += ' (Tip: This server requires a Microsoft Minecraft login — switch to "Microsoft Account (Java Server)" and try again.)';
+        }
         $('msa-modal').classList.add('hidden');
         if (sessionRef) {
           sessionRef.addChat('Java MC', errText, '#f87171');

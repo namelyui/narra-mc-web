@@ -742,6 +742,22 @@ textarea {
   gap: 8px;
 }
 
+.info-note {
+  background: rgba(46, 125, 210, 0.14);
+  border: 1px solid #355a87;
+  color: #b8d8ff;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 0.78rem;
+  line-height: 1.38;
+}
+
+.info-note.warn {
+  background: rgba(217, 152, 46, 0.14);
+  border-color: #7a5c28;
+  color: #f6d594;
+}
+
 .msa-code-box {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 1.5rem;
