@@ -1,8 +1,12 @@
 (function () {
   'use strict';
 
-  const { BLOCKS, HOTBAR_BLOCKS, INVENTORY_BLOCKS, VoxelWorld, PlayerPhysics } = window.NarraWorld;
+  const {
+    BLOCKS, HOTBAR_BLOCKS, INVENTORY_BLOCKS, RECIPES,
+    getItemDef, computeBreakInfo, VoxelWorld, PlayerPhysics
+  } = window.NarraWorld;
   const { VoxelRenderer } = window.NarraEngine;
+  const SoundFX = window.NarraAudio;
   const LocalDB = window.NarraStorage;
   const CloudDB = window.NarraSupabase;
   const { P2PHost, P2PClient } = window.NarraP2P;
@@ -15,7 +19,8 @@
     resScale: 1.0,
     fastLeaves: false,
     sensitivity: 0.16,
-    fov: 75
+    fov: 75,
+    soundEnabled: true
   };
 
   function loadSettings() {
@@ -36,6 +41,7 @@
   }
 
   const settings = loadSettings();
+  SoundFX?.setEnabled(settings.soundEnabled !== false);
 
   let hasNodeServer = false;
   let hasCloudDB = false;
@@ -388,10 +394,11 @@
     e.preventDefault();
     const name = $('new-world-name').value.trim() || 'My World';
     const seed = $('new-world-seed').value.trim();
+    const gameMode = $('new-world-mode').value || 'survival';
     const { world } = await getStore().createWorld(name, seed);
     $('new-world-name').value = '';
     $('new-world-seed').value = '';
-    await startPrivateWorld(world.id);
+    await startPrivateWorld(world.id, gameMode);
   });
 
   $('join-room-form').addEventListener('submit', (e) => {
@@ -592,7 +599,19 @@
   }
 
   // --- Private World & Server WebSocket Launchers ---
-  async function startPrivateWorld(worldId) {
+  function normalizeSavedInventory(raw) {
+    const out = new Array(36).fill(null);
+    if (!Array.isArray(raw)) return out;
+    for (let i = 0; i < 36; i++) {
+      const s = raw[i];
+      if (s && Number.isFinite(Number(s.id)) && Number(s.count) > 0 && getItemDef(Number(s.id))) {
+        out[i] = { id: Number(s.id), count: Number(s.count) | 0 };
+      }
+    }
+    return out;
+  }
+
+  async function startPrivateWorld(worldId, initialMode = null) {
     const { world: saved } = await getStore().getWorld(worldId);
     const world = new VoxelWorld(saved.seed, saved.edits || {});
     world.dayTime = typeof saved.dayTime === 'number' ? saved.dayTime : 6000;
@@ -607,10 +626,17 @@
       const sp = world.findSafeSpawn();
       player.x = sp.x; player.y = sp.y; player.z = sp.z;
     }
+    const gameMode = initialMode || saved.player?.gameMode || 'survival';
+    const health = typeof saved.player?.health === 'number' ? saved.player.health : 20;
+    const inventory = normalizeSavedInventory(saved.player?.inventory);
+    if (gameMode === 'creative') player.flying = false;
     world.pregenerateAround(player.x, player.z, 2);
 
     launchGame({
       mode: 'private',
+      gameMode,
+      health,
+      inventory,
       worldId,
       label: `World: ${saved.name}`,
       world,
@@ -1085,11 +1111,15 @@
 
     const session = {
       ...cfg,
+      gameMode: cfg.gameMode || 'creative',
+      health: typeof cfg.health === 'number' ? cfg.health : 20,
+      inventory: Array.isArray(cfg.inventory) ? cfg.inventory : new Array(36).fill(null),
       hotbar: HOTBAR_BLOCKS.slice(),
       remotePlayers: cfg.remotePlayers || new Map(),
       paused: false,
       invOpen: false,
       chatOpen: false,
+      dead: false,
       showDebug: false,
       hideHud: false,
       running: true,
@@ -1109,12 +1139,21 @@
     renderer.setOptions({ fov: settings.fov, fastLeaves: settings.fastLeaves }, session.world);
 
     let invHoveredBlockId = null;
+    let selectedSurvSlot = null;
+    let mineState = null;
+    let touchMining = false;
     let mouseHeld = null;
     let mouseHoldTimer = 0;
     let lastSpaceTap = 0;
     let lastWTap = 0;
     let sprintLatch = false;
     let ctrlHeld = false;
+
+    const resetMine = () => {
+      mineState = null;
+      $('mine-bar').classList.add('hidden');
+      $('mine-bar-fill').style.width = '0%';
+    };
 
     const clearInputs = () => {
       keys.forward = keys.back = keys.left = keys.right = false;
@@ -1123,6 +1162,8 @@
       ctrlHeld = false;
       mouseHeld = null;
       mouseHoldTimer = 0;
+      touchMining = false;
+      resetMine();
       $('tab-players').classList.add('hidden');
     };
 
@@ -1132,14 +1173,45 @@
       $('top-right-btns').classList.toggle('hidden', hidden);
       $('hotbar-wrap').classList.toggle('hidden', hidden);
       $('chat-area').classList.toggle('hidden', hidden && !session.chatOpen);
-      $('crosshair').classList.toggle('hidden', hidden || session.paused || session.invOpen || session.chatOpen);
+      $('crosshair').classList.toggle('hidden', hidden || session.paused || session.invOpen || session.chatOpen || session.dead);
     };
 
     const syncTouchVisibility = () => {
       const active = isTouchActive();
-      $('touch-controls').classList.toggle('hidden', !active || session.paused || session.invOpen || session.chatOpen);
+      $('touch-controls').classList.toggle('hidden', !active || session.paused || session.invOpen || session.chatOpen || session.dead);
       $('btn-down').classList.toggle('hidden', !session.player.flying);
+      $('btn-fly').classList.toggle('hidden', session.gameMode === 'survival');
     };
+
+    function getHeldItemId() {
+      if (session.gameMode === 'survival') {
+        return session.inventory[session.player.selectedSlot]?.id || 0;
+      }
+      return session.hotbar[session.player.selectedSlot] || 0;
+    }
+
+    function renderHealthBar() {
+      const bar = $('health-bar');
+      const isSurv = session.gameMode === 'survival';
+      bar.classList.toggle('hidden', !isSurv);
+      if (!isSurv) return;
+      bar.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const h = document.createElement('span');
+        const hpForHeart = session.health - i * 2;
+        h.className = 'heart' + (hpForHeart >= 2 ? '' : (hpForHeart === 1 ? ' half' : ' empty'));
+        bar.appendChild(h);
+      }
+    }
+
+    function refreshHotbarUi() {
+      if (session.gameMode === 'survival') {
+        buildHotbarDom(session.inventory.slice(0, 9), true);
+      } else {
+        buildHotbarDom(session.hotbar, false);
+      }
+      updateHotbarDom(session.player.selectedSlot);
+    }
 
     function updateHotbarDom(slot) {
       session.player.selectedSlot = slot;
@@ -1147,16 +1219,172 @@
       for (let i = 0; i < slots.length; i++) {
         slots[i].classList.toggle('active', i === slot);
       }
-      const b = BLOCKS[session.hotbar[slot]];
-      $('hotbar-label').textContent = b ? b.name : 'Block';
+      const heldId = getHeldItemId();
+      const def = getItemDef(heldId);
+      $('hotbar-label').textContent = def ? def.name : (session.gameMode === 'survival' ? 'Hand' : 'Block');
       if (session.javaWs && session.javaWs.readyState === 1) {
         session.javaWs.send(JSON.stringify({ type: 'slot', slot }));
       }
       refreshInventoryHighlight();
     }
 
+    function countInventoryItem(itemId) {
+      let total = 0;
+      for (const s of session.inventory) {
+        if (s && s.id === itemId) total += s.count;
+      }
+      return total;
+    }
+
+    function addToInventory(itemId, qty) {
+      const def = getItemDef(itemId);
+      if (!def || qty <= 0) return false;
+      const maxStack = def.maxStack || 64;
+      let rem = qty;
+
+      if (maxStack > 1) {
+        for (let i = 0; i < 36 && rem > 0; i++) {
+          const s = session.inventory[i];
+          if (s && s.id === itemId && s.count < maxStack) {
+            const take = Math.min(rem, maxStack - s.count);
+            s.count += take;
+            rem -= take;
+          }
+        }
+      }
+      for (let i = 0; i < 36 && rem > 0; i++) {
+        if (!session.inventory[i]) {
+          const take = Math.min(rem, maxStack);
+          session.inventory[i] = { id: itemId, count: take };
+          rem -= take;
+        }
+      }
+      refreshHotbarUi();
+      if (session.invOpen && session.gameMode === 'survival') renderSurvivalInventory();
+      return rem < qty;
+    }
+
+    function canCraftRecipe(recipe) {
+      return recipe.in.every(([id, reqQty]) => countInventoryItem(id) >= reqQty);
+    }
+
+    function craftRecipe(recipe) {
+      if (!canCraftRecipe(recipe)) return;
+      for (const [reqId, reqQty] of recipe.in) {
+        let need = reqQty;
+        for (let i = 0; i < 36 && need > 0; i++) {
+          const s = session.inventory[i];
+          if (!s || s.id !== reqId) continue;
+          const take = Math.min(need, s.count);
+          s.count -= take;
+          need -= take;
+          if (s.count <= 0) session.inventory[i] = null;
+        }
+      }
+      addToInventory(recipe.out, recipe.count);
+      SoundFX?.playCraft();
+      renderSurvivalInventory();
+    }
+
+    function handleSurvivalSlotClick(idx) {
+      if (selectedSurvSlot === null) {
+        selectedSurvSlot = idx;
+      } else if (selectedSurvSlot === idx) {
+        selectedSurvSlot = null;
+      } else {
+        const a = session.inventory[selectedSurvSlot];
+        const b = session.inventory[idx];
+        const aDef = a ? getItemDef(a.id) : null;
+        if (a && b && a.id === b.id && (aDef?.maxStack || 64) > 1) {
+          const space = (aDef?.maxStack || 64) - b.count;
+          const move = Math.min(space, a.count);
+          b.count += move;
+          a.count -= move;
+          if (a.count <= 0) session.inventory[selectedSurvSlot] = null;
+        } else {
+          session.inventory[selectedSurvSlot] = b || null;
+          session.inventory[idx] = a || null;
+        }
+        selectedSurvSlot = null;
+        refreshHotbarUi();
+      }
+      renderSurvivalInventory();
+    }
+
+    function renderSurvivalInventory() {
+      const icons = renderer.getHotbarIcons();
+      const renderRange = (el, start, end) => {
+        el.innerHTML = '';
+        for (let i = start; i < end; i++) {
+          const s = session.inventory[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'surv-slot' + (selectedSurvSlot === i ? ' selected' : '');
+          if (s) {
+            const def = getItemDef(s.id);
+            const img = document.createElement('img');
+            img.src = icons[s.id] || '';
+            img.alt = def?.name || 'Item';
+            btn.appendChild(img);
+            if (s.count > 1) {
+              const q = document.createElement('span');
+              q.className = 'qty';
+              q.textContent = String(s.count);
+              btn.appendChild(q);
+            }
+            btn.onmouseenter = () => {
+              $('inv-hover-name').textContent = `${def?.name || 'Item'} (x${s.count})`;
+            };
+          } else {
+            btn.onmouseenter = () => {
+              $('inv-hover-name').textContent = 'Empty slot';
+            };
+          }
+          btn.onclick = () => handleSurvivalSlotClick(i);
+          el.appendChild(btn);
+        }
+      };
+
+      renderRange($('surv-backpack-grid'), 9, 36);
+      renderRange($('surv-hotbar-grid'), 0, 9);
+
+      const recBox = $('recipe-list');
+      recBox.innerHTML = '';
+      for (const r of RECIPES) {
+        const outDef = getItemDef(r.out);
+        if (!outDef) continue;
+        const ok = canCraftRecipe(r);
+        const row = document.createElement('div');
+        row.className = 'recipe-row' + (ok ? ' can-craft' : '');
+
+        const info = document.createElement('div');
+        info.className = 'recipe-info';
+        const img = document.createElement('img');
+        img.src = icons[r.out] || '';
+        img.alt = outDef.name;
+        const txt = document.createElement('div');
+        const title = document.createElement('strong');
+        title.style.fontSize = '12px';
+        title.textContent = `${r.count > 1 ? r.count + '× ' : ''}${outDef.name}`;
+        const reqs = document.createElement('small');
+        reqs.textContent = r.in.map(([id, n]) => `${n}× ${getItemDef(id)?.name || id}`).join(' + ');
+        txt.append(title, reqs);
+        info.append(img, txt);
+
+        const craftBtn = document.createElement('button');
+        craftBtn.type = 'button';
+        craftBtn.className = 'btn sm ' + (ok ? 'green' : 'ghost');
+        craftBtn.textContent = 'Craft';
+        craftBtn.disabled = !ok;
+        craftBtn.onclick = () => craftRecipe(r);
+
+        row.append(info, craftBtn);
+        recBox.appendChild(row);
+      }
+    }
+
     function refreshInventoryHighlight() {
-      const activeId = session.hotbar[session.player.selectedSlot];
+      const activeId = getHeldItemId();
       const items = $('inv-grid').children;
       for (let i = 0; i < items.length; i++) {
         items[i].classList.toggle('equipped', Number(items[i].dataset.blockId) === activeId);
@@ -1165,12 +1393,37 @@
 
     function equipBlockToSlot(blockId, slotIdx) {
       if (!BLOCKS[blockId] || blockId === 0) return;
+      if (session.gameMode === 'survival') {
+        const found = session.inventory.findIndex((s) => s && s.id === blockId);
+        if (found < 0) return;
+        const tmp = session.inventory[slotIdx];
+        session.inventory[slotIdx] = session.inventory[found];
+        session.inventory[found] = tmp || null;
+        refreshHotbarUi();
+        updateHotbarDom(slotIdx);
+        return;
+      }
       session.hotbar[slotIdx] = blockId;
-      buildHotbarDom(session.hotbar);
+      refreshHotbarUi();
       updateHotbarDom(slotIdx);
     }
 
-    buildHotbarDom(session.hotbar);
+    function applyGameMode(nextMode) {
+      session.gameMode = nextMode === 'survival' ? 'survival' : 'creative';
+      resetMine();
+      if (session.gameMode === 'survival') {
+        session.player.flying = false;
+      }
+      $('pause-gamemode').value = session.gameMode;
+      $('mobile-inv-btn').textContent = session.gameMode === 'survival' ? 'Bag/Craft' : 'Blocks';
+      $('hud-banner').textContent = isTouchActive()
+        ? `${cfg.label} (${session.gameMode === 'survival' ? 'Survival' : 'Creative'}) | Drag right to look`
+        : `${cfg.label} (${session.gameMode === 'survival' ? 'Survival' : 'Creative'}) | E ${session.gameMode === 'survival' ? 'Bag/Craft' : 'Blocks'} | 1-9 Slot | Q Pick`;
+      renderHealthBar();
+      refreshHotbarUi();
+      syncTouchVisibility();
+    }
+
     buildInventoryDom(
       (blockId) => {
         equipBlockToSlot(blockId, session.player.selectedSlot);
@@ -1181,12 +1434,10 @@
         $('inv-hover-name').textContent = BLOCKS[blockId]?.name || 'Block';
       }
     );
+    applyGameMode(session.gameMode);
 
     $('chat-log').innerHTML = '';
     $('pause-title').textContent = cfg.label;
-    $('hud-banner').textContent = isTouchActive()
-      ? `${cfg.label} | Drag right side to look`
-      : `${cfg.label} | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint | Q Pick`;
 
     const resize = () => {
       const scale = settings.resScale || 1.0;
@@ -1196,6 +1447,9 @@
     resize();
 
     function syncPauseControls() {
+      $('pause-gamemode-wrap').classList.toggle('hidden', session.mode !== 'private');
+      $('pause-gamemode').value = session.gameMode;
+      $('pause-sound').value = settings.soundEnabled === false ? 'off' : 'on';
       $('pause-render-dist').value = String(settings.renderDist);
       $('pause-res-scale').value = String(settings.resScale);
       $('pause-graphics').value = settings.fastLeaves ? 'fast' : 'fancy';
@@ -1207,6 +1461,7 @@
     syncPauseControls();
 
     function setPaused(val) {
+      if (session.dead) val = false;
       session.paused = val;
       if (val) {
         session.invOpen = false;
@@ -1217,7 +1472,7 @@
       $('pause-overlay').classList.toggle('hidden', !val);
       syncHudVisibility();
       syncTouchVisibility();
-      if (!val && !session.chatOpen && !session.invOpen && !isTouchActive()) {
+      if (!val && !session.chatOpen && !session.invOpen && !session.dead && !isTouchActive()) {
         canvas.requestPointerLock?.();
       } else if (document.pointerLockElement === canvas) {
         document.exitPointerLock?.();
@@ -1225,15 +1480,23 @@
     }
 
     function setInventoryOpen(val) {
+      if (session.dead) return;
       session.invOpen = val;
+      const isSurv = session.gameMode === 'survival';
+      $('inv-creative-pane').classList.toggle('hidden', isSurv);
+      $('inv-survival-pane').classList.toggle('hidden', !isSurv);
+      $('inv-title').textContent = isSurv ? 'Backpack & Crafting' : `All Blocks (${INVENTORY_BLOCKS.length})`;
       if (val) {
         session.paused = false;
         $('pause-overlay').classList.add('hidden');
         clearInputs();
-        refreshInventoryHighlight();
+        selectedSurvSlot = null;
+        if (isSurv) renderSurvivalInventory();
+        else refreshInventoryHighlight();
       } else {
         invHoveredBlockId = null;
-        $('inv-hover-name').textContent = 'Click a block to equip';
+        selectedSurvSlot = null;
+        $('inv-hover-name').textContent = 'Click to select';
       }
       $('inventory-overlay').classList.toggle('hidden', !val);
       syncHudVisibility();
@@ -1257,6 +1520,12 @@
       if (!hit.hit) return;
       const b = BLOCKS[hit.blockId];
       if (!b || b.id === 0 || b.id === 12) return;
+      if (session.gameMode === 'survival') {
+        const hotIdx = session.inventory.slice(0, 9).findIndex((s) => s && s.id === b.id);
+        if (hotIdx >= 0) updateHotbarDom(hotIdx);
+        else equipBlockToSlot(b.id, session.player.selectedSlot);
+        return;
+      }
       const existingIdx = session.hotbar.indexOf(b.id);
       if (existingIdx >= 0) {
         updateHotbarDom(existingIdx);
@@ -1282,7 +1551,9 @@
         dir.x, dir.y, dir.z, 5.0
       );
       if (!hit.hit || hit.y <= 0) return;
+      const b = BLOCKS[hit.blockId];
       session.world.setBlock(hit.x, hit.y, hit.z, 0, true);
+      SoundFX?.playBreak(b?.mat);
       if (session.mode === 'private') {
         session.pendingEdits[`${hit.x},${hit.y},${hit.z}`] = 0;
       } else if (session.javaWs && session.javaWs.readyState === 1) {
@@ -1297,6 +1568,18 @@
     }
 
     function placeTargetBlock() {
+      let placeId;
+      let survSlot = null;
+      if (session.gameMode === 'survival') {
+        survSlot = session.inventory[session.player.selectedSlot];
+        if (!survSlot || survSlot.id >= 100 || survSlot.count <= 0) return;
+        placeId = survSlot.id;
+      } else {
+        placeId = session.hotbar[session.player.selectedSlot];
+      }
+      const placeBlock = BLOCKS[placeId];
+      if (!placeBlock || placeBlock.id === 0) return;
+
       const dir = session.player.getLookDir();
       const hit = session.world.raycast(
         session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
@@ -1307,12 +1590,17 @@
       const ty = hit.y + hit.ny;
       const tz = hit.z + hit.nz;
       if (ty < 1 || ty >= 128) return;
-      const placeId = session.hotbar[session.player.selectedSlot];
-      const placeBlock = BLOCKS[placeId];
-      if (placeBlock && placeBlock.solid && session.player.wouldBlockOverlap(tx, ty, tz)) return;
+      if (placeBlock.solid && session.player.wouldBlockOverlap(tx, ty, tz)) return;
       const existing = session.world.getBlock(tx, ty, tz);
       if (existing !== 0 && !(BLOCKS[existing] && BLOCKS[existing].liquid)) return;
+
       session.world.setBlock(tx, ty, tz, placeId, true);
+      SoundFX?.playPlace(placeBlock.mat);
+      if (session.gameMode === 'survival' && survSlot) {
+        survSlot.count--;
+        if (survSlot.count <= 0) session.inventory[session.player.selectedSlot] = null;
+        refreshHotbarUi();
+      }
       if (session.mode === 'private') {
         session.pendingEdits[`${tx},${ty},${tz}`] = placeId;
       } else if (session.javaWs && session.javaWs.readyState === 1) {
@@ -1334,7 +1622,10 @@
         dayTime: session.world.dayTime,
         player: {
           x: session.player.x, y: session.player.y, z: session.player.z,
-          yaw: session.player.yaw, pitch: session.player.pitch
+          yaw: session.player.yaw, pitch: session.player.pitch,
+          gameMode: session.gameMode,
+          health: session.health,
+          inventory: session.inventory
         },
         edits
       };
@@ -1448,11 +1739,19 @@
       el.addEventListener('mousedown', onDown);
       if (onUp) el.addEventListener('mouseup', onUp);
     };
-    bindHoldBtn($('btn-break'), breakTargetBlock);
+    bindHoldBtn(
+      $('btn-break'),
+      () => {
+        if (session.gameMode === 'survival') touchMining = true;
+        else breakTargetBlock();
+      },
+      () => { touchMining = false; }
+    );
     bindHoldBtn($('btn-place'), placeTargetBlock);
     bindHoldBtn($('btn-jump'), () => { keys.jump = true; }, () => { keys.jump = false; });
     bindHoldBtn($('btn-down'), () => { keys.sneak = true; }, () => { keys.sneak = false; });
     $('btn-fly').onclick = () => {
+      if (session.gameMode === 'survival') return;
       session.player.flying = !session.player.flying;
       syncTouchVisibility();
     };
@@ -1502,18 +1801,19 @@
         session.running &&
         !session.chatOpen &&
         !session.invOpen &&
+        !session.dead &&
         !session.paused
       ) {
         setPaused(true);
       }
     };
     const onMouseMove = (e) => {
-      if (document.pointerLockElement !== canvas || session.paused || session.invOpen || session.chatOpen) return;
+      if (document.pointerLockElement !== canvas || session.paused || session.invOpen || session.chatOpen || session.dead) return;
       const sens = settings.sensitivity || 0.16;
       session.player.addLook(e.movementX * sens, e.movementY * sens);
     };
     const onMouseDown = (e) => {
-      if (!session.running || session.paused || session.invOpen || session.chatOpen || isTouchActive()) return;
+      if (!session.running || session.paused || session.invOpen || session.chatOpen || session.dead || isTouchActive()) return;
       if (document.pointerLockElement !== canvas) {
         canvas.requestPointerLock?.();
         return;
@@ -1524,7 +1824,9 @@
         return;
       }
       if (e.button === 0) {
-        breakTargetBlock();
+        if (session.gameMode !== 'survival') {
+          breakTargetBlock();
+        }
         mouseHeld = 0;
         mouseHoldTimer = 0.18;
       } else if (e.button === 2) {
@@ -1537,6 +1839,7 @@
       if (e.button === mouseHeld) {
         mouseHeld = null;
         mouseHoldTimer = 0;
+        if (e.button === 0) resetMine();
       }
     };
     const onWheel = (e) => {
@@ -1605,15 +1908,17 @@
         keys.back = true;
       } else if (e.code === 'KeyA') {
         keys.left = true;
-      } else if (e.code === 'KeyD') {
+      } else if (e.code === 'D' || e.code === 'KeyD') {
         keys.right = true;
       } else if (e.code === 'Space') {
         e.preventDefault();
         if (!e.repeat) {
           const now = performance.now();
           if (now - lastSpaceTap <= 280) {
-            session.player.flying = !session.player.flying;
-            syncTouchVisibility();
+            if (session.gameMode !== 'survival') {
+              session.player.flying = !session.player.flying;
+              syncTouchVisibility();
+            }
             lastSpaceTap = 0;
           } else {
             lastSpaceTap = now;
@@ -1626,8 +1931,12 @@
         ctrlHeld = true;
         keys.sprint = true;
       } else if (e.code === 'KeyF') {
-        session.player.flying = !session.player.flying;
-        syncTouchVisibility();
+        if (session.gameMode === 'survival') {
+          session.addChat('Survival', 'Fly is disabled in Survival. Use /gm c for Creative.', '#facc15');
+        } else {
+          session.player.flying = !session.player.flying;
+          syncTouchVisibility();
+        }
       } else if (e.code === 'KeyE' || e.code === 'KeyB') {
         e.preventDefault();
         setInventoryOpen(true);
@@ -1697,9 +2006,19 @@
           session.world.dayTime = 18000;
           session.addChat('World', 'Time set to night', '#facc15');
         } else if (text === '/fly') {
-          session.player.flying = !session.player.flying;
-          syncTouchVisibility();
-          session.addChat('World', `Fly: ${session.player.flying ? 'ON' : 'OFF'}`, '#facc15');
+          if (session.gameMode === 'survival') {
+            session.addChat('Survival', 'Fly is disabled in Survival. Use /gamemode creative first.', '#f87171');
+          } else {
+            session.player.flying = !session.player.flying;
+            syncTouchVisibility();
+            session.addChat('World', `Fly: ${session.player.flying ? 'ON' : 'OFF'}`, '#facc15');
+          }
+        } else if (text === '/gamemode survival' || text === '/gm s' || text === '/gm 0') {
+          applyGameMode('survival');
+          session.addChat('World', 'Game Mode: Survival', '#4ade80');
+        } else if (text === '/gamemode creative' || text === '/gm c' || text === '/gm 1') {
+          applyGameMode('creative');
+          session.addChat('World', 'Game Mode: Creative', '#38bdf8');
         } else if (text === '/spawn') {
           const sp = session.world.findSafeSpawn();
           session.player.x = sp.x; session.player.y = sp.y; session.player.z = sp.z; session.player.vy = 0;
@@ -1713,7 +2032,7 @@
             session.addChat('World', 'Usage: /tp x y z', '#f87171');
           }
         } else if (text === '/help') {
-          session.addChat('World', 'Commands: /time day, /time night, /fly, /spawn, /tp x y z', '#facc15');
+          session.addChat('World', 'Commands: /gm s, /gm c, /time day, /time night, /fly, /spawn, /tp x y z', '#facc15');
         } else {
           session.addChat(currentUser.username, text, currentUser.color);
         }
@@ -1753,11 +2072,35 @@
       window.removeEventListener('blur', onWindowBlur);
       $('chat-form').removeEventListener('submit', onChatSubmit);
       $('inventory-overlay').classList.add('hidden');
+      $('death-overlay').classList.add('hidden');
+      $('mine-bar').classList.add('hidden');
       $('tab-players').classList.add('hidden');
       if (document.pointerLockElement === canvas) document.exitPointerLock?.();
       gameSession = null;
       await enterLobby();
     }
+
+    $('pause-gamemode').onchange = (e) => {
+      if (session.mode === 'private') applyGameMode(e.target.value);
+    };
+    $('pause-sound').onchange = (e) => {
+      settings.soundEnabled = e.target.value !== 'off';
+      SoundFX?.setEnabled(settings.soundEnabled);
+      saveSettings(settings);
+    };
+    $('respawn-btn').onclick = () => {
+      session.dead = false;
+      session.health = 20;
+      const sp = session.world.findSafeSpawn();
+      session.player.x = sp.x; session.player.y = sp.y; session.player.z = sp.z;
+      session.player.vy = 0; session.player.fallStartY = null;
+      $('death-overlay').classList.add('hidden');
+      renderHealthBar();
+      syncHudVisibility();
+      syncTouchVisibility();
+      if (!isTouchActive()) canvas.requestPointerLock?.();
+    };
+    $('death-exit-btn').onclick = exitToLobby;
 
     $('pause-render-dist').onchange = (e) => {
       settings.renderDist = Number(e.target.value) || 4;
@@ -1818,13 +2161,27 @@
       fpsClock += dt;
       if (fpsClock >= 1.0) { fps = fpsFrames; fpsFrames = 0; fpsClock -= 1.0; }
 
-      if (!session.paused && !session.invOpen && !session.chatOpen) {
+      if (!session.paused && !session.invOpen && !session.chatOpen && !session.dead) {
         session.player.update(dt, session.world, keys);
+        if (session.gameMode === 'survival' && session.player.lastFallDamage > 0) {
+          session.health = Math.max(0, session.health - session.player.lastFallDamage);
+          SoundFX?.playHurt();
+          renderHealthBar();
+          if (session.health <= 0) {
+            session.dead = true;
+            clearInputs();
+            $('death-msg').textContent = 'You hit the ground too hard.';
+            $('death-overlay').classList.remove('hidden');
+            syncHudVisibility();
+            syncTouchVisibility();
+            if (document.pointerLockElement === canvas) document.exitPointerLock?.();
+          }
+        }
         if (mouseHeld !== null && document.pointerLockElement === canvas) {
           mouseHoldTimer -= dt;
           if (mouseHoldTimer <= 0) {
             mouseHoldTimer = 0.18;
-            if (mouseHeld === 0) breakTargetBlock();
+            if (mouseHeld === 0 && session.gameMode !== 'survival') breakTargetBlock();
             else if (mouseHeld === 2) placeTargetBlock();
           }
         }
@@ -1868,7 +2225,62 @@
         dir.x, dir.y, dir.z, 5.0
       );
 
-      renderer.render(session.world, session.player, rd, hit, session.remotePlayers);
+      if (session.gameMode === 'survival' && !session.paused && !session.invOpen && !session.chatOpen && !session.dead) {
+        const miningActive = (mouseHeld === 0 && (document.pointerLockElement === canvas || isTouchActive())) || touchMining;
+        if (miningActive && hit.hit && hit.y > 0) {
+          const heldId = getHeldItemId();
+          if (
+            !mineState ||
+            mineState.x !== hit.x ||
+            mineState.y !== hit.y ||
+            mineState.z !== hit.z ||
+            mineState.heldId !== heldId
+          ) {
+            const info = computeBreakInfo(hit.blockId, heldId);
+            if (!Number.isFinite(info.duration)) {
+              resetMine();
+            } else {
+              mineState = {
+                x: hit.x, y: hit.y, z: hit.z, blockId: hit.blockId, heldId,
+                elapsed: 0, duration: info.duration, canHarvest: info.canHarvest,
+                dropId: info.dropId, progress: 0, hitClock: 0.12
+              };
+            }
+          }
+          if (mineState) {
+            mineState.elapsed += dt;
+            mineState.progress = Math.min(1, mineState.elapsed / mineState.duration);
+            mineState.hitClock -= dt;
+            if (mineState.hitClock <= 0) {
+              mineState.hitClock = 0.22;
+              SoundFX?.playHit(BLOCKS[mineState.blockId]?.mat);
+            }
+            $('mine-bar').classList.remove('hidden');
+            $('mine-bar-fill').style.width = `${Math.round(mineState.progress * 100)}%`;
+
+            if (mineState.elapsed >= mineState.duration) {
+              session.world.setBlock(mineState.x, mineState.y, mineState.z, 0, true);
+              if (session.mode === 'private') {
+                session.pendingEdits[`${mineState.x},${mineState.y},${mineState.z}`] = 0;
+              }
+              SoundFX?.playBreak(BLOCKS[mineState.blockId]?.mat);
+              if (mineState.canHarvest && mineState.dropId > 0) {
+                addToInventory(mineState.dropId, 1);
+                SoundFX?.playPickup();
+              } else if (!mineState.canHarvest) {
+                session.addChat('Survival', `Need a Pickaxe to harvest ${BLOCKS[mineState.blockId]?.name || 'this block'}!`, '#facc15');
+              }
+              resetMine();
+            }
+          }
+        } else {
+          resetMine();
+        }
+      } else if (mineState) {
+        resetMine();
+      }
+
+      renderer.render(session.world, session.player, rd, hit, session.remotePlayers, mineState);
 
       if (session.showDebug) {
         const targetName = hit.hit && BLOCKS[hit.blockId] ? BLOCKS[hit.blockId].name : 'None';
@@ -1886,20 +2298,32 @@
     return session;
   }
 
-  function buildHotbarDom(hotbar) {
+  function buildHotbarDom(hotbar, isSurvival = false) {
     const bar = $('hotbar');
     bar.innerHTML = '';
     const icons = renderer.getHotbarIcons();
     const list = hotbar || HOTBAR_BLOCKS;
-    list.forEach((id, idx) => {
+    list.forEach((entry, idx) => {
+      const id = isSurvival ? (entry ? entry.id : 0) : entry;
+      const count = isSurvival && entry ? entry.count : 0;
       const slot = document.createElement('div');
       slot.className = 'slot' + (idx === 0 ? ' active' : '');
       const num = document.createElement('span');
       num.textContent = String(idx + 1);
-      const img = document.createElement('img');
-      img.src = icons[id] || '';
-      img.alt = BLOCKS[id]?.name || 'Block';
-      slot.append(num, img);
+      slot.appendChild(num);
+      if (id > 0) {
+        const def = getItemDef(id);
+        const img = document.createElement('img');
+        img.src = icons[id] || '';
+        img.alt = def?.name || 'Item';
+        slot.appendChild(img);
+        if (count > 1) {
+          const qty = document.createElement('span');
+          qty.className = 'qty';
+          qty.textContent = String(count);
+          slot.appendChild(qty);
+        }
+      }
       bar.appendChild(slot);
     });
   }

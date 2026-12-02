@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const { BLOCKS, CHUNK_W, CHUNK_H } = global.NarraWorld;
+  const { BLOCKS, ITEMS, CHUNK_W, CHUNK_H } = global.NarraWorld;
 
   const TILE_NAMES = [
     'grass_top', 'grass_side', 'dirt', 'stone', 'cobble', 'planks',
@@ -10,7 +10,8 @@
     'stone_bricks', 'birch_planks', 'dark_planks', 'birch_log_side', 'birch_log_top',
     'gravel', 'clay', 'sandstone_top', 'sandstone_side', 'obsidian',
     'glowstone', 'gold_block', 'diamond_block',
-    'wool_red', 'wool_blue', 'wool_green', 'wool_white', 'ice'
+    'wool_red', 'wool_blue', 'wool_green', 'wool_white', 'ice',
+    'coal_ore', 'iron_ore', 'diamond_ore', 'crafting_top', 'crafting_side'
   ];
 
   function createProceduralAtlas() {
@@ -175,6 +176,33 @@
             if ((x === 3 || x === 6 || x === 9 || x === 12) && y >= 5 + (x % 3)) {
               r = 82 + n; g = 156 + n; b = 58 + n; a = 255;
             }
+          } else if (name === 'coal_ore' || name === 'iron_ore' || name === 'diamond_ore') {
+            const v = 132 + n;
+            r = v; g = v + 2; b = v + 5;
+            const speck = ((x >= 3 && x <= 5 && y >= 3 && y <= 5) ||
+                           (x >= 10 && x <= 12 && y >= 4 && y <= 6) ||
+                           (x >= 4 && x <= 6 && y >= 10 && y <= 12) ||
+                           (x >= 9 && x <= 11 && y >= 10 && y <= 12)) && hash(x, y, 31) > 70;
+            if (speck) {
+              if (name === 'coal_ore') { r = 34; g = 36; b = 40; }
+              else if (name === 'iron_ore') { r = 216; g = 180; b = 148; }
+              else { r = 68; g = 232; b = 226; }
+            }
+          } else if (name === 'crafting_top') {
+            const rim = x === 0 || y === 0 || x === 15 || y === 15;
+            const gridLine = (x === 5 || x === 10 || y === 5 || y === 10) && x > 1 && x < 14 && y > 1 && y < 14;
+            const delta = rim ? -34 : (gridLine ? -45 : (n >> 1));
+            r = 166 + delta; g = 122 + delta; b = 74 + delta;
+          } else if (name === 'crafting_side') {
+            const rim = x === 0 || y === 0 || x === 15 || y === 15;
+            const toolSaw = x >= 4 && x <= 6 && y >= 4 && y <= 11;
+            const toolHammer = x >= 10 && x <= 12 && y >= 5 && y <= 11;
+            if (toolSaw || toolHammer) {
+              r = 156; g = 166; b = 178;
+            } else {
+              const delta = rim ? -30 : (y === 4 ? -22 : (n >> 1));
+              r = 168 + delta; g = 126 + delta; b = 78 + delta;
+            }
           }
 
           d[i] = clamp(r);
@@ -211,6 +239,57 @@
         ictx.drawImage(canvas, tx, ty, 16, 16, 0, 0, 16, 16);
         icons[b.id] = iconCanvas.toDataURL();
       }
+    }
+
+    // Draw crisp 16x16 icons for Survival items & tools (IDs 101..120)
+    const drawItemIcon = (item) => {
+      ictx.clearRect(0, 0, 16, 16);
+      const id = item.id;
+      const tierColors = { 1: '#b88b52', 2: '#9aa0a8', 3: '#e2e6ec', 4: '#4ee6e0' };
+      const handleCol = '#8a5d34';
+
+      const px = (x, y, col, w = 1, h = 1) => {
+        ictx.fillStyle = col;
+        ictx.fillRect(x, y, w, h);
+      };
+
+      if (id === 101) { // Stick
+        for (let k = 0; k < 10; k++) px(3 + k, 12 - k, '#9e6b3b', 2, 2);
+      } else if (id === 102) { // Coal
+        px(4, 3, '#2b2d33', 8, 10);
+        px(3, 5, '#2b2d33', 10, 6);
+        px(5, 5, '#464a54', 3, 2);
+      } else if (id === 103) { // Iron Ingot
+        px(3, 6, '#b8bec7', 10, 6);
+        px(5, 4, '#eef2f7', 6, 4);
+        px(4, 9, '#7d8590', 8, 2);
+      } else if (id === 104) { // Diamond
+        px(5, 2, '#5cf2ec', 6, 12);
+        px(3, 4, '#5cf2ec', 10, 8);
+        px(2, 6, '#36cfc9', 12, 4);
+        px(5, 4, '#b8fffc', 3, 3);
+      } else {
+        const headCol = tierColors[item.tier] || '#d0d6e0';
+        for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
+        if (item.tool === 'pickaxe') {
+          px(4, 2, headCol, 8, 2);
+          px(10, 3, headCol, 3, 2);
+          px(11, 5, headCol, 2, 4);
+        } else if (item.tool === 'axe') {
+          px(7, 2, headCol, 5, 5);
+          px(10, 4, headCol, 3, 5);
+        } else if (item.tool === 'shovel') {
+          px(10, 2, headCol, 4, 4);
+          px(9, 3, headCol, 3, 4);
+        } else if (item.tool === 'sword') {
+          for (let k = 0; k < 7; k++) px(7 + k, 8 - k, headCol, 2, 2);
+          px(5, 8, '#664324', 5, 2);
+        }
+      }
+      icons[id] = iconCanvas.toDataURL();
+    };
+    if (ITEMS) {
+      for (const item of Object.values(ITEMS)) drawItemIcon(item);
     }
 
     return { canvas, uvs, icons };
@@ -709,7 +788,7 @@
       gl.enableVertexAttribArray(loc.aCol);
     }
 
-    render(world, player, renderDist, hit, remotePlayers) {
+    render(world, player, renderDist, hit, remotePlayers, mineState) {
       const gl = this.gl;
       const w = this.canvas.width;
       const h = this.canvas.height;
@@ -855,6 +934,26 @@
         gl.uniformMatrix4fv(bp.uMvp, false, vp);
         gl.uniform4f(bp.uColor, 0.1, 0.1, 0.1, 1.0);
         gl.drawArrays(gl.LINES, 0, 24);
+      }
+
+      if (mineState && mineState.progress > 0) {
+        const model = this._modelMat;
+        model.fill(0);
+        model[0] = 1.006; model[5] = 1.006; model[10] = 1.006; model[15] = 1;
+        model[12] = mineState.x + 0.5;
+        model[13] = mineState.y - 0.003;
+        model[14] = mineState.z + 0.5;
+        const mvp = mulMat4(vp, model, this._mvpMat);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        gl.uniformMatrix4fv(bp.uMvp, false, mvp);
+        gl.uniform4f(bp.uColor, 0.05, 0.05, 0.05, 0.12 + 0.55 * Math.min(1, mineState.progress));
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
       }
 
       gl.disableVertexAttribArray(bp.aPos);

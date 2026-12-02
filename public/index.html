@@ -95,6 +95,10 @@
         <form id="create-world-form" class="inline-form">
           <input id="new-world-name" type="text" maxlength="32" placeholder="World name (e.g. Base)" />
           <input id="new-world-seed" type="text" maxlength="16" placeholder="Seed (optional)" class="seed-input" />
+          <select id="new-world-mode" class="mode-select">
+            <option value="survival" selected>Survival</option>
+            <option value="creative">Creative</option>
+          </select>
           <button class="btn green" type="submit">+ New World</button>
         </form>
         <div id="worlds-list" class="list-box"></div>
@@ -243,6 +247,7 @@
     <canvas id="gl-canvas"></canvas>
 
     <div id="crosshair" class="crosshair">+</div>
+    <div id="mine-bar" class="mine-bar hidden"><div id="mine-bar-fill"></div></div>
 
     <div id="hud-top" class="hud-top">
       <div id="hud-banner">NarraMC | Click to look | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint</div>
@@ -284,20 +289,50 @@
     </div>
 
     <div id="hotbar-wrap" class="hotbar-wrap">
+      <div id="health-bar" class="health-bar hidden"></div>
       <div id="hotbar-label" class="hotbar-label">Grass</div>
       <div id="hotbar" class="hotbar"></div>
     </div>
 
-    <!-- 30-Block Inventory Modal (E / B) -->
+    <!-- Inventory & Crafting Modal (E / B) -->
     <div id="inventory-overlay" class="pause-overlay hidden">
-      <div class="inv-box">
+      <div class="inv-box inv-box-wide">
         <div class="card-head">
-          <h2>All Blocks (30)</h2>
-          <span id="inv-hover-name" class="badge">Click a block to equip</span>
+          <h2 id="inv-title">All Blocks</h2>
+          <span id="inv-hover-name" class="badge">Click to select</span>
         </div>
-        <p class="muted">Click a block to put it in your active hotbar slot • Press 1-9 while hovering • E or ESC to close</p>
-        <div id="inv-grid" class="inv-grid"></div>
+        <div id="inv-creative-pane">
+          <p class="muted">Click a block to put it in your active hotbar slot • Press 1-9 while hovering • E or ESC to close</p>
+          <div id="inv-grid" class="inv-grid"></div>
+        </div>
+        <div id="inv-survival-pane" class="hidden">
+          <p class="muted">Click any two slots to swap or move items • Click a highlighted recipe to craft • E or ESC to close</p>
+          <div class="surv-layout">
+            <div>
+              <div class="surv-sec-label">Backpack (27)</div>
+              <div id="surv-backpack-grid" class="surv-grid"></div>
+              <div class="surv-sec-label" style="margin-top:8px;">Hotbar (1-9)</div>
+              <div id="surv-hotbar-grid" class="surv-grid"></div>
+            </div>
+            <div>
+              <div class="surv-sec-label">Crafting Recipes</div>
+              <div id="recipe-list" class="recipe-list"></div>
+            </div>
+          </div>
+        </div>
         <button id="inv-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Inventory (E)</button>
+      </div>
+    </div>
+
+    <!-- Survival Death Overlay -->
+    <div id="death-overlay" class="pause-overlay hidden">
+      <div class="pause-box">
+        <h2 style="color:#f87171;">You Died!</h2>
+        <p id="death-msg" class="muted">You fell from a high place.</p>
+        <div class="pause-actions">
+          <button id="respawn-btn" class="btn green full" type="button">Respawn at Spawn</button>
+          <button id="death-exit-btn" class="btn ghost full" type="button">Save &amp; Return to Lobby</button>
+        </div>
       </div>
     </div>
 
@@ -307,6 +342,20 @@
         <p id="pause-sub" class="muted">Performance &amp; Controls Settings</p>
 
         <div class="settings-grid">
+          <label id="pause-gamemode-wrap">
+            <span>Game Mode</span>
+            <select id="pause-gamemode">
+              <option value="survival">Survival</option>
+              <option value="creative">Creative</option>
+            </select>
+          </label>
+          <label>
+            <span>Sound Effects</span>
+            <select id="pause-sound">
+              <option value="on">ON (Built-in)</option>
+              <option value="off">OFF</option>
+            </select>
+          </label>
           <label>
             <span>View Distance</span>
             <select id="pause-render-dist">
@@ -346,11 +395,11 @@
         <div class="hotkey-grid">
           <div><b>WASD</b> Move • <b>Space</b> Jump</div>
           <div><b>Ctrl / R / 2×W</b> Sprint</div>
-          <div><b>F / 2×Space</b> Fly Mode</div>
+          <div><b>F / 2×Space</b> Fly (Creative)</div>
           <div><b>Shift</b> Sneak (Ledge-Safe)</div>
-          <div><b>Left / Right Hold</b> Break / Place</div>
+          <div><b>Hold Left / Right</b> Mine / Place</div>
           <div><b>Middle-Click / Q</b> Pick Block</div>
-          <div><b>E / B</b> All 30 Blocks • <b>1-9 / Wheel</b> Slot</div>
+          <div><b>E / B</b> Inventory &amp; Craft • <b>1-9</b> Slot</div>
           <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
         </div>
 
@@ -366,6 +415,7 @@
   <script src="/config.js"></script>
   <script src="/world.js"></script>
   <script src="/engine.js"></script>
+  <script src="/audio.js"></script>
   <script src="/storage.js"></script>
   <script src="/supabase-client.js"></script>
   <script src="/p2p.js"></script>

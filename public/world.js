@@ -6,45 +6,112 @@
   const SEA_LEVEL = 28;
 
   const BLOCKS = [
-    { id: 0,  name: 'Air',         solid: false, transparent: true,  liquid: false, cross: false, translucent: false, top: null,         side: null,         bottom: null,         color: '#000000' },
-    { id: 1,  name: 'Grass',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'grass_top',  side: 'grass_side', bottom: 'dirt',       color: '#5ca342' },
-    { id: 2,  name: 'Dirt',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'dirt',       side: 'dirt',       bottom: 'dirt',       color: '#7e593c' },
-    { id: 3,  name: 'Stone',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'stone',      side: 'stone',      bottom: 'stone',      color: '#888a8f' },
-    { id: 4,  name: 'Cobblestone', solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'cobble',     side: 'cobble',     bottom: 'cobble',     color: '#6e7075' },
-    { id: 5,  name: 'Oak Planks',  solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'planks',     side: 'planks',     bottom: 'planks',     color: '#ad8452' },
-    { id: 6,  name: 'Oak Log',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'log_top',    side: 'log_side',   bottom: 'log_top',    color: '#6e5032' },
-    { id: 7,  name: 'Oak Leaves',  solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, top: 'leaves',     side: 'leaves',     bottom: 'leaves',     color: '#468934' },
-    { id: 8,  name: 'Bricks',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'bricks',     side: 'bricks',     bottom: 'bricks',     color: '#a9483b' },
-    { id: 9,  name: 'Glass',       solid: true,  transparent: true,  liquid: false, cross: false, translucent: true,  top: 'glass',      side: 'glass',      bottom: 'glass',      color: '#bce4f2' },
-    { id: 10, name: 'Sand',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'sand',       side: 'sand',       bottom: 'sand',       color: '#ded09d' },
-    { id: 11, name: 'Water',       solid: false, transparent: true,  liquid: true,  cross: false, translucent: true,  top: 'water',      side: 'water',      bottom: 'water',      color: '#3474e0' },
-    { id: 12, name: 'Bedrock',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'bedrock',    side: 'bedrock',    bottom: 'bedrock',    color: '#38393e' },
-    { id: 13, name: 'Snow',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'snow',       side: 'snow',       bottom: 'snow',       color: '#eff4f8' },
-    { id: 14, name: 'Flower',      solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'flower',     side: 'flower',     bottom: 'flower',     color: '#e64242' },
-    { id: 15, name: 'Tall Grass',  solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'tall_grass', side: 'tall_grass', bottom: 'tall_grass', color: '#589c3d' },
-    { id: 16, name: 'Stone Bricks',  solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'stone_bricks',   side: 'stone_bricks',   bottom: 'stone_bricks',   color: '#7c7e83' },
-    { id: 17, name: 'Birch Planks',  solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_planks',   side: 'birch_planks',   bottom: 'birch_planks',   color: '#d8cb9a' },
-    { id: 18, name: 'Dark Planks',   solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'dark_planks',    side: 'dark_planks',    bottom: 'dark_planks',    color: '#4e3722' },
-    { id: 19, name: 'Birch Log',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_log_top',  side: 'birch_log_side', bottom: 'birch_log_top',  color: '#dedcd5' },
-    { id: 20, name: 'Gravel',        solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'gravel',         side: 'gravel',         bottom: 'gravel',         color: '#888481' },
-    { id: 21, name: 'Clay',          solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'clay',           side: 'clay',           bottom: 'clay',           color: '#9ca4b3' },
-    { id: 22, name: 'Sandstone',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'sandstone_top',  side: 'sandstone_side', bottom: 'sandstone_top',  color: '#dfd3a4' },
-    { id: 23, name: 'Obsidian',      solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'obsidian',       side: 'obsidian',       bottom: 'obsidian',       color: '#1b1429' },
-    { id: 24, name: 'Glowstone',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, emissive: true, top: 'glowstone', side: 'glowstone', bottom: 'glowstone', color: '#f7ca62' },
-    { id: 25, name: 'Gold Block',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'gold_block',     side: 'gold_block',     bottom: 'gold_block',     color: '#f2c83b' },
-    { id: 26, name: 'Diamond Block', solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'diamond_block',  side: 'diamond_block',  bottom: 'diamond_block',  color: '#52dfdb' },
-    { id: 27, name: 'Red Wool',      solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_red',       side: 'wool_red',       bottom: 'wool_red',       color: '#b63535' },
-    { id: 28, name: 'Blue Wool',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_blue',      side: 'wool_blue',      bottom: 'wool_blue',      color: '#3856b8' },
-    { id: 29, name: 'Green Wool',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_green',     side: 'wool_green',     bottom: 'wool_green',     color: '#468a38' },
-    { id: 30, name: 'White Wool',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_white',     side: 'wool_white',     bottom: 'wool_white',     color: '#eceef2' },
-    { id: 31, name: 'Ice',           solid: true, transparent: true,  liquid: false, cross: false, translucent: true,  top: 'ice',            side: 'ice',            bottom: 'ice',            color: '#96c8ff' }
+    { id: 0,  name: 'Air',            solid: false, transparent: true,  liquid: false, cross: false, translucent: false, top: null,           side: null,           bottom: null,           color: '#000000', hardness: 0,    tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'stone', maxStack: 64 },
+    { id: 1,  name: 'Grass',          solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'grass_top',    side: 'grass_side',   bottom: 'dirt',         color: '#5ca342', hardness: 0.6,  tool: 'shovel',  requiresPickaxe: false, dropId: 2,   mat: 'grass', maxStack: 64 },
+    { id: 2,  name: 'Dirt',           solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'dirt',         side: 'dirt',         bottom: 'dirt',         color: '#7e593c', hardness: 0.5,  tool: 'shovel',  requiresPickaxe: false, dropId: 2,   mat: 'dirt',  maxStack: 64 },
+    { id: 3,  name: 'Stone',          solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'stone',        side: 'stone',        bottom: 'stone',        color: '#888a8f', hardness: 1.5,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 4,   mat: 'stone', maxStack: 64 },
+    { id: 4,  name: 'Cobblestone',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'cobble',       side: 'cobble',       bottom: 'cobble',       color: '#6e7075', hardness: 2.0,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 4,   mat: 'stone', maxStack: 64 },
+    { id: 5,  name: 'Oak Planks',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'planks',       side: 'planks',       bottom: 'planks',       color: '#ad8452', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 5,   mat: 'wood',  maxStack: 64 },
+    { id: 6,  name: 'Oak Log',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'log_top',      side: 'log_side',     bottom: 'log_top',      color: '#6e5032', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 6,   mat: 'wood',  maxStack: 64 },
+    { id: 7,  name: 'Oak Leaves',     solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, top: 'leaves',       side: 'leaves',       bottom: 'leaves',       color: '#468934', hardness: 0.2,  tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'grass', maxStack: 64 },
+    { id: 8,  name: 'Bricks',         solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'bricks',       side: 'bricks',       bottom: 'bricks',       color: '#a9483b', hardness: 2.0,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 8,   mat: 'stone', maxStack: 64 },
+    { id: 9,  name: 'Glass',          solid: true,  transparent: true,  liquid: false, cross: false, translucent: true,  top: 'glass',        side: 'glass',        bottom: 'glass',        color: '#bce4f2', hardness: 0.3,  tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'glass', maxStack: 64 },
+    { id: 10, name: 'Sand',           solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'sand',         side: 'sand',         bottom: 'sand',         color: '#ded09d', hardness: 0.5,  tool: 'shovel',  requiresPickaxe: false, dropId: 10,  mat: 'sand',  maxStack: 64 },
+    { id: 11, name: 'Water',          solid: false, transparent: true,  liquid: true,  cross: false, translucent: true,  top: 'water',        side: 'water',        bottom: 'water',        color: '#3474e0', hardness: 0,    tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'glass', maxStack: 64 },
+    { id: 12, name: 'Bedrock',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'bedrock',      side: 'bedrock',      bottom: 'bedrock',      color: '#38393e', hardness: -1,   tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'stone', maxStack: 64 },
+    { id: 13, name: 'Snow',           solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'snow',         side: 'snow',         bottom: 'snow',         color: '#eff4f8', hardness: 0.3,  tool: 'shovel',  requiresPickaxe: false, dropId: 13,  mat: 'snow',  maxStack: 64 },
+    { id: 14, name: 'Flower',         solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'flower',       side: 'flower',       bottom: 'flower',       color: '#e64242', hardness: 0.05, tool: null,      requiresPickaxe: false, dropId: 14,  mat: 'grass', maxStack: 64 },
+    { id: 15, name: 'Tall Grass',     solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'tall_grass',   side: 'tall_grass',   bottom: 'tall_grass',   color: '#589c3d', hardness: 0.05, tool: null,      requiresPickaxe: false, dropId: 0,   mat: 'grass', maxStack: 64 },
+    { id: 16, name: 'Stone Bricks',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'stone_bricks', side: 'stone_bricks', bottom: 'stone_bricks', color: '#7c7e83', hardness: 1.5,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 16,  mat: 'stone', maxStack: 64 },
+    { id: 17, name: 'Birch Planks',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_planks', side: 'birch_planks', bottom: 'birch_planks', color: '#d8cb9a', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 17,  mat: 'wood',  maxStack: 64 },
+    { id: 18, name: 'Dark Planks',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'dark_planks',  side: 'dark_planks',  bottom: 'dark_planks',  color: '#4e3722', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 18,  mat: 'wood',  maxStack: 64 },
+    { id: 19, name: 'Birch Log',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_log_top',side: 'birch_log_side',bottom: 'birch_log_top',color: '#dedcd5', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 19,  mat: 'wood',  maxStack: 64 },
+    { id: 20, name: 'Gravel',         solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'gravel',       side: 'gravel',       bottom: 'gravel',       color: '#888481', hardness: 0.6,  tool: 'shovel',  requiresPickaxe: false, dropId: 20,  mat: 'sand',  maxStack: 64 },
+    { id: 21, name: 'Clay',           solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'clay',         side: 'clay',         bottom: 'clay',         color: '#9ca4b3', hardness: 0.6,  tool: 'shovel',  requiresPickaxe: false, dropId: 21,  mat: 'dirt',  maxStack: 64 },
+    { id: 22, name: 'Sandstone',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'sandstone_top',side: 'sandstone_side',bottom: 'sandstone_top',color: '#dfd3a4', hardness: 0.8,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 22,  mat: 'stone', maxStack: 64 },
+    { id: 23, name: 'Obsidian',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'obsidian',     side: 'obsidian',     bottom: 'obsidian',     color: '#1b1429', hardness: 10.0, tool: 'pickaxe', requiresPickaxe: true,  dropId: 23,  mat: 'stone', maxStack: 64 },
+    { id: 24, name: 'Glowstone',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, emissive: true, top: 'glowstone', side: 'glowstone', bottom: 'glowstone', color: '#f7ca62', hardness: 0.3, tool: null, requiresPickaxe: false, dropId: 24, mat: 'glass', maxStack: 64 },
+    { id: 25, name: 'Gold Block',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'gold_block',   side: 'gold_block',   bottom: 'gold_block',   color: '#f2c83b', hardness: 3.0,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 25,  mat: 'stone', maxStack: 64 },
+    { id: 26, name: 'Diamond Block',  solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'diamond_block',side: 'diamond_block',bottom: 'diamond_block',color: '#52dfdb', hardness: 5.0,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 26,  mat: 'stone', maxStack: 64 },
+    { id: 27, name: 'Red Wool',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_red',     side: 'wool_red',     bottom: 'wool_red',     color: '#b63535', hardness: 0.8,  tool: null,      requiresPickaxe: false, dropId: 27,  mat: 'wood',  maxStack: 64 },
+    { id: 28, name: 'Blue Wool',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_blue',    side: 'wool_blue',    bottom: 'wool_blue',    color: '#3856b8', hardness: 0.8,  tool: null,      requiresPickaxe: false, dropId: 28,  mat: 'wood',  maxStack: 64 },
+    { id: 29, name: 'Green Wool',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_green',   side: 'wool_green',   bottom: 'wool_green',   color: '#468a38', hardness: 0.8,  tool: null,      requiresPickaxe: false, dropId: 29,  mat: 'wood',  maxStack: 64 },
+    { id: 30, name: 'White Wool',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_white',   side: 'wool_white',   bottom: 'wool_white',   color: '#eceef2', hardness: 0.8,  tool: null,      requiresPickaxe: false, dropId: 30,  mat: 'wood',  maxStack: 64 },
+    { id: 31, name: 'Ice',            solid: true,  transparent: true,  liquid: false, cross: false, translucent: true,  top: 'ice',          side: 'ice',          bottom: 'ice',          color: '#96c8ff', hardness: 0.5,  tool: 'pickaxe', requiresPickaxe: false, dropId: 0,   mat: 'glass', maxStack: 64 },
+    { id: 32, name: 'Coal Ore',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'coal_ore',     side: 'coal_ore',     bottom: 'coal_ore',     color: '#44464b', hardness: 3.0,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 102, mat: 'stone', maxStack: 64 },
+    { id: 33, name: 'Iron Ore',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'iron_ore',     side: 'iron_ore',     bottom: 'iron_ore',     color: '#b89578', hardness: 3.5,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 103, mat: 'stone', maxStack: 64 },
+    { id: 34, name: 'Diamond Ore',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'diamond_ore',  side: 'diamond_ore',  bottom: 'diamond_ore',  color: '#4cd8d2', hardness: 4.5,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 104, mat: 'stone', maxStack: 64 },
+    { id: 35, name: 'Crafting Table', solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'crafting_top', side: 'crafting_side',bottom: 'planks',       color: '#a87b48', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 35,  mat: 'wood',  maxStack: 64 }
+  ];
+
+  const ITEMS = {
+    101: { id: 101, name: 'Stick',           maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    102: { id: 102, name: 'Coal',            maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    103: { id: 103, name: 'Iron Ingot',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    104: { id: 104, name: 'Diamond',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    110: { id: 110, name: 'Wood Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 2.0, tier: 1 },
+    111: { id: 111, name: 'Stone Pickaxe',   maxStack: 1,  tool: 'pickaxe', speed: 4.0, tier: 2 },
+    112: { id: 112, name: 'Iron Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 6.0, tier: 3 },
+    113: { id: 113, name: 'Diamond Pickaxe', maxStack: 1,  tool: 'pickaxe', speed: 8.5, tier: 4 },
+    114: { id: 114, name: 'Wood Axe',        maxStack: 1,  tool: 'axe',     speed: 2.0, tier: 1 },
+    115: { id: 115, name: 'Stone Axe',       maxStack: 1,  tool: 'axe',     speed: 4.0, tier: 2 },
+    116: { id: 116, name: 'Wood Shovel',     maxStack: 1,  tool: 'shovel',  speed: 2.0, tier: 1 },
+    117: { id: 117, name: 'Stone Shovel',    maxStack: 1,  tool: 'shovel',  speed: 4.0, tier: 2 },
+    118: { id: 118, name: 'Wood Sword',      maxStack: 1,  tool: 'sword',   speed: 1.5, tier: 1 },
+    119: { id: 119, name: 'Stone Sword',     maxStack: 1,  tool: 'sword',   speed: 2.0, tier: 2 },
+    120: { id: 120, name: 'Diamond Sword',   maxStack: 1,  tool: 'sword',   speed: 3.0, tier: 4 }
+  };
+
+  function getItemDef(id) {
+    if (!id) return null;
+    if (id < 100) return BLOCKS[id] || null;
+    return ITEMS[id] || null;
+  }
+
+  function computeBreakInfo(blockId, heldItemId) {
+    const b = BLOCKS[blockId];
+    if (!b || b.id === 0) return { duration: 0, canHarvest: false, dropId: 0 };
+    if (b.hardness < 0) return { duration: Infinity, canHarvest: false, dropId: 0 };
+    if (b.hardness <= 0.1) return { duration: 0.08, canHarvest: true, dropId: b.dropId || 0 };
+    const held = getItemDef(heldItemId);
+    const canHarvest = !b.requiresPickaxe || Boolean(held && held.tool === 'pickaxe');
+    const baseMult = canHarvest ? 1.5 : 5.0;
+    const speed = (held && held.tool && held.tool === b.tool) ? (held.speed || 1.0) : 1.0;
+    const duration = Math.max(0.08, (b.hardness * baseMult) / speed);
+    return { duration, canHarvest, dropId: b.dropId || 0 };
+  }
+
+  const RECIPES = [
+    { out: 5,   count: 4, in: [[6, 1]] },
+    { out: 17,  count: 4, in: [[19, 1]] },
+    { out: 101, count: 4, in: [[5, 2]] },
+    { out: 101, count: 4, in: [[17, 2]] },
+    { out: 35,  count: 1, in: [[5, 4]] },
+    { out: 110, count: 1, in: [[5, 3], [101, 2]] },
+    { out: 111, count: 1, in: [[4, 3], [101, 2]] },
+    { out: 112, count: 1, in: [[103, 3], [101, 2]] },
+    { out: 113, count: 1, in: [[104, 3], [101, 2]] },
+    { out: 114, count: 1, in: [[5, 3], [101, 2]] },
+    { out: 115, count: 1, in: [[4, 3], [101, 2]] },
+    { out: 116, count: 1, in: [[5, 1], [101, 2]] },
+    { out: 117, count: 1, in: [[4, 1], [101, 2]] },
+    { out: 118, count: 1, in: [[5, 2], [101, 1]] },
+    { out: 119, count: 1, in: [[4, 2], [101, 1]] },
+    { out: 120, count: 1, in: [[104, 2], [101, 1]] },
+    { out: 16,  count: 4, in: [[4, 4]] },
+    { out: 22,  count: 1, in: [[10, 4]] },
+    { out: 9,   count: 2, in: [[10, 1], [102, 1]] },
+    { out: 24,  count: 2, in: [[102, 2], [9, 2]] },
+    { out: 8,   count: 4, in: [[21, 4]] },
+    { out: 26,  count: 1, in: [[104, 9]] }
   ];
 
   const HOTBAR_BLOCKS = [1, 2, 3, 4, 5, 6, 8, 9, 10];
   const INVENTORY_BLOCKS = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
     11, 13, 14, 15, 16, 17, 18, 19, 20, 21,
-    22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+    32, 33, 34, 35
   ];
 
   function hash2(x, z, seed) {
@@ -205,6 +272,11 @@
               b = topY <= SEA_LEVEL + 1 ? 10 : (topY >= 56 ? 13 : 1);
             } else if (y >= topY - 3) {
               b = topY <= SEA_LEVEL + 1 ? 10 : 2;
+            } else {
+              const oreH = hash3(wx, y, wz, this.seed + 1909);
+              if (y >= 2 && y <= 14 && (oreH & 127) === 0) b = 34;      // Diamond Ore
+              else if (y >= 4 && y <= 26 && (oreH & 63) === 1) b = 33;  // Iron Ore
+              else if (y >= 6 && y <= 34 && (oreH & 31) === 2) b = 32;  // Coal Ore
             }
             setLocal(lx, y, lz, b);
           }
@@ -481,6 +553,8 @@
       this.eyeHeight = 1.62;
       this.halfW = 0.30;
       this.height = 1.80;
+      this.fallStartY = null;
+      this.lastFallDamage = 0;
     }
 
     addLook(dyaw, dpitch) {
@@ -526,6 +600,7 @@
     }
 
     update(dt, world, keys) {
+      this.lastFallDamage = 0;
       if (dt <= 0 || dt > 0.1) dt = Math.min(dt || 0.016, 0.05);
       const cx = Math.floor(this.x / CHUNK_W);
       const cz = Math.floor(this.z / CHUNK_W);
@@ -582,10 +657,23 @@
       if (!this.collides(world, this.x, ny, this.z)) {
         this.y = ny;
         this.onGround = false;
+        if (this.flying || inWater) {
+          this.fallStartY = null;
+        } else if (this.fallStartY === null || this.y > this.fallStartY) {
+          this.fallStartY = this.y;
+        }
       } else {
         if (this.vy < 0) {
+          const wasAirborne = !this.onGround;
           this.y = Math.floor(this.y);
           this.onGround = true;
+          if (!this.flying && !inWater && wasAirborne && this.fallStartY !== null) {
+            const dist = this.fallStartY - this.y;
+            if (dist > 3.5) this.lastFallDamage = Math.floor(dist - 3);
+          }
+          this.fallStartY = null;
+        } else {
+          this.fallStartY = null;
         }
         this.vy = 0;
       }
@@ -602,8 +690,12 @@
     CHUNK_H,
     SEA_LEVEL,
     BLOCKS,
+    ITEMS,
+    RECIPES,
     HOTBAR_BLOCKS,
     INVENTORY_BLOCKS,
+    getItemDef,
+    computeBreakInfo,
     VoxelWorld,
     PlayerPhysics
   };
