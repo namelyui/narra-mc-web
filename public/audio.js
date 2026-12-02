@@ -3,7 +3,15 @@
 
   let ctx = null;
   let enabled = true;
+  let musicEnabled = true;
   let noiseBuf = null;
+  let musicTimer = null;
+  let musicActive = false;
+  let musicFilter = null;
+
+  // Original calm pentatonic notes (C4..E5)
+  const MUSIC_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  let musicIdx = 0;
 
   function ensureCtx() {
     if (!enabled) return null;
@@ -13,10 +21,16 @@
       if (!ctx) ctx = new AC();
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       if (!noiseBuf) {
-        const len = Math.floor(ctx.sampleRate * 0.14);
+        const len = Math.floor(ctx.sampleRate * 0.16);
         noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
         const data = noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if (!musicFilter) {
+        musicFilter = ctx.createBiquadFilter();
+        musicFilter.type = 'lowpass';
+        musicFilter.frequency.setValueAtTime(900, ctx.currentTime);
+        musicFilter.connect(ctx.destination);
       }
       return ctx;
     } catch {
@@ -31,33 +45,38 @@
     return 560; // stone / default
   }
 
-  function playBurst({ freq = 480, dur = 0.06, vol = 0.12, type = 'triangle', useNoise = true }) {
+  function playBurst({ freq = 480, dur = 0.06, vol = 0.12, type = 'triangle', useNoise = true, jitter = 0.10, noiseOnly = false }) {
     const ac = ensureCtx();
     if (!ac) return;
     try {
       const now = ac.currentTime;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      g.connect(ac.destination);
+      const pitchMul = jitter > 0 ? (1 + (Math.random() * 2 - 1) * jitter) : 1;
+      const f = Math.max(60, freq * pitchMul);
 
-      const osc = ac.createOscillator();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(80, freq * 0.55), now + dur);
-      osc.connect(g);
-      osc.start(now);
-      osc.stop(now + dur);
+      if (!noiseOnly) {
+        const g = ac.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        g.connect(ac.destination);
+
+        const osc = ac.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(60, f * 0.55), now + dur);
+        osc.connect(g);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
 
       if (useNoise && noiseBuf) {
         const src = ac.createBufferSource();
         src.buffer = noiseBuf;
         const filt = ac.createBiquadFilter();
         filt.type = 'bandpass';
-        filt.frequency.setValueAtTime(freq * 1.4, now);
+        filt.frequency.setValueAtTime(f * 1.4, now);
         filt.Q.setValueAtTime(1.2, now);
         const ng = ac.createGain();
-        ng.gain.setValueAtTime(vol * 0.65, now);
+        ng.gain.setValueAtTime(vol * (noiseOnly ? 1.0 : 0.65), now);
         ng.gain.exponentialRampToValueAtTime(0.001, now + dur);
         src.connect(filt);
         filt.connect(ng);
@@ -69,12 +88,88 @@
     }
   }
 
+  function playPianoNote(freq, dur = 2.6, vol = 0.032) {
+    if (!enabled || !musicEnabled || !ctx || ctx.state !== 'running' || !musicFilter) return;
+    try {
+      const now = ctx.currentTime;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      g.connect(musicFilter);
+
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc1.connect(g);
+      osc1.start(now);
+      osc1.stop(now + dur + 0.05);
+
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.0001, now);
+      g2.gain.linearRampToValueAtTime(vol * 0.25, now + 0.05);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.6);
+      g2.connect(musicFilter);
+
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      osc2.connect(g2);
+      osc2.start(now);
+      osc2.stop(now + dur * 0.65);
+    } catch {
+    }
+  }
+
+  function scheduleNextMusic() {
+    if (!musicActive) return;
+    if (enabled && musicEnabled && ctx && ctx.state === 'running') {
+      musicIdx = (musicIdx + 1 + Math.floor(Math.random() * 3)) % MUSIC_NOTES.length;
+      const note = MUSIC_NOTES[musicIdx];
+      playPianoNote(note, 2.6, 0.030);
+      if (Math.random() < 0.35) {
+        const fifth = MUSIC_NOTES[(musicIdx + 2) % MUSIC_NOTES.length];
+        setTimeout(() => playPianoNote(fifth * 0.5, 2.8, 0.020), 220);
+      }
+    }
+    const pauseLong = Math.random() < 0.16;
+    const delayMs = pauseLong ? (6000 + Math.random() * 4000) : (1800 + Math.random() * 2000);
+    musicTimer = setTimeout(scheduleNextMusic, delayMs);
+  }
+
+  function startMusic() {
+    if (musicActive) return;
+    musicActive = true;
+    if (musicTimer) clearTimeout(musicTimer);
+    musicTimer = setTimeout(scheduleNextMusic, 1400);
+  }
+
+  function stopMusic() {
+    musicActive = false;
+    if (musicTimer) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+  }
+
   function setEnabled(val) {
     enabled = Boolean(val);
+    if (!enabled) stopMusic();
+    else if (musicEnabled && global.document && !musicActive) startMusic();
   }
 
   function isEnabled() {
     return enabled;
+  }
+
+  function setMusicEnabled(val) {
+    musicEnabled = Boolean(val);
+    if (!musicEnabled) stopMusic();
+    else if (enabled && !musicActive) startMusic();
+  }
+
+  function isMusicEnabled() {
+    return musicEnabled;
   }
 
   function playHit(mat) {
@@ -87,6 +182,19 @@
 
   function playPlace(mat) {
     playBurst({ freq: matFreq(mat) * 1.15, dur: 0.06, vol: 0.11, useNoise: false });
+  }
+
+  function playStep(mat) {
+    if (mat === 'wood') {
+      playBurst({ freq: 195, dur: 0.038, vol: 0.042, type: 'triangle', useNoise: true });
+    } else if (mat === 'stone') {
+      playBurst({ freq: 440, dur: 0.032, vol: 0.045, type: 'sine', useNoise: true });
+    } else if (mat === 'glass') {
+      playBurst({ freq: 1300, dur: 0.030, vol: 0.035, type: 'sine', useNoise: false });
+    } else {
+      // grass, dirt, sand, snow
+      playBurst({ freq: 520, dur: 0.045, vol: 0.045, useNoise: true, noiseOnly: true });
+    }
   }
 
   function playPickup() {
@@ -114,21 +222,43 @@
   }
 
   function playSplash() {
-    playBurst({ freq: 520, dur: 0.11, vol: 0.09, type: 'sine', useNoise: true });
+    playBurst({ freq: 520, dur: 0.12, vol: 0.09, type: 'sine', useNoise: true });
+  }
+
+  function playSwim() {
+    playBurst({ freq: 410, dur: 0.09, vol: 0.045, useNoise: true, noiseOnly: true });
+  }
+
+  function playMob(type) {
+    if (type === 'zombie') {
+      playBurst({ freq: 135, dur: 0.16, vol: 0.065, type: 'sawtooth', useNoise: false });
+    } else if (type === 'spider') {
+      playBurst({ freq: 1150, dur: 0.08, vol: 0.04, useNoise: true, noiseOnly: true });
+    } else {
+      // passive pig / cow / sheep gentle grunt
+      playBurst({ freq: 210, dur: 0.11, vol: 0.05, type: 'triangle', useNoise: false });
+    }
   }
 
   global.NarraAudio = {
     setEnabled,
     isEnabled,
+    setMusicEnabled,
+    isMusicEnabled,
+    startMusic,
+    stopMusic,
     playHit,
     playBreak,
     playPlace,
+    playStep,
     playPickup,
     playHurt,
     playCraft,
     playEat,
     playDoor,
     playAttack,
-    playSplash
+    playSplash,
+    playSwim,
+    playMob
   };
 })(typeof window !== 'undefined' ? window : globalThis);

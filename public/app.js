@@ -21,7 +21,8 @@
     fastLeaves: false,
     sensitivity: 0.16,
     fov: 75,
-    soundEnabled: true
+    soundEnabled: true,
+    musicEnabled: true
   };
 
   function loadSettings() {
@@ -43,6 +44,7 @@
 
   const settings = loadSettings();
   SoundFX?.setEnabled(settings.soundEnabled !== false);
+  SoundFX?.setMusicEnabled(settings.musicEnabled !== false);
 
   let hasNodeServer = false;
   let hasCloudDB = false;
@@ -2064,6 +2066,7 @@
       $('pause-gamemode-wrap').classList.toggle('hidden', session.mode !== 'private');
       $('pause-gamemode').value = session.gameMode;
       $('pause-sound').value = settings.soundEnabled === false ? 'off' : 'on';
+      $('pause-music').value = settings.musicEnabled === false ? 'off' : 'on';
       $('pause-render-dist').value = String(settings.renderDist);
       $('pause-res-scale').value = String(settings.resScale);
       $('pause-graphics').value = settings.fastLeaves ? 'fast' : 'fancy';
@@ -2126,6 +2129,7 @@
 
     updateHotbarDom(session.player.selectedSlot);
     setPaused(false);
+    SoundFX?.startMusic();
 
     function pickTargetBlock() {
       const dir = session.player.getLookDir();
@@ -2858,6 +2862,7 @@
     async function exitToLobby() {
       session.running = false;
       if (autoSaveId) clearInterval(autoSaveId);
+      SoundFX?.stopMusic();
       await savePrivateWorld();
       if (session.javaWs) {
         try { session.javaWs.send(JSON.stringify({ type: 'disconnect' })); } catch {}
@@ -2902,6 +2907,11 @@
     $('pause-sound').onchange = (e) => {
       settings.soundEnabled = e.target.value !== 'off';
       SoundFX?.setEnabled(settings.soundEnabled);
+      saveSettings(settings);
+    };
+    $('pause-music').onchange = (e) => {
+      settings.musicEnabled = e.target.value !== 'off';
+      SoundFX?.setMusicEnabled(settings.musicEnabled);
       saveSettings(settings);
     };
     $('respawn-btn').onclick = () => {
@@ -2973,6 +2983,7 @@
 
     let lastTs = performance.now();
     let fpsFrames = 0, fpsClock = 0, fps = 60, netClock = 0, envClock = 0;
+    let stepDist = 0, swimClock = 0, wasInWater = false, mobAudioClock = 5;
     let curFov = settings.fov || 75;
 
     const mobCallbacks = {
@@ -3060,6 +3071,38 @@
 
         if (session.mobs) {
           session.mobs.update(dt, session.world, session.player, session.gameMode, mobCallbacks);
+          mobAudioClock -= dt;
+          if (mobAudioClock <= 0) {
+            mobAudioClock = 7 + Math.random() * 4;
+            for (let i = 0; i < session.mobs.list.length; i++) {
+              const m = session.mobs.list[i];
+              const md2 = (m.x - session.player.x) ** 2 + (m.z - session.player.z) ** 2;
+              if (md2 <= 144) {
+                SoundFX?.playMob(m.type);
+                break;
+              }
+            }
+          }
+        }
+
+        if (session.player.inWater && !wasInWater) {
+          SoundFX?.playSplash();
+        }
+        wasInWater = Boolean(session.player.inWater);
+
+        if (session.player.inWater && session.player.moveSpeedNow > 0.5) {
+          swimClock -= dt;
+          if (swimClock <= 0) {
+            swimClock = 0.65;
+            SoundFX?.playSwim();
+          }
+        } else if (session.player.onGround && !session.player.flying && !keys.sneak && session.player.moveSpeedNow > 0.4) {
+          stepDist += session.player.moveSpeedNow * dt;
+          if (stepDist >= 1.75) {
+            stepDist = 0;
+            const underId = session.world.getBlock(Math.floor(session.player.x), Math.floor(session.player.y - 0.12), Math.floor(session.player.z));
+            SoundFX?.playStep(BLOCKS[underId]?.mat);
+          }
         }
 
         if (mouseHeld !== null && document.pointerLockElement === canvas) {
