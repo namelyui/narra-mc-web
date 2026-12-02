@@ -96,14 +96,15 @@
           let r = 130, g = 130, b = 130, a = 255;
 
           if (name === 'grass_top') {
-            r = 92 + n; g = 162 + n; b = 66 + n;
+            const clump = (hash(x >> 1, y >> 1, 13) % 14) - 7;
+            r = 86 + clump + (n >> 1); g = 172 + clump + (n >> 1); b = 62 + (n >> 1);
           } else if (name === 'dirt') {
-            r = 126 + n; g = 89 + n; b = 60 + n;
+            r = 128 + n; g = 88 + n; b = 58 + n;
           } else if (name === 'grass_side') {
-            if (y < 4 || (y === 4 && hash(x, 0, 5) > 120)) {
-              r = 92 + n; g = 162 + n; b = 66 + n;
+            if (y < 4 || (y === 4 && hash(x, 0, 5) > 110)) {
+              r = 86 + (n >> 1); g = 172 + (n >> 1); b = 62 + (n >> 1);
             } else {
-              r = 126 + n; g = 89 + n; b = 60 + n;
+              r = 128 + n; g = 88 + n; b = 58 + n;
             }
           } else if (name === 'stone') {
             const v = 134 + n;
@@ -125,27 +126,30 @@
             const delta = seam ? -18 : (n >> 1);
             r = 78 + delta; g = 55 + delta; b = 34 + delta;
           } else if (name === 'log_side') {
-            const ridge = x % 3 === 0 ? -16 : 6;
-            r = 104 + ridge + n; g = 75 + ridge + n; b = 46 + ridge + n;
+            const groove = x % 4 === 0 ? -18 : (x % 2 === 0 ? 6 : -4);
+            r = 108 + groove + (n >> 1); g = 76 + groove + (n >> 1); b = 46 + groove + (n >> 1);
           } else if (name === 'log_top') {
             const dist = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
             if (dist > 6.2) { r = 98 + n; g = 70 + n; b = 44 + n; }
             else if (Math.floor(dist) % 2 === 0) { r = 172 + n; g = 136 + n; b = 88 + n; }
             else { r = 148 + n; g = 112 + n; b = 70 + n; }
           } else if (name === 'birch_log_side') {
-            const streak = (y % 5 === 1 && hash(x, y, 31) < 95) || (y % 7 === 4 && hash(x, y, 47) < 75);
-            const v = (streak ? 52 : 226) + (n >> 1);
+            const streak = (y % 4 === 1 && hash(x >> 1, y, 31) < 92) || (y % 7 === 5 && hash(x >> 1, y, 47) < 70);
+            const v = (streak ? 52 : 238) + (n >> 2);
             r = v; g = v - 2; b = v - 6;
           } else if (name === 'birch_log_top') {
             const dist = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-            if (dist > 6.3) { r = 220 + (n >> 1); g = 218 + (n >> 1); b = 212 + (n >> 1); }
+            if (dist > 6.3) { r = 228 + (n >> 2); g = 226 + (n >> 2); b = 218 + (n >> 2); }
             else if (Math.floor(dist) % 2 === 0) { r = 204 + (n >> 1); g = 186 + (n >> 1); b = 138 + (n >> 1); }
             else { r = 186 + (n >> 1); g = 166 + (n >> 1); b = 120 + (n >> 1); }
           } else if (name === 'leaves') {
-            if (hash(x, y, 77) < 50) {
-              a = 0;
+            const h = hash(x, y, 77);
+            const vein = ((x + y) & 3) === 0 || ((x * 3 + y * 5) % 11 === 0);
+            if (h < 28) {
+              r = 46; g = 104; b = 36; a = 0;
             } else {
-              r = 66 + n; g = 136 + n; b = 52 + n;
+              const tone = vein ? 18 : (h > 195 ? -14 : 4);
+              r = 68 + tone + (n >> 1); g = 146 + tone + (n >> 1); b = 48 + (n >> 1);
             }
           } else if (name === 'bricks') {
             const row = Math.floor(y / 4);
@@ -312,8 +316,9 @@
             g = dist > 6 ? 44 : 104 + (n >> 1);
             b = dist > 6 ? 26 : 64 + (n >> 1);
           } else if (name === 'spruce_leaves') {
-            if (hash(x, y, 89) < 42) a = 0;
-            else { r = 46 + (n >> 1); g = 92 + n; b = 44 + (n >> 1); }
+            const h = hash(x, y, 89);
+            if (h < 24) { r = 34; g = 74; b = 34; a = 0; }
+            else { r = 48 + (n >> 1); g = 98 + (n >> 1); b = 46 + (n >> 1); }
           } else if (name === 'lava') {
             const crust = hash(x, y, 311) < 55;
             r = crust ? 210 : 252;
@@ -866,7 +871,11 @@
          }`;
 
       const solidFs =
-        `precision mediump float;
+        `#ifdef GL_FRAGMENT_PRECISION_HIGH
+         precision highp float;
+         #else
+         precision mediump float;
+         #endif
          varying vec2 vUv;
          varying vec2 vTileOrigin;
          varying vec4 vColor;
@@ -877,11 +886,11 @@
          uniform float uFogEnd;
          uniform float uSkyMult;
          void main() {
-           vec2 atlasUv = vTileOrigin + (fract(vUv) * 0.0605 + 0.001);
+           vec2 atlasUv = vTileOrigin + (fract(vUv) * 0.05859375 + 0.001953125);
            vec4 tex = texture2D(uAtlas, atlasUv);
            float skyLit = vColor.g * uSkyMult;
            float blkLit = vColor.b;
-           float lum = clamp(max(skyLit, blkLit), 0.10, 1.05) * vColor.r;
+           float lum = clamp(max(skyLit, blkLit), 0.12, 1.05) * vColor.r;
            float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
            vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
            vec3 lit = tex.rgb * lightCol;
@@ -906,7 +915,11 @@
          }`;
 
       const cutoutFs =
-        `precision mediump float;
+        `#ifdef GL_FRAGMENT_PRECISION_HIGH
+         precision highp float;
+         #else
+         precision mediump float;
+         #endif
          varying vec2 vUv;
          varying vec4 vColor;
          varying float vDist;
@@ -920,7 +933,7 @@
            if (tex.a < 0.1) discard;
            float skyLit = vColor.g * uSkyMult;
            float blkLit = vColor.b;
-           float lum = clamp(max(skyLit, blkLit), 0.10, 1.05) * vColor.r;
+           float lum = clamp(max(skyLit, blkLit), 0.12, 1.05) * vColor.r;
            float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
            vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
            vec4 col = vec4(tex.rgb * lightCol, tex.a * vColor.a);
@@ -965,15 +978,19 @@
       const boxProg = createProgram(
         gl,
         `attribute vec3 aPos;
+         attribute float aShade;
          uniform mat4 uMvp;
-         void main() { gl_Position = uMvp * vec4(aPos, 1.0); }`,
+         varying float vShade;
+         void main() { vShade = aShade; gl_Position = uMvp * vec4(aPos, 1.0); }`,
         `precision mediump float;
+         varying float vShade;
          uniform vec4 uColor;
-         void main() { gl_FragColor = uColor; }`
+         void main() { gl_FragColor = vec4(uColor.rgb * vShade, uColor.a); }`
       );
       this.boxLoc = {
         prog: boxProg,
         aPos: gl.getAttribLocation(boxProg, 'aPos'),
+        aShade: gl.getAttribLocation(boxProg, 'aShade'),
         uMvp: gl.getUniformLocation(boxProg, 'uMvp'),
         uColor: gl.getUniformLocation(boxProg, 'uColor')
       };
@@ -1045,13 +1062,20 @@
     }
 
     _unitBoxVerts() {
+      // Outward CCW faces with directional shade (x, y, z, shade)
       return [
-        -0.5,0,-0.5,  0.5,0,-0.5,  0.5,1,-0.5,  -0.5,0,-0.5,  0.5,1,-0.5, -0.5,1,-0.5,
-        -0.5,0, 0.5,  0.5,1, 0.5,  0.5,0, 0.5,  -0.5,0, 0.5, -0.5,1, 0.5,  0.5,1, 0.5,
-        -0.5,0,-0.5, -0.5,1, 0.5, -0.5,0, 0.5,  -0.5,0,-0.5, -0.5,1,-0.5, -0.5,1, 0.5,
-         0.5,0,-0.5,  0.5,0, 0.5,  0.5,1, 0.5,   0.5,0,-0.5,  0.5,1, 0.5,  0.5,1,-0.5,
-        -0.5,1,-0.5,  0.5,1, 0.5,  0.5,1,-0.5,  -0.5,1,-0.5, -0.5,1, 0.5,  0.5,1, 0.5,
-        -0.5,0,-0.5,  0.5,0,-0.5,  0.5,0, 0.5,  -0.5,0,-0.5,  0.5,0, 0.5, -0.5,0, 0.5
+        // -Z back (0.86)
+         0.5,0,-0.5,0.86, -0.5,0,-0.5,0.86, -0.5,1,-0.5,0.86,   0.5,0,-0.5,0.86, -0.5,1,-0.5,0.86,  0.5,1,-0.5,0.86,
+        // +Z front (0.92)
+        -0.5,0, 0.5,0.92,  0.5,0, 0.5,0.92,  0.5,1, 0.5,0.92,  -0.5,0, 0.5,0.92,  0.5,1, 0.5,0.92, -0.5,1, 0.5,0.92,
+        // -X left (0.78)
+        -0.5,0,-0.5,0.78, -0.5,0, 0.5,0.78, -0.5,1, 0.5,0.78,  -0.5,0,-0.5,0.78, -0.5,1, 0.5,0.78, -0.5,1,-0.5,0.78,
+        // +X right (0.78)
+         0.5,0, 0.5,0.78,  0.5,0,-0.5,0.78,  0.5,1,-0.5,0.78,   0.5,0, 0.5,0.78,  0.5,1,-0.5,0.78,  0.5,1, 0.5,0.78,
+        // +Y top (1.05)
+        -0.5,1, 0.5,1.05,  0.5,1, 0.5,1.05,  0.5,1,-0.5,1.05,  -0.5,1, 0.5,1.05,  0.5,1,-0.5,1.05, -0.5,1,-0.5,1.05,
+        // -Y bottom (0.62)
+        -0.5,0,-0.5,0.62,  0.5,0,-0.5,0.62,  0.5,0, 0.5,0.62,  -0.5,0,-0.5,0.62,  0.5,0, 0.5,0.62, -0.5,0, 0.5,0.62
       ];
     }
 
@@ -1290,7 +1314,7 @@
         const vh = h - 0.001;
 
         if (dir === 0) {
-          const s = (b.emissive ? 1.12 : 1.0) * (1.0 - ao * 0.065);
+          const s = (b.emissive ? 1.12 : 1.0) * (1.0 - ao * 0.028);
           pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s, skyN, blkN);
         } else if (dir === 1) {
           const s = b.emissive ? 1.12 : 0.55;
@@ -1402,7 +1426,8 @@
 
             const emitSpecial = (nlx, ny, nlz, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade) => {
               const lByte = sampleLight(nlx, ny, nlz);
-              const skyN = (lByte >>> 4) * inv15;
+              const isLeaf = b.id === 7 || b.id === 47;
+              const skyN = isLeaf ? Math.max(0.62, (lByte >>> 4) * inv15) : (lByte >>> 4) * inv15;
               const blkN = b.emissive ? 1.0 : Math.max(selfBlk, (lByte & 0xf) * inv15);
               if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
               else tLen = pushQuad(bufKey, tLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
@@ -1530,7 +1555,7 @@
       let g = parseInt(c.slice(3, 5), 16) / 255 || 0.7;
       let b = parseInt(c.slice(5, 7), 16) / 255 || 0.9;
       if (ent.hurtTimer > 0) {
-        r = 0.95; g = 0.22; b = 0.22;
+        r = 0.98; g = 0.28; b = 0.28;
       }
       const yaw = ent.yaw || 0;
       const legSwing = Math.sin(ent.walkPhase || 0) * 0.14;
@@ -1539,39 +1564,127 @@
 
       if (ent.model === 'quad') {
         const isSpider = ent.type === 'spider';
-        const bodyH = isSpider ? 0.28 : 0.48;
-        const legH = isSpider ? 0.28 : 0.42;
-        const bodyW = isSpider ? 0.65 : 0.54;
-        const bodyLen = isSpider ? 0.85 : 0.95;
-        // Body
-        this._drawColorBox(vp, bp, ent.x, ent.y + legH, ent.z, bodyW, bodyH, bodyLen, yaw, r, g, b, 1.0);
-        // Head in front
-        const hx = ent.x + cosY * (bodyLen * 0.55);
-        const hz = ent.z + sinY * (bodyLen * 0.55);
-        this._drawColorBox(vp, bp, hx, ent.y + legH + 0.12, hz, 0.42, 0.40, 0.42, yaw, r * 0.88, g * 0.88, b * 0.88, 1.0);
+        const isWolf = ent.type === 'wolf';
+        const isPig = ent.type === 'pig';
+        const isCow = ent.type === 'cow';
+        const isSheep = ent.type === 'sheep';
+        const sitDrop = (isWolf && ent.sitting) ? 0.14 : 0;
+        const bodyH = isSpider ? 0.28 : (isWolf ? 0.38 : (isPig ? 0.44 : 0.52));
+        const legH = Math.max(0.14, (isSpider ? 0.28 : (isWolf ? 0.34 : 0.42)) - sitDrop);
+        const bodyW = isSpider ? 0.66 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54));
+        const bodyLen = isSpider ? 0.86 : (isWolf ? 0.78 : 0.92);
+
+        // Torso (note yaw faces +cosY/+sinY; local Z is length along cosY/sinY if rotated around Y:
+        //Wait: _drawColorBox uses x'=cx*c + sz*s, z'= -cx*s + sz*c, so local +X points toward (cos(yaw), -sin(yaw))!
+        // Since head uses hx = ent.x + cosY*(len*0.55), hz = ent.z + sinY*(len*0.55), body length is along X when rotated by -yaw!)
+        const drawY = -yaw;
+        this._drawColorBox(vp, bp, ent.x, ent.y + legH, ent.z, bodyLen, bodyH, bodyW, drawY, r, g, b, 1.0);
+
+        if (isCow && ent.hurtTimer <= 0) {
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.08, ent.y + legH + bodyH - 0.06, ent.z + sinY * 0.08, 0.38, 0.10, 0.44, drawY, 0.92, 0.92, 0.92, 1.0);
+        }
+        if (isWolf) {
+          // Tail & collar
+          const tx = ent.x - cosY * (bodyLen * 0.55);
+          const tz = ent.z - sinY * (bodyLen * 0.55);
+          this._drawColorBox(vp, bp, tx, ent.y + legH + 0.14, tz, 0.32, 0.12, 0.12, drawY, r * 0.9, g * 0.9, b * 0.9, 1.0);
+          if (ent.tamed) {
+            const cx = ent.x + cosY * (bodyLen * 0.36);
+            const cz = ent.z + sinY * (bodyLen * 0.36);
+            this._drawColorBox(vp, bp, cx, ent.y + legH + 0.04, cz, 0.14, bodyH + 0.04, bodyW + 0.05, drawY, 0.92, 0.18, 0.18, 1.0);
+          }
+        }
+
+        // Head
+        const hx = ent.x + cosY * (bodyLen * 0.54);
+        const hz = ent.z + sinY * (bodyLen * 0.54);
+        const headY = ent.y + legH + (isSpider ? 0.02 : 0.14);
+        const hr = (isSheep && ent.hurtTimer <= 0) ? 0.88 : r * 0.92;
+        const hg = (isSheep && ent.hurtTimer <= 0) ? 0.76 : g * 0.92;
+        const hb = (isSheep && ent.hurtTimer <= 0) ? 0.62 : b * 0.92;
+        const hSize = isWolf ? 0.36 : 0.42;
+        this._drawColorBox(vp, bp, hx, headY, hz, hSize, hSize, hSize, drawY, hr, hg, hb, 1.0);
+
+        // Eyes & Snout / Ears
+        const sx = hx + cosY * (hSize * 0.48);
+        const sz = hz + sinY * (hSize * 0.48);
+        const eyeSideX = -sinY * 0.11;
+        const eyeSideZ = cosY * 0.11;
+        if (isPig || isWolf || isCow) {
+          const sr = isPig ? 0.96 : (isCow ? 0.78 : 0.82);
+          const sg = isPig ? 0.62 : (isCow ? 0.68 : 0.80);
+          const sb = isPig ? 0.72 : (isCow ? 0.62 : 0.76);
+          this._drawColorBox(vp, bp, sx, headY + 0.06, sz, 0.18, 0.16, 0.22, drawY, sr, sg, sb, 1.0);
+        }
+        const er = isSpider ? 0.92 : 0.12;
+        const eg = 0.12;
+        const eb = 0.14;
+        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) + eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) + eyeSideZ, 0.08, 0.07, 0.07, drawY, er, eg, eb, 1.0);
+        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) - eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) - eyeSideZ, 0.08, 0.07, 0.07, drawY, er, eg, eb, 1.0);
+        if (isWolf) {
+          this._drawColorBox(vp, bp, hx + eyeSideX * 1.1, headY + hSize, hz + eyeSideZ * 1.1, 0.10, 0.12, 0.10, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          this._drawColorBox(vp, bp, hx - eyeSideX * 1.1, headY + hSize, hz - eyeSideZ * 1.1, 0.10, 0.12, 0.10, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+        }
+
         // 4 Legs
-        const lxOff = -sinY * (bodyW * 0.35);
-        const lzOff = cosY * (bodyW * 0.35);
+        const lxOff = -sinY * (bodyW * 0.34);
+        const lzOff = cosY * (bodyW * 0.34);
         const fxOff = cosY * (bodyLen * 0.32);
         const fzOff = sinY * (bodyLen * 0.32);
-        this._drawColorBox(vp, bp, ent.x + fxOff + lxOff, ent.y, ent.z + fzOff + lzOff, 0.16, legH + legSwing * 0.4, 0.16, yaw, r * 0.7, g * 0.7, b * 0.7, 1.0);
-        this._drawColorBox(vp, bp, ent.x + fxOff - lxOff, ent.y, ent.z + fzOff - lzOff, 0.16, legH - legSwing * 0.4, 0.16, yaw, r * 0.7, g * 0.7, b * 0.7, 1.0);
-        this._drawColorBox(vp, bp, ent.x - fxOff + lxOff, ent.y, ent.z - fzOff + lzOff, 0.16, legH - legSwing * 0.4, 0.16, yaw, r * 0.7, g * 0.7, b * 0.7, 1.0);
-        this._drawColorBox(vp, bp, ent.x - fxOff - lxOff, ent.y, ent.z - fzOff - lzOff, 0.16, legH + legSwing * 0.4, 0.16, yaw, r * 0.7, g * 0.7, b * 0.7, 1.0);
+        const legColR = isSheep ? 0.82 : r * 0.74;
+        const legColG = isSheep ? 0.70 : g * 0.74;
+        const legColB = isSheep ? 0.56 : b * 0.74;
+        this._drawColorBox(vp, bp, ent.x + fxOff + lxOff, ent.y, ent.z + fzOff + lzOff, 0.14, legH + legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x + fxOff - lxOff, ent.y, ent.z + fzOff - lzOff, 0.14, legH - legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x - fxOff + lxOff, ent.y, ent.z - fzOff + lzOff, 0.14, legH - legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x - fxOff - lxOff, ent.y, ent.z - fzOff - lzOff, 0.14, legH + legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
       } else {
-        // Humanoid (Remote Player or Zombie)
+        // Humanoid (Remote Player, Zombie, Skeleton, Creeper)
+        const isCreeper = ent.type === 'creeper';
+        const isSkeleton = ent.type === 'skeleton';
+        const isZombie = ent.type === 'zombie';
+        const drawY = -yaw;
         const lxOff = -sinY * 0.14;
         const lzOff = cosY * 0.14;
-        // Legs
-        this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, 0.24, 0.68 + legSwing, 0.24, yaw, r * 0.65, g * 0.65, b * 0.78, 1.0);
-        this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, 0.24, 0.68 - legSwing, 0.24, yaw, r * 0.65, g * 0.65, b * 0.78, 1.0);
-        // Torso
-        this._drawColorBox(vp, bp, ent.x, ent.y + 0.68, ent.z, 0.52, 0.66, 0.28, yaw, r, g, b, 1.0);
-        // Head
-        const hr = ent.hurtTimer > 0 ? 0.95 : (ent.type === 'zombie' ? 0.32 : 0.88);
-        const hg = ent.hurtTimer > 0 ? 0.22 : (ent.type === 'zombie' ? 0.68 : 0.72);
-        const hb = ent.hurtTimer > 0 ? 0.22 : (ent.type === 'zombie' ? 0.34 : 0.56);
-        this._drawColorBox(vp, bp, ent.x, ent.y + 1.34, ent.z, 0.44, 0.44, 0.44, yaw, hr, hg, hb, 1.0);
+        const limbW = isSkeleton ? 0.14 : 0.24;
+
+        // Legs (Creeper has 4 compact feet)
+        if (isCreeper) {
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.15 + lxOff, ent.y, ent.z + sinY * 0.15 + lzOff, 0.20, 0.44 + legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.15 - lxOff, ent.y, ent.z + sinY * 0.15 - lzOff, 0.20, 0.44 - legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          this._drawColorBox(vp, bp, ent.x - cosY * 0.15 + lxOff, ent.y, ent.z - sinY * 0.15 + lzOff, 0.20, 0.44 - legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          this._drawColorBox(vp, bp, ent.x - cosY * 0.15 - lxOff, ent.y, ent.z - sinY * 0.15 - lzOff, 0.20, 0.44 + legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          // Torso
+          this._drawColorBox(vp, bp, ent.x, ent.y + 0.44, ent.z, 0.28, 0.80, 0.46, drawY, r, g, b, 1.0);
+          // Head
+          this._drawColorBox(vp, bp, ent.x, ent.y + 1.24, ent.z, 0.44, 0.44, 0.44, drawY, r, g, b, 1.0);
+          // Creeper face
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.8, ent.y + 1.46, ent.z + sinY * 0.21 + lzOff * 0.8, 0.06, 0.10, 0.10, drawY, 0.08, 0.08, 0.08, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.8, ent.y + 1.46, ent.z + sinY * 0.21 - lzOff * 0.8, 0.06, 0.10, 0.10, drawY, 0.08, 0.08, 0.08, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21, ent.y + 1.29, ent.z + sinY * 0.21, 0.06, 0.12, 0.16, drawY, 0.08, 0.08, 0.08, 1.0);
+        } else {
+          // Legs
+          this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 + legSwing, limbW, drawY, r * 0.65, g * 0.65, b * 0.78, 1.0);
+          this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 - legSwing, limbW, drawY, r * 0.65, g * 0.65, b * 0.78, 1.0);
+          // Torso
+          this._drawColorBox(vp, bp, ent.x, ent.y + 0.68, ent.z, isSkeleton ? 0.22 : 0.28, 0.66, 0.50, drawY, r, g, b, 1.0);
+          // Arms
+          const armXOff = -sinY * 0.36;
+          const armZOff = cosY * 0.36;
+          const armFwd = (isZombie || isSkeleton) ? 0.22 : 0;
+          const ar = isZombie && ent.hurtTimer <= 0 ? 0.32 : r * 0.9;
+          const ag = isZombie && ent.hurtTimer <= 0 ? 0.66 : g * 0.9;
+          const ab = isZombie && ent.hurtTimer <= 0 ? 0.34 : b * 0.9;
+          this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
+          this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
+          // Head & eyes
+          const hr = ent.hurtTimer > 0 ? 0.98 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : 0.88));
+          const hg = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : 0.72));
+          const hb = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : 0.56));
+          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34, ent.z, 0.44, 0.44, 0.44, drawY, hr, hg, hb, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
+        }
       }
     }
 
@@ -1600,21 +1713,22 @@
       if (world.dimension !== 'nether') {
         gl.useProgram(bp.prog);
         gl.enableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+        if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
         gl.depthMask(false);
-        gl.disable(gl.CULL_FACE);
         const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
         const skyDist = Math.max(60, farPlane * 0.72);
         const sunX = player.x + Math.cos(orbit) * skyDist;
         const sunY = eyeY + Math.sin(orbit) * skyDist;
-        this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 1.5, 0, 1.0, 0.94, 0.65, 1.0);
+        this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 7.5, 0, 1.0, 0.94, 0.65, 1.0);
         const moonX = player.x - Math.cos(orbit) * skyDist;
         const moonY = eyeY - Math.sin(orbit) * skyDist;
-        this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 1.5, 0, 0.85, 0.90, 1.0, 1.0);
+        this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 5.5, 0, 0.85, 0.90, 1.0, 1.0);
         gl.depthMask(true);
-        gl.enable(gl.CULL_FACE);
         gl.disableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
       }
 
       const maxDist = renderDist * 16;
@@ -1735,8 +1849,10 @@
       // Articulated Remote Players, Local Mobs, Non-Block Drops, Particles & Selection Box
       gl.useProgram(bp.prog);
       gl.enableVertexAttribArray(bp.aPos);
+      if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-      gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+      gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+      if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
 
       if (remotePlayers && remotePlayers.size > 0) {
         for (const rp of remotePlayers.values()) {
@@ -1785,6 +1901,10 @@
       }
 
       if (hit && hit.hit) {
+        if (bp.aShade >= 0) {
+          gl.disableVertexAttribArray(bp.aShade);
+          gl.vertexAttrib1f(bp.aShade, 1.0);
+        }
         const x0 = hit.x - 0.004, y0 = hit.y - 0.004, z0 = hit.z - 0.004;
         const x1 = hit.x + 1.004, y1 = hit.y + 1.004, z1 = hit.z + 1.004;
         const l = this._selVerts;
@@ -1820,6 +1940,7 @@
         model[14] = mineState.z + 0.5;
         const mvp = mulMat4(vp, model, this._mvpMat);
         gl.disableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
@@ -1842,6 +1963,7 @@
         gl.disable(gl.BLEND);
       } else {
         gl.disableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
       }
     }
   }

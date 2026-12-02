@@ -19,7 +19,7 @@
     renderDist: 4,
     resScale: 1.0,
     fastLeaves: false,
-    autoFps: true,
+    autoFps: false,
     sensitivity: 0.16,
     fov: 75,
     soundEnabled: true,
@@ -1624,8 +1624,18 @@
 
       const placeTag = (name, wx, wy, wz, color) => {
         const dx = wx - session.player.x;
+        const dy = (wy - 0.35) - (session.player.y + session.player.eyeHeight);
         const dz = wz - session.player.z;
-        if (dx * dx + dz * dz > 676) return; // > 26 blocks
+        const d2 = dx * dx + dz * dz;
+        if (d2 > 676) return; // > 26 blocks
+        const dist = Math.hypot(dx, dy, dz);
+        if (dist > 1.2) {
+          const los = session.world.raycast(
+            session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
+            dx / dist, dy / dist, dz / dist, Math.max(0.5, dist - 0.6)
+          );
+          if (los.hit) return;
+        }
         renderer.projectToScreen(wx, wy, wz, cssW, cssH, projTmp);
         if (!projTmp.visible) return;
         let el = tagPool[used];
@@ -1650,7 +1660,9 @@
       if (session.mobs) {
         for (let i = 0; i < session.mobs.list.length; i++) {
           const m = session.mobs.list[i];
-          placeTag(`${m.name} (${Math.max(1, Math.ceil(m.hp))})`, m.x, m.y + m.h + 0.35, m.z, m.hostile ? '#fca5a5' : '#bbf7d0');
+          const label = m.tamed ? `${m.name}${m.sitting ? ' [Sit]' : ''}` : `${m.name} (${Math.max(1, Math.ceil(m.hp))})`;
+          const col = m.tamed ? '#fde047' : (m.hostile ? '#fca5a5' : '#bbf7d0');
+          placeTag(label, m.x, m.y + m.h + 0.35, m.z, col);
         }
       }
       for (let i = used; i < tagPool.length; i++) {
@@ -2371,7 +2383,7 @@
       $('pause-render-dist').value = String(settings.renderDist);
       $('pause-res-scale').value = String(settings.resScale);
       $('pause-graphics').value = settings.fastLeaves ? 'fast' : 'fancy';
-      if ($('pause-auto-fps')) $('pause-auto-fps').value = settings.autoFps === false ? 'off' : 'on';
+      if ($('pause-auto-fps')) $('pause-auto-fps').value = settings.autoFps === true ? 'on' : 'off';
       $('pause-sens').value = String(Math.round((settings.sensitivity || 0.16) * 100));
       $('pause-sens-val').textContent = `${Math.round(((settings.sensitivity || 0.16) / 0.16) * 100)}%`;
       $('pause-fov').value = String(settings.fov || 75);
@@ -2669,7 +2681,35 @@
         }
       }
 
-      // 2. Check right-click entity interact on remote Java servers
+      // 2. Check right-click pet taming / sit-follow or entity interact
+      const dir = session.player.getLookDir();
+      if (session.mobs) {
+        const hitMob = session.mobs.hitTest(
+          session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
+          dir.x, dir.y, dir.z, 4.2
+        );
+        if (hitMob && hitMob.mob.type === 'wolf') {
+          const hasBone = session.gameMode !== 'survival' || heldId === 139;
+          const res = session.mobs.tameOrTogglePet(hitMob.mob, heldId === 139 || session.gameMode !== 'survival');
+          if (res === 'tamed') {
+            if (session.gameMode === 'survival' && hasBone) takeOneItem(139);
+            spawnParticles(Math.floor(hitMob.mob.x), Math.floor(hitMob.mob.y + 1), Math.floor(hitMob.mob.z), '#ef4444');
+            SoundFX?.playCraft?.();
+            triggerSwing();
+            session.addChat('Pet', 'Tamed a Wolf! Right-click to toggle Sit / Follow.', '#fde047');
+            return;
+          }
+          if (res === 'sit' || res === 'follow') {
+            triggerSwing();
+            session.addChat('Pet', res === 'sit' ? 'Pet Dog is now sitting.' : 'Pet Dog is following you!', '#fde047');
+            return;
+          }
+          if (res === 'needs_bone') {
+            session.addChat('Pet', 'Hold a Bone to tame this Wolf!', '#facc15');
+            return;
+          }
+        }
+      }
       if (session.javaWs && session.javaWs.readyState === 1) {
         const rp = raycastRemoteEntity(4.2);
         if (rp) {
@@ -2679,7 +2719,6 @@
         }
       }
 
-      const dir = session.player.getLookDir();
       const hit = session.world.raycast(
         session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
         dir.x, dir.y, dir.z, 5.0
@@ -3421,7 +3460,7 @@
     };
     if ($('pause-auto-fps')) {
       $('pause-auto-fps').onchange = (e) => {
-        settings.autoFps = e.target.value !== 'off';
+        settings.autoFps = e.target.value === 'on';
         saveSettings(settings);
       };
     }
@@ -3490,7 +3529,7 @@
 
     let lastTs = performance.now();
     let fpsFrames = 0, fpsClock = 0, fps = 60, netClock = 0, envClock = 0;
-    let autoFpsFrames = 0, autoFpsClock = 0, autoFpsCooldown = 0;
+    let autoFpsFrames = 0, autoFpsClock = 0, autoFpsCooldown = 6.0, lowFpsStreak = 0;
     let cropClock = 0, plateClock = 0;
     let stepDist = 0, swimClock = 0, wasInWater = false, mobAudioClock = 5;
     let curFov = settings.fov || 75;
@@ -3536,9 +3575,17 @@
         }
         addXp(killed.hostile ? 5 : 3);
       },
-      onMobShoot: (mx, my, mz, vx, vy, vz) => {
+      onMobShoot: (m, dx, dy, dz) => {
         if (session.projectiles.length >= 32) session.projectiles.shift();
-        session.projectiles.push({ x: mx, y: my, z: mz, vx, vy, vz, fromMob: true, life: 4.0 });
+        const len = Math.hypot(dx, dy, dz) || 1;
+        session.projectiles.push({
+          x: m.x, y: m.y + 1.35, z: m.z,
+          vx: (dx / len) * 18,
+          vy: (dy / len) * 18 + 1.6,
+          vz: (dz / len) * 18,
+          fromMob: true,
+          life: 4.0
+        });
         SoundFX?.playShoot?.();
       },
       onExplode: (ex, ey, ez, radius = 2.6, dmg = 8) => {
@@ -3679,15 +3726,18 @@
       if (fpsClock >= 1.0) { fps = fpsFrames; fpsFrames = 0; fpsClock -= 1.0; }
 
       if (autoFpsCooldown > 0) autoFpsCooldown -= dt;
-      if (settings.autoFps !== false && !isAnyModalOpen()) {
+      if (settings.autoFps === true && !isAnyModalOpen()) {
         autoFpsFrames++;
         autoFpsClock += dt;
         if (autoFpsClock >= 3.0) {
           const avgFps = autoFpsFrames / autoFpsClock;
           autoFpsFrames = 0;
           autoFpsClock = 0;
+          if (avgFps < 30) lowFpsStreak++;
+          else lowFpsStreak = 0;
           if (autoFpsCooldown <= 0) {
-            if (avgFps < 38) {
+            if (lowFpsStreak >= 2) {
+              lowFpsStreak = 0;
               if ((settings.resScale || 1) > 0.72) {
                 settings.resScale = (settings.resScale || 1) > 0.9 ? 0.85 : 0.7;
                 resize();

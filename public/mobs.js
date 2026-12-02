@@ -9,6 +9,7 @@
     pig:      { id: 'pig',      name: 'Pig',      hostile: false, hp: 10, dmg: 0, speed: 1.9, w: 0.70, h: 0.85, color: '#f29eb3', model: 'quad',  drops: [122] },
     cow:      { id: 'cow',      name: 'Cow',      hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124] },
     sheep:    { id: 'sheep',    name: 'Sheep',    hostile: false, hp: 8,  dmg: 0, speed: 1.8, w: 0.75, h: 1.15, color: '#eceef2', model: 'quad',  drops: [30] },
+    wolf:     { id: 'wolf',     name: 'Wolf',     hostile: false, hp: 16, dmg: 4, speed: 3.1, w: 0.62, h: 0.82, color: '#d6d9df', model: 'quad',  drops: [] },
     zombie:   { id: 'zombie',   name: 'Zombie',   hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
     spider:   { id: 'spider',   name: 'Spider',   hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] },
     skeleton: { id: 'skeleton', name: 'Skeleton', hostile: true,  hp: 18, dmg: 3, speed: 2.5, w: 0.60, h: 1.80, color: '#dcdcd2', model: 'human', drops: [135, 139] },
@@ -19,7 +20,7 @@
     constructor() {
       this.list = [];
       this._nextId = 1;
-      this._spawnClock = 0.8;
+      this._spawnClock = 0.25;
     }
 
     clear() {
@@ -74,6 +75,8 @@
         hurtTimer: 0,
         fleeTimer: 0,
         fuseTimer: 0,
+        tamed: false,
+        sitting: false,
         walkPhase: Math.random() * 6.28,
         burnTick: 0
       };
@@ -81,10 +84,25 @@
       return mob;
     }
 
+    tameOrTogglePet(mob, holdingBone) {
+      if (!mob || mob.type !== 'wolf') return null;
+      if (!mob.tamed) {
+        if (!holdingBone) return 'needs_bone';
+        mob.tamed = true;
+        mob.sitting = false;
+        mob.name = 'Pet Dog';
+        mob.hp = 20;
+        mob.maxHp = 20;
+        return 'tamed';
+      }
+      mob.sitting = !mob.sitting;
+      return mob.sitting ? 'sit' : 'follow';
+    }
+
     _trySpawnAround(world, player, gameMode) {
       if (this.list.length >= MAX_MOBS) return;
       const angle = Math.random() * 6.28318;
-      const dist = 14 + Math.random() * 18;
+      const dist = (this.list.length < 4 ? 8 : 14) + Math.random() * 14;
       const sx = Math.floor(player.x + Math.cos(angle) * dist);
       const sz = Math.floor(player.z + Math.sin(angle) * dist);
       const chunk = world.getChunk(Math.floor(sx / 16), Math.floor(sz / 16));
@@ -119,7 +137,8 @@
         const ground = world.getBlock(sx, spawnY - 1, sz);
         if (ground === 1 || ground === 13 || ground === 2) {
           const r = Math.random();
-          this.spawnMob(r < 0.35 ? 'pig' : (r < 0.7 ? 'cow' : 'sheep'), sx + 0.5, spawnY, sz + 0.5);
+          const type = r < 0.28 ? 'pig' : (r < 0.56 ? 'cow' : (r < 0.80 ? 'sheep' : 'wolf'));
+          this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
         }
       }
     }
@@ -173,7 +192,7 @@
 
       this._spawnClock -= dt;
       if (this._spawnClock <= 0) {
-        this._spawnClock = 1.6;
+        this._spawnClock = this.list.length < 4 ? 0.35 : 1.5;
         this._trySpawnAround(world, player, gameMode);
       }
 
@@ -186,8 +205,15 @@
         const dzp = player.z - m.z;
         const d2 = dxp * dxp + dzp * dzp;
         if (d2 > 2400) { // > ~49 blocks
-          this.list.splice(i, 1);
-          continue;
+          if (m.tamed && !m.sitting) {
+            m.x = player.x + 1.5;
+            m.y = player.y + 0.5;
+            m.z = player.z + 1.5;
+            m.vx = m.vy = m.vz = 0;
+          } else if (!m.tamed) {
+            this.list.splice(i, 1);
+            continue;
+          }
         }
 
         if (m.hurtTimer > 0) m.hurtTimer -= dt;
@@ -241,6 +267,47 @@
           } else if (dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
             m.attackCooldown = 1.05;
             callbacks?.onPlayerHit?.(m.dmg, m.name, dxp, dzp);
+          }
+        } else if (m.tamed) {
+          if (m.sitting) {
+            spd = 0;
+            m.yaw = Math.atan2(dzp, dxp);
+          } else {
+            // Defend owner against nearest hostile mob, otherwise follow owner
+            let target = null;
+            let bestD2 = 144;
+            for (let j = 0; j < this.list.length; j++) {
+              const other = this.list[j];
+              if (!other.hostile || other === m) continue;
+              const hd2 = (other.x - m.x) ** 2 + (other.z - m.z) ** 2;
+              if (hd2 < bestD2) { bestD2 = hd2; target = other; }
+            }
+            if (target) {
+              const distH = Math.sqrt(bestD2) || 1;
+              goalX = (target.x - m.x) / distH;
+              goalZ = (target.z - m.z) / distH;
+              m.yaw = Math.atan2(goalZ, goalX);
+              spd = m.speed * 1.15;
+              if (distH < 1.55 && m.attackCooldown <= 0) {
+                m.attackCooldown = 0.85;
+                this.damageMob(target, m.dmg || 4, goalX, goalZ, callbacks?.onMobKilled);
+              }
+            } else {
+              const distP = Math.sqrt(d2) || 1;
+              if (distP > 18) {
+                m.x = player.x + 1.4;
+                m.y = player.y + 0.5;
+                m.z = player.z + 1.4;
+                spd = 0;
+              } else if (distP > 3.2) {
+                goalX = dxp / distP;
+                goalZ = dzp / distP;
+                m.yaw = Math.atan2(goalZ, goalX);
+                spd = m.speed * (distP > 7 ? 1.25 : 0.95);
+              } else {
+                spd = 0;
+              }
+            }
           }
         } else if (m.fleeTimer > 0) {
           const dist = Math.sqrt(d2) || 1;
