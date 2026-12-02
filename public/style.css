@@ -775,6 +775,21 @@ textarea {
   padding: 6px 10px;
 }
 
+.adv-details {
+  font-size: 0.78rem;
+  color: #8f9bb0;
+}
+
+.adv-details summary {
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.adv-details input {
+  margin-top: 6px;
+}
+
 .msa-code-box {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 1.5rem;

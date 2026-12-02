@@ -175,8 +175,11 @@
             </div>
           </div>
           <input id="java-user" type="text" maxlength="16" placeholder="Minecraft username (3-16 letters, numbers, _)" />
-          <input id="java-bridge-url" type="text" maxlength="256" placeholder="Bridge WSS URL (auto-filled when host runs start-bridge.bat)" />
           <button class="btn primary full" type="submit">Join Java Server</button>
+          <details class="adv-details">
+            <summary>Advanced (Custom Bridge URL)</summary>
+            <input id="java-bridge-url" type="text" maxlength="256" placeholder="Auto-filled when host runs start-bridge.bat" />
+          </details>
         </form>
         <div id="java-status" class="muted hidden"></div>
       </section>
