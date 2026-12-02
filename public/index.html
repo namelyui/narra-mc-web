@@ -130,16 +130,20 @@
         </div>
       </section>
 
-      <!-- Real Java Minecraft Server Bridge -->
+      <!-- Real Minecraft Server Bridge (Java + Bedrock) -->
       <section class="card">
         <div class="card-head">
-          <h2>Join Real Java Minecraft Server</h2>
+          <h2>Join Real Minecraft Server</h2>
           <div class="bridge-status-row">
             <span id="java-bridge-badge" class="badge">Checking bridge...</span>
             <button id="refresh-bridge-btn" class="btn ghost sm" type="button">Refresh</button>
           </div>
         </div>
-        <p class="muted">Play with friends on real Java Edition servers right in your browser (zero downloads for friends).</p>
+        <p class="muted">Play with friends on real Java or Bedrock servers right in your browser (zero downloads for friends).</p>
+        <div class="tabs" style="margin:8px 0 10px;">
+          <button id="tab-edition-java" class="tab active" type="button">Java (25565)</button>
+          <button id="tab-edition-bedrock" class="tab" type="button">Bedrock (19132)</button>
+        </div>
         <form id="java-join-form" class="java-form">
           <input id="java-host" type="text" maxlength="253" placeholder="Server address (e.g. play.example.com or 127.0.0.1:25565)" required />
           <div class="java-row">
@@ -167,7 +171,7 @@
                 <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
                 <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
               </svg>
-              <span>Sign in with Microsoft (Minecraft)</span>
+              <span id="java-msa-btn-label">Sign in with Microsoft (Minecraft)</span>
             </button>
             <div id="java-msa-signed" class="java-msa-signed hidden">
               <span class="badge online" id="java-msa-name">Signed in</span>
@@ -175,7 +179,7 @@
             </div>
           </div>
           <input id="java-user" type="text" maxlength="16" placeholder="Minecraft username (3-16 letters, numbers, _)" />
-          <button class="btn primary full" type="submit">Join Java Server</button>
+          <button id="java-join-submit" class="btn primary full" type="submit">Join Java Server</button>
           <details class="adv-details">
             <summary>Advanced (Custom Bridge URL)</summary>
             <input id="java-bridge-url" type="text" maxlength="256" placeholder="Auto-filled when host runs start-bridge.bat" />

@@ -610,29 +610,64 @@
     };
   }
 
-  // --- Real Java Minecraft Bridge ---
-  const JAVA_MSA_KEY = 'narramc_java_msa';
-  function loadJavaMsa() {
+  // --- Real Minecraft Server Bridge (Java + Bedrock) ---
+  let mcEdition = 'java';
+  const JAVA_VERSIONS = ['auto', '1.21.4', '1.20.4', '1.19.4', '1.18.2', '1.16.5', '1.12.2', '1.8.9'];
+  const BEDROCK_VERSIONS = ['auto', '1.26.60', '1.21.130', '1.21.50', '1.21.20', '1.20.80', '1.20.40'];
+
+  function msaStorageKey(ed) {
+    return ed === 'bedrock' ? 'narramc_bedrock_msa' : 'narramc_java_msa';
+  }
+  function loadJavaMsa(ed = mcEdition) {
     try {
-      const raw = localStorage.getItem(JAVA_MSA_KEY);
+      const raw = localStorage.getItem(msaStorageKey(ed));
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   }
-  function saveJavaMsa(v) {
+  function saveJavaMsa(v, ed = mcEdition) {
     try {
-      if (!v) localStorage.removeItem(JAVA_MSA_KEY);
-      else localStorage.setItem(JAVA_MSA_KEY, JSON.stringify(v));
+      const k = msaStorageKey(ed);
+      if (!v) localStorage.removeItem(k);
+      else localStorage.setItem(k, JSON.stringify(v));
     } catch {
     }
   }
-  function getOrCreateMsaCacheKey() {
-    const saved = loadJavaMsa();
+  function getOrCreateMsaCacheKey(ed = mcEdition) {
+    const saved = loadJavaMsa(ed);
     if (saved?.cacheKey) return saved.cacheKey;
-    const base = (currentUser?.username || 'mc').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 10) || 'mc';
-    const rand = Math.random().toString(36).slice(2, 8);
-    return `${base}_${rand}`;
+    const prefix = ed === 'bedrock' ? 'br' : 'jv';
+    const base = (currentUser?.username || 'mc').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 8) || 'mc';
+    const rand = Math.random().toString(36).slice(2, 7);
+    return `${prefix}_${base}_${rand}`;
+  }
+
+  function setMcEdition(ed) {
+    mcEdition = ed === 'bedrock' ? 'bedrock' : 'java';
+    const isBedrock = mcEdition === 'bedrock';
+    $('tab-edition-java').classList.toggle('active', !isBedrock);
+    $('tab-edition-bedrock').classList.toggle('active', isBedrock);
+    $('java-host').placeholder = isBedrock
+      ? 'Bedrock server address (e.g. play.example.com:19132)'
+      : 'Server address (e.g. play.example.com or 127.0.0.1:25565)';
+    $('java-join-submit').textContent = isBedrock ? 'Join Bedrock Server' : 'Join Java Server';
+
+    const authSel = $('java-auth');
+    authSel.options[0].textContent = isBedrock
+      ? 'Microsoft / Xbox Account (Bedrock)'
+      : 'Microsoft Account (Java Server)';
+
+    const verSel = $('java-version');
+    const versions = isBedrock ? BEDROCK_VERSIONS : JAVA_VERSIONS;
+    verSel.innerHTML = '';
+    for (const v of versions) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v === 'auto' ? 'Version: Auto' : v;
+      verSel.appendChild(opt);
+    }
+    syncJavaAuthUi();
   }
 
   function syncJavaAuthUi() {
@@ -640,28 +675,38 @@
     const note = $('java-auth-note');
     const userInput = $('java-user');
     const msaBar = $('java-msa-bar');
-    const saved = loadJavaMsa();
+    const isBedrock = mcEdition === 'bedrock';
+    const saved = loadJavaMsa(mcEdition);
     if (mode === 'microsoft') {
       note.className = 'info-note';
-      note.textContent = 'For official Java servers — sign in with a Microsoft account that owns Minecraft: Java Edition, then enter any server address below.';
+      note.textContent = isBedrock
+        ? 'For official Bedrock servers (port 19132) — sign in with your Microsoft / Xbox Live account, then enter any Bedrock server address.'
+        : 'For official Java servers — sign in with a Microsoft account that owns Minecraft: Java Edition, then enter any server address.';
       userInput.classList.add('hidden');
       msaBar.classList.remove('hidden');
+      $('java-msa-btn-label').textContent = isBedrock
+        ? 'Sign in with Microsoft / Xbox (Bedrock)'
+        : 'Sign in with Microsoft (Minecraft)';
       const isSigned = Boolean(saved && saved.mcUsername);
       $('java-msa-btn').classList.toggle('hidden', isSigned);
       $('java-msa-signed').classList.toggle('hidden', !isSigned);
       if (isSigned) {
-        $('java-msa-name').textContent = `Minecraft: ${saved.mcUsername}`;
+        $('java-msa-name').textContent = `${isBedrock ? 'Xbox' : 'Minecraft'}: ${saved.mcUsername}`;
       }
     } else {
       note.className = 'info-note warn';
-      note.textContent = 'For private, LAN, or offline-mode servers (online-mode=false) — no Microsoft login needed. Official Java servers will reject offline login.';
+      note.textContent = isBedrock
+        ? 'For private, LAN, or offline-mode Bedrock servers — no Xbox login needed. Official Bedrock servers will reject offline login.'
+        : 'For private, LAN, or offline-mode servers (online-mode=false) — no Microsoft login needed. Official Java servers will reject offline login.';
       userInput.classList.remove('hidden');
       msaBar.classList.add('hidden');
     }
   }
 
+  $('tab-edition-java').addEventListener('click', () => setMcEdition('java'));
+  $('tab-edition-bedrock').addEventListener('click', () => setMcEdition('bedrock'));
   $('java-auth').addEventListener('change', syncJavaAuthUi);
-  syncJavaAuthUi();
+  setMcEdition('java');
 
   function setJavaStatus(text, isErr = false) {
     const el = $('java-status');
@@ -749,14 +794,15 @@
       try { pendingJavaWs.close(); } catch {}
       pendingJavaWs = null;
     }
-    const cacheKey = getOrCreateMsaCacheKey();
+    const edition = mcEdition;
+    const cacheKey = getOrCreateMsaCacheKey(edition);
     const cleanWs = bridgeWsUrl.replace(/\/+$/, '').replace(/\/mc$/i, '');
-    setJavaStatus('Connecting to bridge for Microsoft Minecraft login...');
+    setJavaStatus(`Connecting to bridge for ${edition === 'bedrock' ? 'Xbox / Bedrock' : 'Microsoft Java'} login...`);
     const authWs = new WebSocket(`${cleanWs}/mc`);
     pendingJavaWs = authWs;
 
     authWs.onopen = () => {
-      authWs.send(JSON.stringify({ type: 'msa_auth', cacheKey }));
+      authWs.send(JSON.stringify({ type: 'msa_auth', edition, cacheKey }));
     };
     authWs.onmessage = (ev) => {
       let msg;
@@ -768,9 +814,9 @@
         setJavaStatus(`Open microsoft.com/link and enter code ${msg.user_code}`);
       } else if (msg.type === 'msa_ready') {
         $('msa-modal').classList.add('hidden');
-        saveJavaMsa({ cacheKey: msg.cacheKey || cacheKey, mcUsername: msg.username });
+        saveJavaMsa({ cacheKey: msg.cacheKey || cacheKey, mcUsername: msg.username }, edition);
         syncJavaAuthUi();
-        setJavaStatus(`Signed in as ${msg.username}! Enter any Java server address and click Join.`);
+        setJavaStatus(`Signed in as ${msg.username}! Enter any ${edition === 'bedrock' ? 'Bedrock' : 'Java'} server address and click Join.`);
         try { authWs.close(); } catch {}
       } else if (msg.type === 'msa_error') {
         $('msa-modal').classList.add('hidden');
@@ -788,10 +834,11 @@
   });
 
   $('java-msa-signout-btn').addEventListener('click', async () => {
-    const saved = loadJavaMsa();
-    saveJavaMsa(null);
+    const edition = mcEdition;
+    const saved = loadJavaMsa(edition);
+    saveJavaMsa(null, edition);
     syncJavaAuthUi();
-    setJavaStatus('Signed out of Microsoft Minecraft account.');
+    setJavaStatus(`Signed out of ${edition === 'bedrock' ? 'Xbox / Bedrock' : 'Microsoft Java'} account.`);
     if (saved?.cacheKey) {
       const bridgeWsUrl = await resolveBridgeWsUrl();
       if (bridgeWsUrl) {
@@ -816,8 +863,9 @@
       return;
     }
 
+    const edition = mcEdition;
     let rawHost = $('java-host').value.trim();
-    let port = 25565;
+    let port = edition === 'bedrock' ? 19132 : 25565;
     if (rawHost.includes(':')) {
       const parts = rawHost.split(':');
       if (parts.length === 2 && /^\d+$/.test(parts[1])) {
@@ -827,24 +875,25 @@
     }
     const auth = $('java-auth').value;
     const version = $('java-version').value;
-    const savedMsa = loadJavaMsa();
+    const savedMsa = loadJavaMsa(edition);
     const rawUser = auth === 'microsoft'
-      ? (savedMsa?.cacheKey || getOrCreateMsaCacheKey())
+      ? (savedMsa?.cacheKey || getOrCreateMsaCacheKey(edition))
       : ($('java-user').value.trim() || currentUser?.username || 'NarraPlayer');
     const username = rawUser
       .replace(/[^a-zA-Z0-9_]/g, '')
       .slice(0, 16) || 'NarraPlayer';
 
-    startJavaBridgeSession({ bridgeWsUrl, host: rawHost, port, username, auth, version });
+    startJavaBridgeSession({ bridgeWsUrl, edition, host: rawHost, port, username, auth, version });
   });
 
-  function startJavaBridgeSession({ bridgeWsUrl, host, port, username, auth, version }) {
+  function startJavaBridgeSession({ bridgeWsUrl, edition = 'java', host, port, username, auth, version }) {
     if (pendingJavaWs) {
       try { pendingJavaWs.close(); } catch {}
       pendingJavaWs = null;
     }
+    const edLabel = edition === 'bedrock' ? 'Bedrock MC' : 'Java MC';
     const cleanWs = bridgeWsUrl.replace(/\/+$/, '').replace(/\/mc$/i, '');
-    setJavaStatus(`Connecting to ${host}:${port} via Java Bridge...`);
+    setJavaStatus(`Connecting to ${host}:${port} via ${edLabel} Bridge...`);
     const javaWs = new WebSocket(`${cleanWs}/mc`);
     pendingJavaWs = javaWs;
 
@@ -872,17 +921,17 @@
       bufferedChunks.length = 0;
       sessionRef = launchGame({
         mode: 'java-bridge',
-        label: `Java MC: ${host}`,
+        label: `${edLabel}: ${host}`,
         world,
         player,
         javaWs,
         remotePlayers: new Map()
       });
-      sessionRef.addChat('Java MC', `Connected to ${host}:${port}`, '#4ade80');
+      sessionRef.addChat(edLabel, `Connected to ${host}:${port}`, '#4ade80');
     };
 
     javaWs.onopen = () => {
-      javaWs.send(JSON.stringify({ type: 'connect', host, port, username, auth, version }));
+      javaWs.send(JSON.stringify({ type: 'connect', edition, host, port, username, auth, version }));
     };
 
     javaWs.onmessage = (ev) => {
