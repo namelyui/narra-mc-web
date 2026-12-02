@@ -232,12 +232,28 @@
   function playMob(type) {
     if (type === 'zombie') {
       playBurst({ freq: 135, dur: 0.16, vol: 0.065, type: 'sawtooth', useNoise: false });
+    } else if (type === 'skeleton') {
+      playBurst({ freq: 520, dur: 0.06, vol: 0.05, type: 'triangle', useNoise: true });
+    } else if (type === 'creeper') {
+      playBurst({ freq: 920, dur: 0.14, vol: 0.05, useNoise: true, noiseOnly: true });
     } else if (type === 'spider') {
       playBurst({ freq: 1150, dur: 0.08, vol: 0.04, useNoise: true, noiseOnly: true });
     } else {
       // passive pig / cow / sheep gentle grunt
       playBurst({ freq: 210, dur: 0.11, vol: 0.05, type: 'triangle', useNoise: false });
     }
+  }
+
+  function playShoot() {
+    playBurst({ freq: 720, dur: 0.09, vol: 0.10, type: 'triangle', useNoise: true });
+  }
+
+  function playExplode() {
+    playBurst({ freq: 85, dur: 0.28, vol: 0.22, type: 'sawtooth', useNoise: true });
+  }
+
+  function playPortal() {
+    playBurst({ freq: 310, dur: 0.25, vol: 0.12, type: 'sine', useNoise: true });
   }
 
   global.NarraAudio = {
@@ -259,6 +275,9 @@
     playAttack,
     playSplash,
     playSwim,
-    playMob
+    playMob,
+    playShoot,
+    playExplode,
+    playPortal
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6,11 +6,13 @@
   const MAX_MOBS = 16;
 
   const MOB_TYPES = {
-    pig:    { id: 'pig',    name: 'Pig',    hostile: false, hp: 10, dmg: 0, speed: 1.9, w: 0.70, h: 0.85, color: '#f29eb3', model: 'quad',  drops: [122] },
-    cow:    { id: 'cow',    name: 'Cow',    hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124] },
-    sheep:  { id: 'sheep',  name: 'Sheep',  hostile: false, hp: 8,  dmg: 0, speed: 1.8, w: 0.75, h: 1.15, color: '#eceef2', model: 'quad',  drops: [30] },
-    zombie: { id: 'zombie', name: 'Zombie', hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
-    spider: { id: 'spider', name: 'Spider', hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] }
+    pig:      { id: 'pig',      name: 'Pig',      hostile: false, hp: 10, dmg: 0, speed: 1.9, w: 0.70, h: 0.85, color: '#f29eb3', model: 'quad',  drops: [122] },
+    cow:      { id: 'cow',      name: 'Cow',      hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124] },
+    sheep:    { id: 'sheep',    name: 'Sheep',    hostile: false, hp: 8,  dmg: 0, speed: 1.8, w: 0.75, h: 1.15, color: '#eceef2', model: 'quad',  drops: [30] },
+    zombie:   { id: 'zombie',   name: 'Zombie',   hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
+    spider:   { id: 'spider',   name: 'Spider',   hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] },
+    skeleton: { id: 'skeleton', name: 'Skeleton', hostile: true,  hp: 18, dmg: 3, speed: 2.5, w: 0.60, h: 1.80, color: '#dcdcd2', model: 'human', drops: [135, 139] },
+    creeper:  { id: 'creeper',  name: 'Creeper',  hostile: true,  hp: 18, dmg: 0, speed: 2.4, w: 0.60, h: 1.70, color: '#46b846', model: 'human', drops: [138] }
   };
 
   class MobManager {
@@ -71,6 +73,7 @@
         attackCooldown: 0,
         hurtTimer: 0,
         fleeTimer: 0,
+        fuseTimer: 0,
         walkPhase: Math.random() * 6.28,
         burnTick: 0
       };
@@ -109,7 +112,9 @@
       const effLight = Math.max(lt.block, lt.sky * skyScale);
 
       if (gameMode === 'survival' && effLight < 7) {
-        this.spawnMob(Math.random() < 0.72 ? 'zombie' : 'spider', sx + 0.5, spawnY, sz + 0.5);
+        const r = Math.random();
+        const type = r < 0.42 ? 'zombie' : (r < 0.68 ? 'skeleton' : (r < 0.86 ? 'creeper' : 'spider'));
+        this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
       } else {
         const ground = world.getBlock(sx, spawnY - 1, sz);
         if (ground === 1 || ground === 13 || ground === 2) {
@@ -189,8 +194,8 @@
         if (m.attackCooldown > 0) m.attackCooldown -= dt;
         if (m.fleeTimer > 0) m.fleeTimer -= dt;
 
-        // Sunlight burn for zombies
-        if (m.type === 'zombie' && isDay) {
+        // Sunlight burn for zombies & skeletons
+        if ((m.type === 'zombie' || m.type === 'skeleton') && isDay) {
           m.burnTick += dt;
           if (m.burnTick >= 1.0) {
             m.burnTick = 0;
@@ -214,7 +219,26 @@
           m.yaw = Math.atan2(goalZ, goalX);
           spd = m.speed;
 
-          if (dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
+          if (m.type === 'skeleton') {
+            if (dist < 7.5) spd = 0;
+            if (dist <= 15 && m.attackCooldown <= 0) {
+              m.attackCooldown = 2.2;
+              callbacks?.onMobShoot?.(m, dxp, player.y + 1.0 - (m.y + 1.3), dzp, dist);
+            }
+          } else if (m.type === 'creeper') {
+            if (dist < 2.9 && Math.abs(player.y - m.y) < 2.4) {
+              m.fuseTimer += dt;
+              m.hurtTimer = (Math.floor(m.fuseTimer * 10) % 2 === 0) ? 0.08 : 0;
+              spd = m.speed * 0.45;
+              if (m.fuseTimer >= 1.35) {
+                this.list.splice(i, 1);
+                callbacks?.onExplode?.(m.x, m.y + 0.5, m.z, 2.6, 8);
+                continue;
+              }
+            } else {
+              m.fuseTimer = Math.max(0, m.fuseTimer - dt * 1.5);
+            }
+          } else if (dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
             m.attackCooldown = 1.05;
             callbacks?.onPlayerHit?.(m.dmg, m.name, dxp, dzp);
           }

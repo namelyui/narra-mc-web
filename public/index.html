@@ -287,6 +287,8 @@
         </div>
         <div class="touch-row">
           <button id="btn-drop" class="t-btn hidden" type="button">Drop</button>
+          <button id="btn-sneak" class="t-btn" type="button">Sneak</button>
+          <button id="btn-sprint" class="t-btn" type="button">Sprint</button>
           <button id="btn-jump" class="t-btn green" type="button">Jump</button>
           <button id="btn-fly" class="t-btn" type="button">Fly</button>
           <button id="btn-down" class="t-btn hidden" type="button">Down</button>
@@ -297,8 +299,13 @@
     <div id="hotbar-wrap" class="hotbar-wrap">
       <div id="air-bar" class="air-bar hidden"></div>
       <div class="status-bars">
+        <div id="armor-bar" class="armor-bar hidden"></div>
         <div id="health-bar" class="health-bar hidden"></div>
         <div id="hunger-bar" class="hunger-bar hidden"></div>
+      </div>
+      <div id="xp-wrap" class="xp-wrap hidden">
+        <span id="xp-level" class="xp-level">0</span>
+        <div class="xp-bar"><div id="xp-bar-fill" class="xp-bar-fill"></div></div>
       </div>
       <div id="hotbar-label" class="hotbar-label">Grass</div>
       <div id="hotbar" class="hotbar"></div>
@@ -316,9 +323,11 @@
           <div id="inv-grid" class="inv-grid"></div>
         </div>
         <div id="inv-survival-pane" class="hidden">
-          <p class="muted">Click any two slots to swap or move items • Click a highlighted recipe to craft • E or ESC to close</p>
+          <p class="muted">Click to swap • Shift-Click quick-move • Right-Click split half • Click recipe to craft</p>
           <div class="surv-layout">
             <div>
+              <div class="surv-sec-label">Armor (Head / Chest)</div>
+              <div id="surv-armor-grid" class="surv-grid surv-armor-grid" style="margin-bottom:8px;"></div>
               <div class="surv-sec-label">Backpack (27)</div>
               <div id="surv-backpack-grid" class="surv-grid"></div>
               <div class="surv-sec-label" style="margin-top:8px;">Hotbar (1-9)</div>
@@ -444,6 +453,20 @@
               <option value="fancy">Fancy (See-Through)</option>
               <option value="fast">Fast (Opaque FPS Boost)</option>
             </select>
+          </label>
+          <label>
+            <span>Auto-FPS Scaler</span>
+            <select id="pause-auto-fps">
+              <option value="on">ON (Smooth 60 FPS)</option>
+              <option value="off">OFF (Manual)</option>
+            </select>
+          </label>
+          <label class="span-2">
+            <span>Custom Texture Pack (.png Atlas, local browser only)</span>
+            <div class="pack-row">
+              <input id="pause-pack-input" type="file" accept="image/png,image/*" />
+              <button id="pause-pack-reset" class="btn sm ghost" type="button">Reset Default</button>
+            </div>
           </label>
           <label>
             <span>Mouse Sensitivity: <strong id="pause-sens-val">100%</strong></span>

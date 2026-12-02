@@ -1151,3 +1151,142 @@ textarea {
   color: #facc15;
   font-weight: 700;
 }
+
+.armor-bar {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  margin-right: 6px;
+}
+
+.xp-wrap {
+  position: relative;
+  width: min(320px, 86vw);
+  margin: 0 auto 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.xp-level {
+  font-size: 12px;
+  font-weight: 800;
+  color: #84cc16;
+  text-shadow: 0 1px 2px #000;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.xp-bar {
+  width: 100%;
+  height: 5px;
+  background: rgba(10, 14, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #65a30d, #a3e635);
+  transition: width 0.15s ease;
+}
+
+.surv-armor-grid {
+  grid-template-columns: repeat(2, 42px) !important;
+}
+
+.slot, .surv-slot {
+  position: relative;
+}
+
+.slot .dur, .surv-slot .dur {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.slot .dur > i, .surv-slot .dur > i {
+  display: block;
+  height: 100%;
+  background: #22c55e;
+}
+
+.t-btn.active {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+.pack-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pack-row input[type="file"] {
+  flex: 1;
+  min-width: 150px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .joy-base {
+    left: 14px;
+    bottom: 72px;
+    width: 104px;
+    height: 104px;
+  }
+  .touch-actions {
+    right: 12px;
+    bottom: 72px;
+    gap: 6px;
+  }
+  .touch-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 58vw;
+    gap: 5px;
+  }
+  .t-btn {
+    padding: 8px 10px;
+    font-size: 12px;
+    min-width: 54px;
+  }
+  .hotbar-wrap {
+    bottom: 6px;
+  }
+  .slot {
+    width: 36px;
+    height: 36px;
+  }
+  .surv-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 480px) {
+  .joy-base {
+    left: 12px;
+    bottom: 58px;
+    width: 92px;
+    height: 92px;
+  }
+  .touch-actions {
+    right: 10px;
+    bottom: 58px;
+  }
+  .t-btn {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}

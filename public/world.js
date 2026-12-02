@@ -55,7 +55,23 @@
     { id: 46, name: 'Spruce Log',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'spruce_log_top', side: 'spruce_log_side', bottom: 'spruce_log_top', color: '#4c3420', hardness: 2.0, tool: 'axe', requiresPickaxe: false, dropId: 46, mat: 'wood', maxStack: 64 },
     { id: 47, name: 'Spruce Leaves',  solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, top: 'spruce_leaves', side: 'spruce_leaves', bottom: 'spruce_leaves', color: '#33612e', hardness: 0.2, tool: null, requiresPickaxe: false, dropId: 0, mat: 'grass', maxStack: 64 },
     { id: 48, name: 'Cobble Slab',    solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'slab',  top: 'cobble', side: 'cobble', bottom: 'cobble', color: '#6e7075', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true,  dropId: 48, mat: 'stone', maxStack: 64 },
-    { id: 49, name: 'Lava',           solid: false, transparent: true,  liquid: true,  cross: false, translucent: true,  emissive: true, light: 15, top: 'lava', side: 'lava', bottom: 'lava', color: '#f97316', hardness: 0, tool: null, requiresPickaxe: false, dropId: 0, mat: 'stone', maxStack: 64 }
+    { id: 49, name: 'Lava',           solid: false, transparent: true,  liquid: true,  cross: false, translucent: true,  emissive: true, light: 15, top: 'lava', side: 'lava', bottom: 'lava', color: '#f97316', hardness: 0, tool: null, requiresPickaxe: false, dropId: 0, mat: 'stone', maxStack: 64 },
+    { id: 50, name: 'Farmland',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'farmland', side: 'dirt', bottom: 'dirt', color: '#634229', hardness: 0.5, tool: 'shovel', requiresPickaxe: false, dropId: 2, mat: 'dirt', maxStack: 64 },
+    { id: 51, name: 'Wheat Crop 1',   solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, stage: 0, nextId: 52, top: 'wheat_0', side: 'wheat_0', bottom: 'wheat_0', color: '#84cc16', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 130, mat: 'grass', maxStack: 64 },
+    { id: 52, name: 'Wheat Crop 2',   solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, stage: 1, nextId: 53, top: 'wheat_1', side: 'wheat_1', bottom: 'wheat_1', color: '#a3e635', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 130, mat: 'grass', maxStack: 64 },
+    { id: 53, name: 'Ripe Wheat',     solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, stage: 2, top: 'wheat_2', side: 'wheat_2', bottom: 'wheat_2', color: '#eab308', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 131, mat: 'grass', maxStack: 64 },
+    { id: 54, name: 'Oak Sapling',    solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, sapling: true, top: 'sapling', side: 'sapling', bottom: 'sapling', color: '#4d9938', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 54, mat: 'grass', maxStack: 64 },
+    { id: 55, name: 'Redstone Dust',  solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'carpet', top: 'redstone_off', side: 'redstone_off', bottom: 'redstone_off', color: '#7f1d1d', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 137, mat: 'stone', maxStack: 64 },
+    { id: 56, name: 'Redstone (On)',  solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'carpet', emissive: true, light: 7, top: 'redstone_on', side: 'redstone_on', bottom: 'redstone_on', color: '#ef4444', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 137, mat: 'stone', maxStack: 64 },
+    { id: 57, name: 'Lever',          solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'torch', interactive: 'lever', top: 'lever_off', side: 'lever_off', bottom: 'lever_off', color: '#78716c', hardness: 0.4, tool: null, requiresPickaxe: false, dropId: 57, mat: 'stone', maxStack: 64 },
+    { id: 58, name: 'Lever (On)',     solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'torch', interactive: 'lever', powerSource: true, top: 'lever_on', side: 'lever_on', bottom: 'lever_on', color: '#ef4444', hardness: 0.4, tool: null, requiresPickaxe: false, dropId: 57, mat: 'stone', maxStack: 64 },
+    { id: 59, name: 'Pressure Plate', solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'carpet', interactive: 'plate', top: 'plate', side: 'plate', bottom: 'plate', color: '#ad8452', hardness: 0.4, tool: 'axe', requiresPickaxe: false, dropId: 59, mat: 'wood', maxStack: 64 },
+    { id: 60, name: 'Redstone Lamp',  solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'lamp_off', side: 'lamp_off', bottom: 'lamp_off', color: '#5c4129', hardness: 0.6, tool: null, requiresPickaxe: false, dropId: 60, mat: 'glass', maxStack: 64 },
+    { id: 61, name: 'Redstone Lamp On',solid: true, transparent: false, liquid: false, cross: false, translucent: false, emissive: true, light: 15, top: 'lamp_on', side: 'lamp_on', bottom: 'lamp_on', color: '#fde047', hardness: 0.6, tool: null, requiresPickaxe: false, dropId: 60, mat: 'glass', maxStack: 64 },
+    { id: 62, name: 'Netherrack',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'netherrack', side: 'netherrack', bottom: 'netherrack', color: '#7a2e2e', hardness: 0.4, tool: 'pickaxe', requiresPickaxe: true, dropId: 62, mat: 'stone', maxStack: 64 },
+    { id: 63, name: 'Nether Portal',  solid: false, transparent: true,  liquid: false, cross: false, translucent: true,  emissive: true, light: 11, portal: true, top: 'portal', side: 'portal', bottom: 'portal', color: '#9333ea', hardness: -1, tool: null, requiresPickaxe: false, dropId: 0, mat: 'glass', maxStack: 1 },
+    { id: 64, name: 'Soul Sand',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'soul_sand', side: 'soul_sand', bottom: 'soul_sand', color: '#4c3b30', hardness: 0.5, tool: 'shovel', requiresPickaxe: false, dropId: 64, mat: 'sand', maxStack: 64 },
+    { id: 65, name: 'Quartz Ore',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'quartz_ore', side: 'quartz_ore', bottom: 'quartz_ore', color: '#e7dfd8', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 104, mat: 'stone', maxStack: 64 }
   ];
 
   const ITEMS = {
@@ -63,26 +79,42 @@
     102: { id: 102, name: 'Coal',            maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     103: { id: 103, name: 'Iron Ingot',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     104: { id: 104, name: 'Diamond',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
-    110: { id: 110, name: 'Wood Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 2.0, tier: 1 },
-    111: { id: 111, name: 'Stone Pickaxe',   maxStack: 1,  tool: 'pickaxe', speed: 4.0, tier: 2 },
-    112: { id: 112, name: 'Iron Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 6.0, tier: 3 },
-    113: { id: 113, name: 'Diamond Pickaxe', maxStack: 1,  tool: 'pickaxe', speed: 8.5, tier: 4 },
-    114: { id: 114, name: 'Wood Axe',        maxStack: 1,  tool: 'axe',     speed: 2.0, tier: 1 },
-    115: { id: 115, name: 'Stone Axe',       maxStack: 1,  tool: 'axe',     speed: 4.0, tier: 2 },
-    116: { id: 116, name: 'Wood Shovel',     maxStack: 1,  tool: 'shovel',  speed: 2.0, tier: 1 },
-    117: { id: 117, name: 'Stone Shovel',    maxStack: 1,  tool: 'shovel',  speed: 4.0, tier: 2 },
-    118: { id: 118, name: 'Wood Sword',      maxStack: 1,  tool: 'sword',   speed: 1.5, tier: 1, damage: 4 },
-    119: { id: 119, name: 'Stone Sword',     maxStack: 1,  tool: 'sword',   speed: 2.0, tier: 2, damage: 5 },
-    120: { id: 120, name: 'Diamond Sword',   maxStack: 1,  tool: 'sword',   speed: 3.0, tier: 4, damage: 7 },
+    110: { id: 110, name: 'Wood Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 2.0, tier: 1, maxDurability: 60 },
+    111: { id: 111, name: 'Stone Pickaxe',   maxStack: 1,  tool: 'pickaxe', speed: 4.0, tier: 2, maxDurability: 132 },
+    112: { id: 112, name: 'Iron Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 6.0, tier: 3, maxDurability: 251 },
+    113: { id: 113, name: 'Diamond Pickaxe', maxStack: 1,  tool: 'pickaxe', speed: 8.5, tier: 4, maxDurability: 1562 },
+    114: { id: 114, name: 'Wood Axe',        maxStack: 1,  tool: 'axe',     speed: 2.0, tier: 1, maxDurability: 60 },
+    115: { id: 115, name: 'Stone Axe',       maxStack: 1,  tool: 'axe',     speed: 4.0, tier: 2, maxDurability: 132 },
+    116: { id: 116, name: 'Wood Shovel',     maxStack: 1,  tool: 'shovel',  speed: 2.0, tier: 1, maxDurability: 60 },
+    117: { id: 117, name: 'Stone Shovel',    maxStack: 1,  tool: 'shovel',  speed: 4.0, tier: 2, maxDurability: 132 },
+    118: { id: 118, name: 'Wood Sword',      maxStack: 1,  tool: 'sword',   speed: 1.5, tier: 1, damage: 4, maxDurability: 60 },
+    119: { id: 119, name: 'Stone Sword',     maxStack: 1,  tool: 'sword',   speed: 2.0, tier: 2, damage: 5, maxDurability: 132 },
+    120: { id: 120, name: 'Diamond Sword',   maxStack: 1,  tool: 'sword',   speed: 3.0, tier: 4, damage: 7, maxDurability: 1562 },
     121: { id: 121, name: 'Apple',           maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 4 },
     122: { id: 122, name: 'Raw Porkchop',    maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 3 },
     123: { id: 123, name: 'Cooked Porkchop', maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 8 },
     124: { id: 124, name: 'Raw Beef',        maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 3 },
     125: { id: 125, name: 'Steak',           maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 8 },
     126: { id: 126, name: 'Bread',           maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 5 },
-    127: { id: 127, name: 'Iron Sword',      maxStack: 1,  tool: 'sword',   speed: 2.5, tier: 3, damage: 6 },
-    128: { id: 128, name: 'Iron Axe',        maxStack: 1,  tool: 'axe',     speed: 6.0, tier: 3, damage: 5 },
-    129: { id: 129, name: 'Iron Shovel',     maxStack: 1,  tool: 'shovel',  speed: 6.0, tier: 3 }
+    127: { id: 127, name: 'Iron Sword',      maxStack: 1,  tool: 'sword',   speed: 2.5, tier: 3, damage: 6, maxDurability: 251 },
+    128: { id: 128, name: 'Iron Axe',        maxStack: 1,  tool: 'axe',     speed: 6.0, tier: 3, damage: 5, maxDurability: 251 },
+    129: { id: 129, name: 'Iron Shovel',     maxStack: 1,  tool: 'shovel',  speed: 6.0, tier: 3, maxDurability: 251 },
+    130: { id: 130, name: 'Wheat Seeds',     maxStack: 64, tool: null,      speed: 1.0, tier: 0, plantable: 51 },
+    131: { id: 131, name: 'Wheat',           maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    132: { id: 132, name: 'Wood Hoe',        maxStack: 1,  tool: 'hoe',     speed: 2.0, tier: 1, maxDurability: 60 },
+    133: { id: 133, name: 'Iron Hoe',        maxStack: 1,  tool: 'hoe',     speed: 6.0, tier: 3, maxDurability: 251 },
+    134: { id: 134, name: 'Bow',             maxStack: 1,  tool: 'bow',     speed: 1.0, tier: 2, maxDurability: 384 },
+    135: { id: 135, name: 'Arrow',           maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    136: { id: 136, name: 'Flint & Steel',   maxStack: 1,  tool: 'flint',   speed: 1.0, tier: 2, maxDurability: 64 },
+    137: { id: 137, name: 'Redstone Dust',   maxStack: 64, tool: null,      speed: 1.0, tier: 0, placeBlock: 55 },
+    138: { id: 138, name: 'Gunpowder',       maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    139: { id: 139, name: 'Bone',            maxStack: 64, tool: null,      speed: 1.0, tier: 0, bonemeal: true },
+    140: { id: 140, name: 'Leather Helmet',  maxStack: 1,  tool: null,      speed: 1.0, tier: 1, armorSlot: 'head',  defense: 2, maxDurability: 80 },
+    141: { id: 141, name: 'Leather Tunic',   maxStack: 1,  tool: null,      speed: 1.0, tier: 1, armorSlot: 'chest', defense: 3, maxDurability: 100 },
+    142: { id: 142, name: 'Iron Helmet',     maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'head',  defense: 3, maxDurability: 165 },
+    143: { id: 143, name: 'Iron Chestplate', maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'chest', defense: 6, maxDurability: 240 },
+    144: { id: 144, name: 'Diamond Helmet',  maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'head',  defense: 4, maxDurability: 363 },
+    145: { id: 145, name: 'Diamond Chest',   maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'chest', defense: 8, maxDurability: 528 }
   };
 
   const SMELT_RECIPES = {
@@ -154,7 +186,22 @@
     { out: 18,  count: 4, in: [[46, 1]] },
     { out: 127, count: 1, in: [[103, 2], [101, 1]] },
     { out: 128, count: 1, in: [[103, 3], [101, 2]] },
-    { out: 129, count: 1, in: [[103, 1], [101, 2]] }
+    { out: 129, count: 1, in: [[103, 1], [101, 2]] },
+    { out: 126, count: 1, in: [[131, 3]] },
+    { out: 132, count: 1, in: [[5, 2], [101, 2]] },
+    { out: 133, count: 1, in: [[103, 2], [101, 2]] },
+    { out: 134, count: 1, in: [[101, 3], [30, 1]] },
+    { out: 135, count: 4, in: [[101, 1], [103, 1]] },
+    { out: 136, count: 1, in: [[103, 1], [20, 1]] },
+    { out: 57,  count: 1, in: [[101, 1], [4, 1]] },
+    { out: 59,  count: 1, in: [[5, 2]] },
+    { out: 60,  count: 1, in: [[24, 1], [137, 4]] },
+    { out: 140, count: 1, in: [[30, 5]] },
+    { out: 141, count: 1, in: [[30, 8]] },
+    { out: 142, count: 1, in: [[103, 5]] },
+    { out: 143, count: 1, in: [[103, 8]] },
+    { out: 144, count: 1, in: [[104, 5]] },
+    { out: 145, count: 1, in: [[104, 8]] }
   ];
 
   const HOTBAR_BLOCKS = [1, 2, 3, 4, 5, 6, 8, 9, 36];
@@ -163,7 +210,8 @@
     11, 13, 14, 15, 16, 17, 18, 19, 20, 21,
     22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
-    42, 44, 45, 46, 47, 48, 49
+    42, 44, 45, 46, 47, 48, 49, 50, 54, 55,
+    57, 59, 60, 62, 63, 64, 65
   ];
 
   function hash2(x, z, seed) {
@@ -230,23 +278,35 @@
   const FLOW_QUEUE = new Int32Array(256);
 
   class VoxelWorld {
-    constructor(seed, initialEdits = {}) {
+    constructor(seed, initialEdits = {}, netherEdits = {}, dimension = 'overworld') {
       this.seed = seed | 0;
+      this.dimension = dimension === 'nether' ? 'nether' : 'overworld';
       this.chunks = new Map();
-      this.chunkEdits = new Map(); // chunkKey -> Map<"lx,y,lz", blockId>
+      this.editsByDim = { overworld: new Map(), nether: new Map() };
+      this.chunkEdits = this.editsByDim[this.dimension];
       this.allEdits = {};
+      this.allNetherEdits = {};
       this.pendingDirty = new Set();
       this.dayTime = 6000;
       this.remoteOnly = false;
+      this._activePlates = new Set();
+      this._worker = null;
+      this._inFlight = new Set();
       this._lastStreamCx = null;
       this._lastStreamCz = null;
       this._lastStreamRd = -1;
       this._missingComplete = false;
 
-      for (const [k, v] of Object.entries(initialEdits)) {
+      for (const [k, v] of Object.entries(initialEdits || {})) {
         const parts = k.split(',');
         if (parts.length === 3) {
-          this.recordEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0);
+          this.recordEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'overworld');
+        }
+      }
+      for (const [k, v] of Object.entries(netherEdits || {})) {
+        const parts = k.split(',');
+        if (parts.length === 3) {
+          this.recordEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'nether');
         }
       }
     }
@@ -255,7 +315,80 @@
       return `${cx},${cz}`;
     }
 
+    attachWorker(url = '/chunk-worker.js') {
+      if (this.remoteOnly || typeof global.Worker !== 'function' || this._worker) return;
+      try {
+        const w = new global.Worker(url);
+        w.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || msg.type !== 'chunk') return;
+          const ck = VoxelWorld.chunkKey(msg.cx, msg.cz);
+          this._inFlight.delete(ck);
+          if (msg.dim && msg.dim !== this.dimension) return;
+          this.acceptWorkerChunk(msg.cx, msg.cz, msg.data, msg.light, msg.maxY);
+        };
+        w.onerror = () => {
+          this.detachWorker();
+        };
+        this._worker = w;
+        w.postMessage({
+          type: 'init',
+          seed: this.seed,
+          dimension: this.dimension,
+          edits: this.allEdits,
+          netherEdits: this.allNetherEdits
+        });
+      } catch {
+        this._worker = null;
+      }
+    }
+
+    detachWorker() {
+      if (this._worker) {
+        try { this._worker.terminate(); } catch {}
+        this._worker = null;
+      }
+      this._inFlight.clear();
+    }
+
+    acceptWorkerChunk(cx, cz, dataBuf, lightBuf, maxY) {
+      const ck = VoxelWorld.chunkKey(cx, cz);
+      const data = dataBuf instanceof Uint8Array ? dataBuf : new Uint8Array(dataBuf);
+      const light = lightBuf instanceof Uint8Array ? lightBuf : new Uint8Array(lightBuf);
+      const edits = this.chunkEdits.get(ck);
+      let topY = maxY | 0;
+      if (edits) {
+        for (const [idx, blockId] of edits.entries()) {
+          data[idx] = blockId;
+          const ey = idx >>> 8;
+          if (blockId !== 0 && ey > topY) topY = ey;
+        }
+      }
+      const chunk = { cx, cz, data, maxY: Math.max(1, topY), light };
+      this.chunks.set(ck, chunk);
+      if (edits) this.computeChunkLight(chunk);
+      this.markDirtyWithNeighbors(cx, cz);
+      return chunk;
+    }
+
+    setDimension(dim) {
+      const next = dim === 'nether' ? 'nether' : 'overworld';
+      if (next === this.dimension) return;
+      this.dimension = next;
+      this.chunkEdits = this.editsByDim[next];
+      this.chunks.clear();
+      this.pendingDirty.clear();
+      this._inFlight.clear();
+      this._missingComplete = false;
+      this._lastStreamCx = null;
+      this._lastStreamCz = null;
+      if (this._worker) {
+        this._worker.postMessage({ type: 'dimension', dimension: next });
+      }
+    }
+
     getBiome(wx, wz) {
+      if (this.dimension === 'nether') return 'nether';
       const temp = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 1011);
       const humid = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 2029);
       const ridge = valueNoise2d(wx * 0.0065, wz * 0.0065, this.seed + 3037);
@@ -267,6 +400,10 @@
     }
 
     getSurfaceHeight(wx, wz, biome) {
+      if (this.dimension === 'nether') {
+        const c = fbm2d(wx * 0.018, wz * 0.018, this.seed + 666, 2);
+        return Math.max(26, Math.min(58, Math.round(36 + c * 16)));
+      }
       const bio = biome || this.getBiome(wx, wz);
       const c = fbm2d(wx * 0.011, wz * 0.011, this.seed, 3);
       const h = fbm2d(wx * 0.036, wz * 0.036, this.seed + 131, 3);
@@ -279,6 +416,10 @@
     }
 
     findSafeSpawn() {
+      if (this.dimension === 'nether') {
+        const h = Math.max(28, this.getSurfaceHeight(8, 8, 'nether'));
+        return { x: 8.5, y: h + 1.2, z: 8.5 };
+      }
       for (let r = 0; r <= 48; r += 4) {
         for (let dx = -r; dx <= r; dx += 4) {
           for (let dz = -r; dz <= r; dz += 4) {
@@ -295,19 +436,25 @@
       return { x: 8.5, y: h + 1.2, z: 8.5 };
     }
 
-    recordEdit(wx, wy, wz, blockId) {
+    recordEdit(wx, wy, wz, blockId, dim = this.dimension) {
+      const targetDim = dim === 'nether' ? 'nether' : 'overworld';
       const cx = Math.floor(wx / CHUNK_W);
       const cz = Math.floor(wz / CHUNK_W);
       const ck = VoxelWorld.chunkKey(cx, cz);
-      let map = this.chunkEdits.get(ck);
+      const dimEdits = this.editsByDim[targetDim];
+      let map = dimEdits.get(ck);
       if (!map) {
         map = new Map();
-        this.chunkEdits.set(ck, map);
+        dimEdits.set(ck, map);
       }
       const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
       const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
       map.set((wy << 8) | (lz << 4) | lx, blockId);
-      this.allEdits[`${wx},${wy},${wz}`] = blockId;
+      if (targetDim === 'nether') {
+        this.allNetherEdits[`${wx},${wy},${wz}`] = blockId;
+      } else {
+        this.allEdits[`${wx},${wy},${wz}`] = blockId;
+      }
     }
 
     computeChunkLight(chunk) {
@@ -489,6 +636,51 @@
         return data[(y << 8) | (lz << 4) | lx];
       };
 
+      if (this.dimension === 'nether') {
+        const netherLava = 24;
+        for (let lx = 0; lx < 16; lx++) {
+          const wx = baseX + lx;
+          for (let lz = 0; lz < 16; lz++) {
+            const wz = baseZ + lz;
+            const floorY = this.getSurfaceHeight(wx, wz, 'nether');
+            const ceilY = Math.max(floorY + 14, Math.min(88, 76 + Math.round(valueNoise2d(wx * 0.04, wz * 0.04, this.seed + 888) * 10)));
+            setLocal(lx, 0, lz, 12);
+            const soulPatch = valueNoise2d(wx * 0.05, wz * 0.05, this.seed + 919) > 0.32;
+            for (let y = 1; y <= floorY; y++) {
+              const oh = hash3(wx, y, wz, this.seed + 1999);
+              let id = 62; // Netherrack
+              if (y === floorY && floorY <= netherLava + 2 && soulPatch) id = 64; // Soul Sand
+              else if (y > 4 && (oh & 63) === 0) id = 65; // Quartz Ore
+              setLocal(lx, y, lz, id);
+            }
+            for (let y = floorY + 1; y <= netherLava; y++) {
+              setLocal(lx, y, lz, 49); // Lava ocean
+            }
+            for (let y = ceilY; y < 92; y++) {
+              setLocal(lx, y, lz, 62);
+            }
+            setLocal(lx, 92, lz, 12); // Ceiling Bedrock
+            if ((hash2(wx, wz, this.seed + 3131) & 31) === 0) {
+              setLocal(lx, ceilY - 1, lz, 24); // Hanging Glowstone
+            }
+          }
+        }
+        const ck = VoxelWorld.chunkKey(cx, cz);
+        const edits = this.chunkEdits.get(ck);
+        if (edits) {
+          for (const [idx, blockId] of edits.entries()) {
+            data[idx] = blockId;
+            const ey = idx >>> 8;
+            if (blockId !== 0 && ey > maxY) maxY = ey;
+          }
+        }
+        const chunk = { cx, cz, data, maxY, light: null };
+        this.chunks.set(ck, chunk);
+        this.computeChunkLight(chunk);
+        this.markDirtyWithNeighbors(cx, cz);
+        return chunk;
+      }
+
       for (let lx = 0; lx < 16; lx++) {
         const wx = baseX + lx;
         for (let lz = 0; lz < 16; lz++) {
@@ -620,6 +812,9 @@
       const cx = Math.floor(wx / CHUNK_W);
       const cz = Math.floor(wz / CHUNK_W);
       if (record) this.recordEdit(wx, wy, wz, blockId);
+      if (this._worker && record) {
+        this._worker.postMessage({ type: 'edit', wx, wy, wz, blockId, dim: this.dimension });
+      }
       const chunk = this.getChunk(cx, cz);
       if (!chunk) return;
       const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
@@ -689,6 +884,135 @@
         }
       }
       return spreadCount;
+    }
+
+    updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14) {
+      // Find all local dust/sources within radius, clear powered dust & lamps, then BFS power from active sources
+      const isSource = (id) => id === 58 || (id === 59 && this._plateActiveKey === `${wx},${wy},${wz}`);
+      const dustPos = [];
+      const lampPos = [];
+      const activeSeeds = [];
+      const visited = new Set();
+      const q = [];
+
+      const scanQueue = [[wx, wy, wz, 0]];
+      const scanned = new Set([`${wx},${wy},${wz}`]);
+      while (scanQueue.length > 0) {
+        const [x, y, z, d] = scanQueue.shift();
+        const id = this.getBlock(x, y, z);
+        if (id === 55 || id === 56) dustPos.push([x, y, z]);
+        else if (id === 60 || id === 61) lampPos.push([x, y, z]);
+        else if (id === 58 || (id === 59 && this._activePlates?.has(`${x},${y},${z}`))) {
+          activeSeeds.push([x, y, z, 15]);
+        }
+        if (d >= radius) continue;
+        const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+        for (const [dx, dy, dz] of dirs) {
+          const nx = x + dx, ny = y + dy, nz = z + dz;
+          const k = `${nx},${ny},${nz}`;
+          if (scanned.has(k) || ny < 1 || ny >= CHUNK_H) continue;
+          const nid = this.getBlock(nx, ny, nz);
+          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43) {
+            scanned.add(k);
+            scanQueue.push([nx, ny, nz, d + 1]);
+          }
+        }
+      }
+
+      const poweredKeys = new Set();
+      for (const s of activeSeeds) {
+        q.push(s);
+        visited.add(`${s[0]},${s[1]},${s[2]}`);
+      }
+      while (q.length > 0) {
+        const [x, y, z, pwr] = q.shift();
+        if (pwr <= 0) continue;
+        const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+        for (const [dx, dy, dz] of dirs) {
+          const nx = x + dx, ny = y + dy, nz = z + dz;
+          if (ny < 1 || ny >= CHUNK_H) continue;
+          const nid = this.getBlock(nx, ny, nz);
+          const nk = `${nx},${ny},${nz}`;
+          if (nid === 60 || nid === 61 || nid === 42 || nid === 43) {
+            poweredKeys.add(nk);
+          }
+          if ((nid === 55 || nid === 56) && !visited.has(nk)) {
+            visited.add(nk);
+            poweredKeys.add(nk);
+            q.push([nx, ny, nz, pwr - 1]);
+          }
+        }
+      }
+
+      let changes = 0;
+      const setEdit = (x, y, z, id) => {
+        if (this.getBlock(x, y, z) === id) return;
+        this.setBlock(x, y, z, id, true);
+        if (pendingEdits) pendingEdits[`${x},${y},${z}`] = id;
+        changes++;
+      };
+      for (const [x, y, z] of dustPos) {
+        setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 56 : 55);
+      }
+      for (const [x, y, z] of lampPos) {
+        setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 61 : 60);
+      }
+      for (const k of scanned) {
+        const parts = k.split(',').map(Number);
+        const cur = this.getBlock(parts[0], parts[1], parts[2]);
+        if (cur === 42 || cur === 43) {
+          const want = poweredKeys.has(k) ? 43 : 42;
+          setEdit(parts[0], parts[1], parts[2], want);
+        }
+      }
+      return changes;
+    }
+
+    growOakTreeAt(wx, wy, wz, pendingEdits = null) {
+      const below = this.getBlock(wx, wy - 1, wz);
+      if (below !== 1 && below !== 2 && below !== 50) return false;
+      const setE = (x, y, z, id) => {
+        this.setBlock(x, y, z, id, true);
+        if (pendingEdits) pendingEdits[`${x},${y},${z}`] = id;
+      };
+      const trunkH = 4 + (hash2(wx, wz, this.seed) & 1);
+      for (let dy = 0; dy <= trunkH; dy++) setE(wx, wy + dy, wz, 6);
+      const ls = wy + trunkH - 1;
+      const lt = wy + trunkH + 2;
+      for (let y = ls; y <= lt; y++) {
+        const rad = y >= wy + trunkH + 1 ? 1 : 2;
+        for (let dx = -rad; dx <= rad; dx++) {
+          for (let dz = -rad; dz <= rad; dz++) {
+            if (dx === 0 && dz === 0 && y <= wy + trunkH) continue;
+            if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && y === ls) continue;
+            if (this.getBlock(wx + dx, y, wz + dz) === 0) {
+              setE(wx + dx, y, wz + dz, 7);
+            }
+          }
+        }
+      }
+      return true;
+    }
+
+    tryIgnitePortal(wx, wy, wz, pendingEdits = null) {
+      // Check if an Obsidian block is below and ignite 2x3 portal frame if present, or light a vertical portal pane
+      const setP = (x, y, z, id) => {
+        this.setBlock(x, y, z, id, true);
+        if (pendingEdits) pendingEdits[`${x},${y},${z}`] = id;
+      };
+      if (this.getBlock(wx, wy - 1, wz) !== 23) return false;
+      // Check if surrounded by obsidian vertically along X or Z, or ignite 1x2 doorway on obsidian base
+      let obsCount = 0;
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dy = -1; dy <= 3; dy++) {
+          if (this.getBlock(wx + dx, wy + dy, wz) === 23) obsCount++;
+          if (dx !== 0 && this.getBlock(wx, wy + dy, wz + dx) === 23) obsCount++;
+        }
+      }
+      if (obsCount < 6) return false;
+      setP(wx, wy, wz, 63);
+      if (this.getBlock(wx, wy + 1, wz) === 0) setP(wx, wy + 1, wz, 63);
+      return true;
     }
 
     markIfLoaded(cx, cz) {
@@ -785,17 +1109,31 @@
         for (let dz = -renderDist; dz <= renderDist; dz++) {
           const cx = pcx + dx;
           const cz = pcz + dz;
-          if (!this.getChunk(cx, cz)) {
-            missing.push({ cx, cz, d2: dx * dx + dz * dz });
+          const ck = VoxelWorld.chunkKey(cx, cz);
+          if (!this.getChunk(cx, cz) && !this._inFlight.has(ck)) {
+            missing.push({ cx, cz, ck, d2: dx * dx + dz * dz });
           }
         }
       }
       if (missing.length === 0) {
-        this._missingComplete = true;
+        this._missingComplete = this._inFlight.size === 0;
         return removed;
       }
 
       missing.sort((a, b) => a.d2 - b.d2);
+      if (this._worker) {
+        const dispatchLimit = Math.max(0, 4 - this._inFlight.size);
+        let dispatched = 0;
+        for (let i = 0; i < missing.length && dispatched < dispatchLimit; i++) {
+          const m = missing[i];
+          this._inFlight.add(m.ck);
+          this._worker.postMessage({ type: 'gen', cx: m.cx, cz: m.cz, dim: this.dimension });
+          dispatched++;
+        }
+        this._missingComplete = false;
+        return removed;
+      }
+
       const nowFn = (typeof global.performance !== 'undefined' && global.performance.now)
         ? () => global.performance.now()
         : () => Date.now();

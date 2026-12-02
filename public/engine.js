@@ -15,18 +15,65 @@
     'torch', 'furnace_front', 'furnace_side', 'furnace_top',
     'chest_front', 'chest_side', 'chest_top',
     'bed_top', 'bed_side', 'door',
-    'cactus_side', 'cactus_top', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'lava'
+    'cactus_side', 'cactus_top', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'lava',
+    'farmland', 'wheat_0', 'wheat_1', 'wheat_2', 'sapling',
+    'redstone_off', 'redstone_on', 'lever_off', 'lever_on', 'plate',
+    'lamp_off', 'lamp_on', 'netherrack', 'portal', 'soul_sand', 'quartz_ore'
   ];
+
+  function generateBlockIcons(canvas, tilePx, grid) {
+    const icons = {};
+    const iconCanvas = document.createElement('canvas');
+    iconCanvas.width = 16;
+    iconCanvas.height = 16;
+    const ictx = iconCanvas.getContext('2d');
+    for (const b of BLOCKS) {
+      if (!b || b.id === 0) continue;
+      const tName = b.side || b.top;
+      const idx = TILE_NAMES.indexOf(tName);
+      if (idx >= 0) {
+        const tx = (idx % grid) * tilePx;
+        const ty = Math.floor(idx / grid) * tilePx;
+        ictx.clearRect(0, 0, 16, 16);
+        ictx.drawImage(canvas, tx, ty, tilePx, tilePx, 0, 0, 16, 16);
+        icons[b.id] = iconCanvas.toDataURL();
+      }
+    }
+    return icons;
+  }
+
+  function createCrackCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 16;
+    const ctx = c.getContext('2d');
+    for (let s = 0; s < 8; s++) {
+      const ox = s * 16;
+      ctx.fillStyle = 'rgba(0,0,0,0.92)';
+      const arms = s + 2;
+      for (let k = 0; k < arms; k++) {
+        let cx = 8 + ((k * 5) % 9) - 4;
+        let cy = 8 + ((k * 7) % 9) - 4;
+        for (let step = 0; step < s + 2; step++) {
+          ctx.fillRect(ox + (cx & 15), cy & 15, 1, 1);
+          cx += (k % 2 === 0 ? 1 : -1) * ((step + k) % 2);
+          cy += (k % 3 === 0 ? 1 : -1);
+        }
+      }
+    }
+    return c;
+  }
 
   function createProceduralAtlas() {
     const tilePx = 16;
-    const grid = 8; // 8x8 = 64 tiles (128x128 px)
+    const grid = 16; // 16x16 = 256 tiles (256x256 px, power-of-two WebGL 1.0)
     const canvas = document.createElement('canvas');
     canvas.width = tilePx * grid;
     canvas.height = tilePx * grid;
     const ctx = canvas.getContext('2d');
     const uvs = {};
-    const icons = {};
+    const tileOrigins = {};
+    let icons = {};
 
     const hash = (a, b, s) => {
       let n = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(s, 1442695041);
@@ -273,6 +320,59 @@
             g = crust ? 65 : (130 + ((x + y) % 5) * 18);
             b = crust ? 18 : 28;
             a = 235;
+          } else if (name === 'farmland') {
+            const ridge = y % 3 === 0 ? -18 : 6;
+            r = 98 + ridge + (n >> 1); g = 64 + ridge + (n >> 1); b = 38 + ridge + (n >> 1);
+          } else if (name === 'wheat_0' || name === 'wheat_1' || name === 'wheat_2') {
+            a = 0;
+            const hMin = name === 'wheat_0' ? 10 : (name === 'wheat_1' ? 6 : 2);
+            if ((x === 3 || x === 6 || x === 10 || x === 13) && y >= hMin) {
+              const ripe = name === 'wheat_2' && y < 7;
+              r = ripe ? 234 : 112 + (n >> 1);
+              g = ripe ? 186 : 178 + (n >> 1);
+              b = ripe ? 54 : 52;
+              a = 255;
+            }
+          } else if (name === 'sapling') {
+            a = 0;
+            if (x >= 7 && x <= 8 && y >= 8) { r = 108; g = 72; b = 42; a = 255; }
+            else if (Math.abs(x - 7.5) + Math.abs(y - 5.5) < 5.2 && hash(x, y, 401) > 45) {
+              r = 72 + n; g = 148 + n; b = 52 + (n >> 1); a = 255;
+            }
+          } else if (name === 'redstone_off' || name === 'redstone_on') {
+            a = 0;
+            if ((x >= 6 && x <= 9) || (y >= 6 && y <= 9)) {
+              const on = name === 'redstone_on';
+              r = on ? 245 : 115; g = on ? 42 : 18; b = on ? 42 : 18; a = 255;
+            }
+          } else if (name === 'lever_off' || name === 'lever_on') {
+            a = 0;
+            if (x >= 5 && x <= 10 && y >= 11) { r = 115; g = 115; b = 120; a = 255; }
+            else if (x >= 7 && x <= 8 && y >= 5 && y <= 11) {
+              const on = name === 'lever_on';
+              r = on ? 238 : 138; g = on ? 64 : 96; b = on ? 50 : 54; a = 255;
+            }
+          } else if (name === 'plate') {
+            const rim = x <= 1 || y <= 1 || x >= 14 || y >= 14;
+            r = rim ? 140 : 175 + (n >> 1); g = rim ? 104 : 132 + (n >> 1); b = rim ? 62 : 82 + (n >> 1);
+          } else if (name === 'lamp_off' || name === 'lamp_on') {
+            const on = name === 'lamp_on';
+            const frame = x <= 1 || y <= 1 || x >= 14 || y >= 14 || (x === 7 || y === 7);
+            if (frame && !on) { r = 74; g = 50; b = 32; }
+            else if (on) { r = frame ? 225 : 255; g = frame ? 186 : 232; b = frame ? 88 : 145; }
+            else { r = 112 + (n >> 1); g = 78 + (n >> 1); b = 46 + (n >> 1); }
+          } else if (name === 'netherrack') {
+            const speck = hash(x, y, 505) < 48 ? -20 : 12;
+            r = 122 + speck + n; g = 46 + (n >> 1); b = 46 + (n >> 1);
+          } else if (name === 'portal') {
+            const swirl = ((x + y) % 5 === 0 || (x - y + 16) % 6 === 0) ? 35 : 0;
+            r = 128 + swirl; g = 34 + (swirl >> 1); b = 228 + (n >> 1); a = 195;
+          } else if (name === 'soul_sand') {
+            const face = ((x === 5 || x === 10) && y === 5) || (x >= 6 && x <= 9 && y >= 9 && y <= 11);
+            r = (face ? 52 : 82) + (n >> 1); g = (face ? 40 : 62) + (n >> 1); b = (face ? 32 : 50) + (n >> 1);
+          } else if (name === 'quartz_ore') {
+            const q = ((x >= 3 && x <= 5 && y >= 4 && y <= 6) || (x >= 10 && x <= 12 && y >= 9 && y <= 12));
+            r = q ? 236 : 122 + n; g = q ? 228 : 46 + (n >> 1); b = q ? 220 : 46 + (n >> 1);
           }
 
           d[i] = clamp(r);
@@ -291,25 +391,14 @@
         ((idx % grid) + 1) * step - pad,
         (Math.floor(idx / grid) + 1) * step - pad
       ];
+      tileOrigins[name] = [(idx % grid) * step, Math.floor(idx / grid) * step];
     });
 
-    // Render crisp 16x16 data URL icons for all non-air blocks
+    icons = generateBlockIcons(canvas, tilePx, grid);
     const iconCanvas = document.createElement('canvas');
     iconCanvas.width = 16;
     iconCanvas.height = 16;
     const ictx = iconCanvas.getContext('2d');
-    for (const b of BLOCKS) {
-      if (!b || b.id === 0) continue;
-      const tName = b.side || b.top;
-      const idx = TILE_NAMES.indexOf(tName);
-      if (idx >= 0) {
-        const tx = (idx % grid) * tilePx;
-        const ty = Math.floor(idx / grid) * tilePx;
-        ictx.clearRect(0, 0, 16, 16);
-        ictx.drawImage(canvas, tx, ty, 16, 16, 0, 0, 16, 16);
-        icons[b.id] = iconCanvas.toDataURL();
-      }
-    }
 
     // Draw crisp 16x16 icons for Survival items & tools (IDs 101..120)
     const drawItemIcon = (item) => {
@@ -357,6 +446,32 @@
         px(2, 6, '#b45309', 12, 6);
         px(3, 5, '#d97706', 10, 4);
         px(5, 6, '#fbbf24', 6, 2);
+      } else if (id === 130) { // Wheat Seeds
+        px(4, 10, '#84cc16', 2, 2); px(9, 11, '#a3e635', 2, 2); px(6, 7, '#65a30d', 2, 2); px(10, 6, '#84cc16', 2, 2);
+      } else if (id === 131) { // Wheat
+        for (let k = 0; k < 10; k++) px(3 + k, 12 - k, '#eab308', 3, 2);
+        px(9, 2, '#facc15', 4, 4);
+      } else if (id === 134) { // Bow
+        px(4, 2, '#8a5d34', 2, 12); px(6, 3, '#8a5d34', 3, 2); px(9, 5, '#8a5d34', 2, 6); px(6, 11, '#8a5d34', 3, 2);
+        px(4, 3, '#e2e8f0', 1, 10);
+      } else if (id === 135) { // Arrow
+        for (let k = 0; k < 9; k++) px(3 + k, 12 - k, '#9e6b3b', 2, 1);
+        px(11, 2, '#cbd5e1', 3, 3); px(2, 11, '#f8fafc', 3, 3);
+      } else if (id === 136) { // Flint & Steel
+        px(4, 4, '#cbd5e1', 4, 7); px(8, 7, '#64748b', 4, 5); px(5, 3, '#fb923c', 2, 2);
+      } else if (id === 137) { // Redstone Dust
+        px(5, 5, '#ef4444', 6, 6); px(4, 7, '#dc2626', 8, 3); px(7, 4, '#fca5a5', 2, 2);
+      } else if (id === 138) { // Gunpowder
+        px(4, 6, '#52525b', 8, 7); px(5, 4, '#71717a', 6, 4);
+      } else if (id === 139) { // Bone
+        for (let k = 0; k < 8; k++) px(4 + k, 11 - k, '#f1f5f9', 2, 2);
+        px(3, 10, '#f8fafc', 3, 3); px(10, 3, '#f8fafc', 3, 3);
+      } else if (item.armorSlot === 'head') {
+        const col = tierColors[item.tier] || '#a87143';
+        px(3, 4, col, 10, 7); px(5, 8, '#111827', 6, 3);
+      } else if (item.armorSlot === 'chest') {
+        const col = tierColors[item.tier] || '#a87143';
+        px(2, 3, col, 12, 4); px(4, 7, col, 8, 7);
       } else {
         const headCol = tierColors[item.tier] || '#d0d6e0';
         for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
@@ -367,6 +482,9 @@
         } else if (item.tool === 'axe') {
           px(7, 2, headCol, 5, 5);
           px(10, 4, headCol, 3, 5);
+        } else if (item.tool === 'hoe') {
+          px(6, 2, headCol, 7, 2);
+          px(11, 4, headCol, 2, 3);
         } else if (item.tool === 'shovel') {
           px(10, 2, headCol, 4, 4);
           px(9, 3, headCol, 3, 4);
@@ -381,7 +499,7 @@
       for (const item of Object.values(ITEMS)) drawItemIcon(item);
     }
 
-    return { canvas, uvs, icons };
+    return { canvas, uvs, tileOrigins, icons, tilePx, grid };
   }
 
   function fillPerspectiveMat4(out, fovRad, aspect, near, far) {
@@ -462,8 +580,240 @@
       uAtlas: gl.getUniformLocation(prog, 'uAtlas'),
       aPos: gl.getAttribLocation(prog, 'aPos'),
       aUv: gl.getAttribLocation(prog, 'aUv'),
+      aTileOrigin: gl.getAttribLocation(prog, 'aTileOrigin'),
       aCol: gl.getAttribLocation(prog, 'aColor')
     };
+  }
+
+  // Shared 16x16 slice mask for zero-allocation greedy meshing
+  const GREEDY_MASK = new Int32Array(256);
+
+  function computeGreedySolidFaces(world, cx, cz, fastLeaves, onQuad, statsOut) {
+    const chunk = world.getChunk(cx, cz);
+    if (!chunk) return;
+    const data = chunk.data;
+    const lightData = chunk.light || null;
+    const nLCh = world.getChunk(cx - 1, cz);
+    const nRCh = world.getChunk(cx + 1, cz);
+    const nBCh = world.getChunk(cx, cz - 1);
+    const nFCh = world.getChunk(cx, cz + 1);
+    const nL = nLCh?.data || null;
+    const nR = nRCh?.data || null;
+    const nB = nBCh?.data || null;
+    const nF = nFCh?.data || null;
+    const nLL = nLCh?.light || null;
+    const nRL = nRCh?.light || null;
+    const nBL = nBCh?.light || null;
+    const nFL = nFCh?.light || null;
+
+    const maxYLoop = Math.min(CHUNK_H - 1, (chunk.maxY || 96) + 1);
+
+    const isGreedySolid = (id) => {
+      if (id === 0) return false;
+      const b = BLOCKS[id];
+      if (!b || !b.solid || b.shape || b.translucent || b.cross) return false;
+      if (!fastLeaves && (id === 7 || id === 47)) return false;
+      return !b.transparent || (fastLeaves && (id === 7 || id === 47));
+    };
+
+    const getIdAt = (lx, y, lz) => {
+      if (y < 0 || y >= CHUNK_H) return 0;
+      if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16) return data[(y << 8) | (lz << 4) | lx];
+      if (lx < 0 && nL) return nL[(y << 8) | (lz << 4) | 15];
+      if (lx >= 16 && nR) return nR[(y << 8) | (lz << 4)];
+      if (lz < 0 && nB) return nB[(y << 8) | (15 << 4) | lx];
+      if (lz >= 16 && nF) return nF[(y << 8) | lx];
+      return 0;
+    };
+
+    const sampleLight = (lx, y, lz) => {
+      if (y < 0) return 0x00;
+      if (y >= CHUNK_H) return 0xf0;
+      if (!lightData) return 0xf0;
+      if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16) return lightData[(y << 8) | (lz << 4) | lx];
+      if (lx < 0 && nLL) return nLL[(y << 8) | (lz << 4) | 15];
+      if (lx >= 16 && nRL) return nRL[(y << 8) | (lz << 4)];
+      if (lz < 0 && nBL) return nBL[(y << 8) | (15 << 4) | lx];
+      if (lz >= 16 && nFL) return nFL[(y << 8) | lx];
+      return 0xf0;
+    };
+
+    const isOccludingAt = (lx, y, lz) => {
+      const nid = getIdAt(lx, y, lz);
+      if (nid === 0) return false;
+      const nb = BLOCKS[nid];
+      if (!nb || nb.cross || nb.shape) return false;
+      if (fastLeaves && (nid === 7 || nid === 47)) return true;
+      return !nb.transparent && !nb.liquid;
+    };
+
+    const mask = GREEDY_MASK;
+    let naiveQuads = 0;
+    let mergedQuads = 0;
+
+    // 1. Horizontal slices (+Y dir=0, -Y dir=1)
+    for (let dir = 0; dir < 2; dir++) {
+      const dy = dir === 0 ? 1 : -1;
+      for (let y = 0; y <= maxYLoop; y++) {
+        let any = false;
+        const yOff = y << 8;
+        for (let lz = 0; lz < 16; lz++) {
+          const zOff = yOff | (lz << 4);
+          for (let lx = 0; lx < 16; lx++) {
+            const id = data[zOff | lx];
+            if (!isGreedySolid(id) || isOccludingAt(lx, y + dy, lz)) {
+              mask[(lz << 4) | lx] = 0;
+              continue;
+            }
+            naiveQuads++;
+            const lByte = sampleLight(lx, y + dy, lz);
+            const sky4 = lByte >>> 4;
+            const blk4 = BLOCKS[id].emissive ? 15 : (lByte & 0xf);
+            let ao = 0;
+            if (dir === 0 && !BLOCKS[id].emissive) {
+              if (isOccludingAt(lx + 1, y + 1, lz)) ao++;
+              if (isOccludingAt(lx - 1, y + 1, lz)) ao++;
+              if (isOccludingAt(lx, y + 1, lz + 1)) ao++;
+              if (isOccludingAt(lx, y + 1, lz - 1)) ao++;
+            }
+            mask[(lz << 4) | lx] = (id << 12) | (sky4 << 8) | (blk4 << 4) | ao;
+            any = true;
+          }
+        }
+        if (!any) continue;
+        for (let lz = 0; lz < 16; lz++) {
+          for (let lx = 0; lx < 16; lx++) {
+            const key = mask[(lz << 4) | lx];
+            if (key === 0) continue;
+            let w = 1;
+            while (lx + w < 16 && mask[(lz << 4) | (lx + w)] === key) w++;
+            let h = 1;
+            outerY: while (lz + h < 16) {
+              for (let k = 0; k < w; k++) {
+                if (mask[((lz + h) << 4) | (lx + k)] !== key) break outerY;
+              }
+              h++;
+            }
+            for (let dz = 0; dz < h; dz++) {
+              for (let dx = 0; dx < w; dx++) mask[((lz + dz) << 4) | (lx + dx)] = 0;
+            }
+            mergedQuads++;
+            onQuad(dir, lx, y, lz, w, h, key);
+          }
+        }
+      }
+    }
+
+    // 2. Z slices (+Z fw dir=2, -Z bk dir=3), width=lx, height=y
+    for (let dir = 2; dir < 4; dir++) {
+      const dz = dir === 2 ? 1 : -1;
+      for (let lz = 0; lz < 16; lz++) {
+        let baseY = 0;
+        while (baseY <= maxYLoop) {
+          const stripH = Math.min(16, maxYLoop - baseY + 1);
+          let any = false;
+          for (let py = 0; py < stripH; py++) {
+            const y = baseY + py;
+            const rowOff = (y << 8) | (lz << 4);
+            for (let lx = 0; lx < 16; lx++) {
+              const id = data[rowOff | lx];
+              if (!isGreedySolid(id) || isOccludingAt(lx, y, lz + dz)) {
+                mask[(py << 4) | lx] = 0;
+                continue;
+              }
+              naiveQuads++;
+              const selfL = sampleLight(lx, y, lz);
+              const lByte = sampleLight(lx, y, lz + dz);
+              const sky4 = lByte >>> 4;
+              const blk4 = BLOCKS[id].emissive ? 15 : Math.max(selfL & 0xf, lByte & 0xf);
+              mask[(py << 4) | lx] = (id << 12) | (sky4 << 8) | (blk4 << 4);
+              any = true;
+            }
+          }
+          if (any) {
+            for (let py = 0; py < stripH; py++) {
+              for (let lx = 0; lx < 16; lx++) {
+                const key = mask[(py << 4) | lx];
+                if (key === 0) continue;
+                let w = 1;
+                while (lx + w < 16 && mask[(py << 4) | (lx + w)] === key) w++;
+                let h = 1;
+                outerZ: while (py + h < stripH) {
+                  for (let k = 0; k < w; k++) {
+                    if (mask[((py + h) << 4) | (lx + k)] !== key) break outerZ;
+                  }
+                  h++;
+                }
+                for (let dy = 0; dy < h; dy++) {
+                  for (let dx = 0; dx < w; dx++) mask[((py + dy) << 4) | (lx + dx)] = 0;
+                }
+                mergedQuads++;
+                onQuad(dir, lx, baseY + py, lz, w, h, key);
+              }
+            }
+          }
+          baseY += 16;
+        }
+      }
+    }
+
+    // 3. X slices (+X rt dir=4, -X lf dir=5), width=lz, height=y
+    for (let dir = 4; dir < 6; dir++) {
+      const dx = dir === 4 ? 1 : -1;
+      for (let lx = 0; lx < 16; lx++) {
+        let baseY = 0;
+        while (baseY <= maxYLoop) {
+          const stripH = Math.min(16, maxYLoop - baseY + 1);
+          let any = false;
+          for (let py = 0; py < stripH; py++) {
+            const y = baseY + py;
+            const yOff = y << 8;
+            for (let lz = 0; lz < 16; lz++) {
+              const id = data[yOff | (lz << 4) | lx];
+              if (!isGreedySolid(id) || isOccludingAt(lx + dx, y, lz)) {
+                mask[(py << 4) | lz] = 0;
+                continue;
+              }
+              naiveQuads++;
+              const selfL = sampleLight(lx, y, lz);
+              const lByte = sampleLight(lx + dx, y, lz);
+              const sky4 = lByte >>> 4;
+              const blk4 = BLOCKS[id].emissive ? 15 : Math.max(selfL & 0xf, lByte & 0xf);
+              mask[(py << 4) | lz] = (id << 12) | (sky4 << 8) | (blk4 << 4);
+              any = true;
+            }
+          }
+          if (any) {
+            for (let py = 0; py < stripH; py++) {
+              for (let lz = 0; lz < 16; lz++) {
+                const key = mask[(py << 4) | lz];
+                if (key === 0) continue;
+                let w = 1;
+                while (lz + w < 16 && mask[(py << 4) | (lz + w)] === key) w++;
+                let h = 1;
+                outerX: while (py + h < stripH) {
+                  for (let k = 0; k < w; k++) {
+                    if (mask[((py + h) << 4) | (lz + k)] !== key) break outerX;
+                  }
+                  h++;
+                }
+                for (let dy = 0; dy < h; dy++) {
+                  for (let dz = 0; dz < w; dz++) mask[((py + dy) << 4) | (lz + dz)] = 0;
+                }
+                mergedQuads++;
+                onQuad(dir, lx, baseY + py, lz, w, h, key);
+              }
+            }
+          }
+          baseY += 16;
+        }
+      }
+    }
+
+    if (statsOut) {
+      statsOut.naiveQuads = naiveQuads;
+      statsOut.mergedQuads = mergedQuads;
+    }
   }
 
   class VoxelRenderer {
@@ -487,6 +837,58 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
 
+      this.crackCanvas = createCrackCanvas();
+      this.crackTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.crackTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.crackCanvas);
+
+      const solidVs =
+        `attribute vec3 aPos;
+         attribute vec2 aUv;
+         attribute vec2 aTileOrigin;
+         attribute vec4 aColor;
+         uniform mat4 uViewProj;
+         uniform vec3 uCamPos;
+         varying vec2 vUv;
+         varying vec2 vTileOrigin;
+         varying vec4 vColor;
+         varying float vDist;
+         void main() {
+           vUv = aUv;
+           vTileOrigin = aTileOrigin;
+           vColor = aColor;
+           vDist = length(aPos - uCamPos);
+           gl_Position = uViewProj * vec4(aPos, 1.0);
+         }`;
+
+      const solidFs =
+        `precision mediump float;
+         varying vec2 vUv;
+         varying vec2 vTileOrigin;
+         varying vec4 vColor;
+         varying float vDist;
+         uniform sampler2D uAtlas;
+         uniform vec3 uFogColor;
+         uniform float uFogStart;
+         uniform float uFogEnd;
+         uniform float uSkyMult;
+         void main() {
+           vec2 atlasUv = vTileOrigin + (fract(vUv) * 0.0605 + 0.001);
+           vec4 tex = texture2D(uAtlas, atlasUv);
+           float skyLit = vColor.g * uSkyMult;
+           float blkLit = vColor.b;
+           float lum = clamp(max(skyLit, blkLit), 0.10, 1.05) * vColor.r;
+           float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
+           vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
+           vec3 lit = tex.rgb * lightCol;
+           float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
+           gl_FragColor = vec4(mix(lit, uFogColor, fog), vColor.a);
+         }`;
+
       const chunkVs =
         `attribute vec3 aPos;
          attribute vec2 aUv;
@@ -503,30 +905,6 @@
            gl_Position = uViewProj * vec4(aPos, 1.0);
          }`;
 
-      // Early-Z friendly solid shader with dynamic sky + warm torch light
-      const solidFs =
-        `precision mediump float;
-         varying vec2 vUv;
-         varying vec4 vColor;
-         varying float vDist;
-         uniform sampler2D uAtlas;
-         uniform vec3 uFogColor;
-         uniform float uFogStart;
-         uniform float uFogEnd;
-         uniform float uSkyMult;
-         void main() {
-           vec4 tex = texture2D(uAtlas, vUv);
-           float skyLit = vColor.g * uSkyMult;
-           float blkLit = vColor.b;
-           float lum = clamp(max(skyLit, blkLit), 0.10, 1.05) * vColor.r;
-           float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
-           vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
-           vec3 lit = tex.rgb * lightCol;
-           float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
-           gl_FragColor = vec4(mix(lit, uFogColor, fog), vColor.a);
-         }`;
-
-      // Cutout & translucent shader with dynamic sky + warm torch light
       const cutoutFs =
         `precision mediump float;
          varying vec2 vUv;
@@ -550,7 +928,7 @@
            gl_FragColor = vec4(mix(col.rgb, uFogColor, fog), col.a);
          }`;
 
-      this.solidLoc = getChunkLocs(gl, createProgram(gl, chunkVs, solidFs));
+      this.solidLoc = getChunkLocs(gl, createProgram(gl, solidVs, solidFs));
       this.cutoutLoc = getChunkLocs(gl, createProgram(gl, chunkVs, cutoutFs));
 
       const itemProg = createProgram(
@@ -639,6 +1017,31 @@
 
     getHotbarIcons() {
       return this.atlas.icons;
+    }
+
+    applyCustomAtlasImage(img) {
+      const gl = this.gl;
+      const ctx = this.atlas.canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.drawImage(img, 0, 0, 256, 256);
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
+      const blockIcons = generateBlockIcons(this.atlas.canvas, 16, 16);
+      Object.assign(this.atlas.icons, blockIcons);
+    }
+
+    resetDefaultAtlas() {
+      const gl = this.gl;
+      this.atlas = createProceduralAtlas();
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
+    }
+
+    static greedyBenchmarkChunk(world, cx, cz, fastLeaves = false) {
+      const stats = { naiveQuads: 0, mergedQuads: 0 };
+      computeGreedySolidFaces(world, cx, cz, fastLeaves, () => {}, stats);
+      return stats;
     }
 
     _unitBoxVerts() {
@@ -774,6 +1177,7 @@
       const nBL = nBCh?.light || null;
       const nFL = nFCh?.light || null;
       const uvs = this.atlas.uvs;
+      const origins = this.atlas.tileOrigins;
       const fastLeaves = this.fastLeaves;
 
       let sLen = 0, cLen = 0, tLen = 0;
@@ -803,6 +1207,30 @@
         return Boolean(nb && nb.solid && !nb.transparent);
       };
 
+      // 11-float vertex for solidProg (pos3 + uv2 + tileOrig2 + col4)
+      const pushSolidQuad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uw, vh, orig, s, skyN, blkN) => {
+        const arr = this._ensureCap('_solidData', sLen + 66);
+        const tu = orig[0], tv = orig[1];
+        let o = sLen;
+        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        sLen = o;
+      };
+
+      const pushSolidBox = (x0,y0,z0, x1,y1,z1, origTop, origSide, skyN, blkN) => {
+        pushSolidQuad(x0,y1,z1, x1,y1,z1, x1,y1,z0, x0,y1,z0, 0.99, 0.99, origTop,  1.0,  skyN, blkN);
+        pushSolidQuad(x0,y0,z0, x1,y0,z0, x1,y0,z1, x0,y0,z1, 0.99, 0.99, origTop,  0.6,  skyN, blkN);
+        pushSolidQuad(x1,y0,z0, x0,y0,z0, x0,y1,z0, x1,y1,z0, 0.99, 0.99, origSide, 0.84, skyN, blkN);
+        pushSolidQuad(x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1, 0.99, 0.99, origSide, 0.84, skyN, blkN);
+        pushSolidQuad(x0,y0,z0, x0,y0,z1, x0,y1,z1, x0,y1,z0, 0.99, 0.99, origSide, 0.74, skyN, blkN);
+        pushSolidQuad(x1,y0,z1, x1,y0,z0, x1,y1,z0, x1,y1,z1, 0.99, 0.99, origSide, 0.74, skyN, blkN);
+      };
+
+      // 9-float vertex for cutoutProg (cutout & translucent)
       const pushQuad = (bufKey, lenRef, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, skyN, blkN, a) => {
         const arr = this._ensureCap(bufKey, lenRef + 54);
         const u0 = uv[0], v0 = uv[1], u1 = uv[2], v1 = uv[3];
@@ -821,15 +1249,14 @@
         const sBot = emissive ? 1.05 : 0.6;
         const sNS  = emissive ? 1.05 : 0.84;
         const sEW  = emissive ? 1.05 : 0.74;
-        let len = bufKey === '_solidData' ? sLen : (bufKey === '_cutoutData' ? cLen : tLen);
+        let len = bufKey === '_cutoutData' ? cLen : tLen;
         len = pushQuad(bufKey, len, x0,y1,z1, x1,y1,z1, x1,y1,z0, x0,y1,z0, uvTop,  sTop, skyN, blkN, alpha);
         len = pushQuad(bufKey, len, x0,y0,z0, x1,y0,z0, x1,y0,z1, x0,y0,z1, uvTop,  sBot, skyN, blkN, alpha);
         len = pushQuad(bufKey, len, x1,y0,z0, x0,y0,z0, x0,y1,z0, x1,y1,z0, uvSide, sNS,  skyN, blkN, alpha);
         len = pushQuad(bufKey, len, x0,y0,z1, x1,y0,z1, x1,y1,z1, x0,y1,z1, uvSide, sNS,  skyN, blkN, alpha);
         len = pushQuad(bufKey, len, x0,y0,z0, x0,y0,z1, x0,y1,z1, x0,y1,z0, uvSide, sEW,  skyN, blkN, alpha);
         len = pushQuad(bufKey, len, x1,y0,z1, x1,y0,z0, x1,y1,z0, x1,y1,z1, uvSide, sEW,  skyN, blkN, alpha);
-        if (bufKey === '_solidData') sLen = len;
-        else if (bufKey === '_cutoutData') cLen = len;
+        if (bufKey === '_cutoutData') cLen = len;
         else tLen = len;
       };
 
@@ -848,6 +1275,42 @@
       const maxYLoop = Math.min(CHUNK_H - 1, (chunk.maxY || 96) + 1);
       const inv15 = 1 / 15;
 
+      // Pass A: Greedy-merged solid opaque blocks
+      computeGreedySolidFaces(world, cx, cz, fastLeaves, (dir, lx, y, lz, w, h, key) => {
+        const id = key >>> 12;
+        const b = BLOCKS[id];
+        if (!b) return;
+        const skyN = ((key >>> 8) & 0xf) * inv15;
+        const blkN = ((key >>> 4) & 0xf) * inv15;
+        const ao = key & 0xf;
+        const wx = baseX + lx;
+        const wz = baseZ + lz;
+        const tOrig = origins[dir === 0 ? b.top : (dir === 1 ? b.bottom : b.side)] || origins.stone;
+        const uw = w - 0.001;
+        const vh = h - 0.001;
+
+        if (dir === 0) {
+          const s = (b.emissive ? 1.12 : 1.0) * (1.0 - ao * 0.065);
+          pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s, skyN, blkN);
+        } else if (dir === 1) {
+          const s = b.emissive ? 1.12 : 0.55;
+          pushSolidQuad(wx, y, wz, wx+w, y, wz, wx+w, y, wz+h, wx, y, wz+h, uw, vh, tOrig, s, skyN, blkN);
+        } else if (dir === 2) {
+          const s = b.emissive ? 1.12 : 0.82;
+          pushSolidQuad(wx, y, wz+1, wx+w, y, wz+1, wx+w, y+h, wz+1, wx, y+h, wz+1, uw, vh, tOrig, s, skyN, blkN);
+        } else if (dir === 3) {
+          const s = b.emissive ? 1.12 : 0.82;
+          pushSolidQuad(wx+w, y, wz, wx, y, wz, wx, y+h, wz, wx+w, y+h, wz, uw, vh, tOrig, s, skyN, blkN);
+        } else if (dir === 4) {
+          const s = b.emissive ? 1.12 : 0.72;
+          pushSolidQuad(wx+1, y, wz+w, wx+1, y, wz, wx+1, y+h, wz, wx+1, y+h, wz+w, uw, vh, tOrig, s, skyN, blkN);
+        } else {
+          const s = b.emissive ? 1.12 : 0.72;
+          pushSolidQuad(wx, y, wz, wx, y, wz+w, wx, y+h, wz+w, wx, y+h, wz, uw, vh, tOrig, s, skyN, blkN);
+        }
+      });
+
+      // Pass B: Non-greedy special shapes, plants, leaves, glass, water, lava, portal
       for (let y = 0; y <= maxYLoop; y++) {
         const yOff = y << 8;
         for (let lz = 0; lz < 16; lz++) {
@@ -858,6 +1321,10 @@
             if (id === 0) continue;
             const b = BLOCKS[id];
             if (!b) continue;
+            // Skip blocks handled in Pass A
+            if (b.solid && !b.shape && !b.translucent && !b.cross) {
+              if (fastLeaves || (id !== 7 && id !== 47)) continue;
+            }
             const wx = baseX + lx;
             const selfL = sampleLight(lx, y, lz);
             const selfSky = (selfL >>> 4) * inv15;
@@ -871,18 +1338,23 @@
             }
 
             if (b.shape === 'torch') {
-              const uv = uvs.torch || uvs.glowstone;
-              pushBox('_cutoutData', wx+0.42, y, wz+0.42, wx+0.58, y+0.62, wz+0.58, uv, uv, selfSky, 1.0, 1.0, true);
+              const uv = uvs[b.side] || uvs.torch;
+              pushBox('_cutoutData', wx+0.42, y, wz+0.42, wx+0.58, y+0.62, wz+0.58, uv, uv, selfSky, Math.max(selfBlk, b.emissive ? 1.0 : 0.75), 1.0, Boolean(b.emissive));
+              continue;
+            }
+            if (b.shape === 'carpet') {
+              const uv = uvs[b.top] || uvs.stone;
+              pushBox('_cutoutData', wx+0.08, y, wz+0.08, wx+0.92, y+0.10, wz+0.92, uv, uv, selfSky, Math.max(selfBlk, b.emissive ? 0.9 : 0), 1.0, Boolean(b.emissive));
               continue;
             }
             if (b.shape === 'slab') {
-              pushBox('_solidData', wx, y, wz, wx+1, y+0.5, wz+1, uvs[b.top], uvs[b.side], selfSky, selfBlk, 1.0, false);
+              pushSolidBox(wx, y, wz, wx+1, y+0.5, wz+1, origins[b.top] || origins.stone, origins[b.side] || origins.stone, selfSky, selfBlk);
               continue;
             }
             if (b.shape === 'stairs') {
-              const uv = uvs[b.top];
-              pushBox('_solidData', wx, y, wz, wx+1, y+0.5, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
-              pushBox('_solidData', wx, y+0.5, wz, wx+1, y+1.0, wz+0.5, uv, uv, selfSky, selfBlk, 1.0, false);
+              const orig = origins[b.top] || origins.cobble;
+              pushSolidBox(wx, y, wz, wx+1, y+0.5, wz+1, orig, orig, selfSky, selfBlk);
+              pushSolidBox(wx, y+0.5, wz, wx+1, y+1.0, wz+0.5, orig, orig, selfSky, selfBlk);
               continue;
             }
             if (b.shape === 'door') {
@@ -896,27 +1368,26 @@
               continue;
             }
             if (b.shape === 'fence') {
-              const uv = uvs[b.side];
-              pushBox('_solidData', wx+0.38, y, wz+0.38, wx+0.62, y+1, wz+0.62, uv, uv, selfSky, selfBlk, 1.0, false);
+              const orig = origins[b.side] || origins.planks;
+              pushSolidBox(wx+0.38, y, wz+0.38, wx+0.62, y+1, wz+0.62, orig, orig, selfSky, selfBlk);
               if (isOpaqueAt(lx+1, y, lz) || BLOCKS[lx<15?data[zOff|lx+1]:0]?.shape==='fence') {
-                pushBox('_solidData', wx+0.62, y+0.35, wz+0.44, wx+1, y+0.82, wz+0.56, uv, uv, selfSky, selfBlk, 1.0, false);
+                pushSolidBox(wx+0.62, y+0.35, wz+0.44, wx+1, y+0.82, wz+0.56, orig, orig, selfSky, selfBlk);
               }
               if (isOpaqueAt(lx-1, y, lz) || BLOCKS[lx>0?data[zOff|lx-1]:0]?.shape==='fence') {
-                pushBox('_solidData', wx, y+0.35, wz+0.44, wx+0.38, y+0.82, wz+0.56, uv, uv, selfSky, selfBlk, 1.0, false);
+                pushSolidBox(wx, y+0.35, wz+0.44, wx+0.38, y+0.82, wz+0.56, orig, orig, selfSky, selfBlk);
               }
               if (isOpaqueAt(lx, y, lz+1) || BLOCKS[lz<15?data[yOff|((lz+1)<<4)|lx]:0]?.shape==='fence') {
-                pushBox('_solidData', wx+0.44, y+0.35, wz+0.62, wx+0.56, y+0.82, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+                pushSolidBox(wx+0.44, y+0.35, wz+0.62, wx+0.56, y+0.82, wz+1, orig, orig, selfSky, selfBlk);
               }
               if (isOpaqueAt(lx, y, lz-1) || BLOCKS[lz>0?data[yOff|((lz-1)<<4)|lx]:0]?.shape==='fence') {
-                pushBox('_solidData', wx+0.44, y+0.35, wz, wx+0.56, y+0.82, wz+0.38, uv, uv, selfSky, selfBlk, 1.0, false);
+                pushSolidBox(wx+0.44, y+0.35, wz, wx+0.56, y+0.82, wz+0.38, orig, orig, selfSky, selfBlk);
               }
               continue;
             }
 
-            const isCutout = ((b.id === 7 || b.id === 47) && !fastLeaves);
             const isTrans = Boolean(b.translucent);
-            const bufKey = isTrans ? '_transData' : (isCutout ? '_cutoutData' : '_solidData');
-            const alpha = b.liquid ? (b.id === 49 ? 0.92 : 0.68) : (b.translucent ? 0.85 : 1.0);
+            const bufKey = isTrans ? '_transData' : '_cutoutData';
+            const alpha = b.liquid ? (b.id === 49 ? 0.92 : 0.68) : (b.id === 63 ? 0.78 : (b.translucent ? 0.85 : 1.0));
             const shadeTop = b.emissive ? 1.12 : 1.0;
             const shadeBot = b.emissive ? 1.12 : 0.55;
             const shadeNS  = b.emissive ? 1.12 : 0.82;
@@ -929,32 +1400,21 @@
             const lfId = lx > 0 ? data[zOff | (lx - 1)] : (nL ? nL[zOff | 15] : 0);
             const rtId = lx < 15 ? data[zOff | (lx + 1)] : (nR ? nR[zOff] : 0);
 
-            const emitFace = (nlx, ny, nlz, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade) => {
+            const emitSpecial = (nlx, ny, nlz, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade) => {
               const lByte = sampleLight(nlx, ny, nlz);
               const skyN = (lByte >>> 4) * inv15;
               const blkN = b.emissive ? 1.0 : Math.max(selfBlk, (lByte & 0xf) * inv15);
-              let ao = 1.0;
-              if (!b.emissive && !b.liquid && ny === y + 1) {
-                let occ = 0;
-                if (isOpaqueAt(lx + 1, y + 1, lz)) occ++;
-                if (isOpaqueAt(lx - 1, y + 1, lz)) occ++;
-                if (isOpaqueAt(lx, y + 1, lz + 1)) occ++;
-                if (isOpaqueAt(lx, y + 1, lz - 1)) occ++;
-                ao = 1.0 - occ * 0.065;
-              }
-              const s = baseShade * ao;
-              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, skyN, blkN, alpha);
-              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, skyN, blkN, alpha);
-              else tLen = pushQuad(bufKey, tLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, skyN, blkN, alpha);
+              if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
+              else tLen = pushQuad(bufKey, tLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
             };
 
             const topYPos = b.liquid ? y + 0.92 : y + 1;
-            if (shouldDraw(b, upId)) emitFace(lx, y + 1, lz, wx,topYPos,wz+1, wx+1,topYPos,wz+1, wx+1,topYPos,wz, wx,topYPos,wz, uvs[b.top], shadeTop);
-            if (shouldDraw(b, dnId)) emitFace(lx, y - 1, lz, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uvs[b.bottom], shadeBot);
-            if (shouldDraw(b, bkId)) emitFace(lx, y, lz - 1, wx+1,y,wz, wx,y,wz, wx,topYPos,wz, wx+1,topYPos,wz, uvs[b.side], shadeNS);
-            if (shouldDraw(b, fwId)) emitFace(lx, y, lz + 1, wx,y,wz+1, wx+1,y,wz+1, wx+1,topYPos,wz+1, wx,topYPos,wz+1, uvs[b.side], shadeNS);
-            if (shouldDraw(b, lfId)) emitFace(lx - 1, y, lz, wx,y,wz, wx,y,wz+1, wx,topYPos,wz+1, wx,topYPos,wz, uvs[b.side], shadeEW);
-            if (shouldDraw(b, rtId)) emitFace(lx + 1, y, lz, wx+1,y,wz+1, wx+1,y,wz, wx+1,topYPos,wz, wx+1,topYPos,wz+1, uvs[b.side], shadeEW);
+            if (shouldDraw(b, upId)) emitSpecial(lx, y + 1, lz, wx,topYPos,wz+1, wx+1,topYPos,wz+1, wx+1,topYPos,wz, wx,topYPos,wz, uvs[b.top], shadeTop);
+            if (shouldDraw(b, dnId)) emitSpecial(lx, y - 1, lz, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uvs[b.bottom], shadeBot);
+            if (shouldDraw(b, bkId)) emitSpecial(lx, y, lz - 1, wx+1,y,wz, wx,y,wz, wx,topYPos,wz, wx+1,topYPos,wz, uvs[b.side], shadeNS);
+            if (shouldDraw(b, fwId)) emitSpecial(lx, y, lz + 1, wx,y,wz+1, wx+1,y,wz+1, wx+1,topYPos,wz+1, wx,topYPos,wz+1, uvs[b.side], shadeNS);
+            if (shouldDraw(b, lfId)) emitSpecial(lx - 1, y, lz, wx,y,wz, wx,y,wz+1, wx,topYPos,wz+1, wx,topYPos,wz, uvs[b.side], shadeEW);
+            if (shouldDraw(b, rtId)) emitSpecial(lx + 1, y, lz, wx+1,y,wz+1, wx+1,y,wz, wx+1,topYPos,wz, wx+1,topYPos,wz+1, uvs[b.side], shadeEW);
           }
         }
       }
@@ -976,7 +1436,7 @@
         if (!gc.opaqueBuf) gc.opaqueBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, gc.opaqueBuf);
         gl.bufferData(gl.ARRAY_BUFFER, this._solidData.subarray(0, sLen), gl.STATIC_DRAW);
-        gc.opaqueCount = sLen / 9;
+        gc.opaqueCount = sLen / 11;
       } else {
         gc.opaqueCount = 0;
       }
@@ -1000,7 +1460,10 @@
       }
     }
 
-    computeSkyColor(dayTime) {
+    computeSkyColor(dayTime, dimension = 'overworld') {
+      if (dimension === 'nether') {
+        return { rgb: [0.24, 0.05, 0.05], skyMult: 0.45 };
+      }
       const t = ((dayTime % 24000) + 24000) % 24000;
       let d;
       if (t < 12000) d = 1.0;
@@ -1025,6 +1488,7 @@
       gl.uniform1i(loc.uAtlas, 0);
       gl.enableVertexAttribArray(loc.aPos);
       gl.enableVertexAttribArray(loc.aUv);
+      if (loc.aTileOrigin >= 0) gl.enableVertexAttribArray(loc.aTileOrigin);
       gl.enableVertexAttribArray(loc.aCol);
     }
 
@@ -1111,13 +1575,13 @@
       }
     }
 
-    render(world, player, renderDist, hit, remotePlayers, mineState, mobsList, dropsList, particlesList) {
+    render(world, player, renderDist, hit, remotePlayers, mineState, mobsList, dropsList, particlesList, projectilesList) {
       const gl = this.gl;
       const w = this.canvas.width;
       const h = this.canvas.height;
       gl.viewport(0, 0, w, h);
 
-      const sky = this.computeSkyColor(world.dayTime);
+      const sky = this.computeSkyColor(world.dayTime, world.dimension);
       gl.clearColor(sky.rgb[0], sky.rgb[1], sky.rgb[2], 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -1131,25 +1595,27 @@
       const vp = mulMat4(this._projMat, this._viewMat, this._vpMat);
       this._extractFrustum(vp);
 
-      // Sun & Moon sky quads (no depth write)
+      // Sun & Moon sky quads (Overworld only)
       const bp = this.boxLoc;
-      gl.useProgram(bp.prog);
-      gl.enableVertexAttribArray(bp.aPos);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-      gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
-      gl.depthMask(false);
-      gl.disable(gl.CULL_FACE);
-      const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
-      const skyDist = Math.max(60, farPlane * 0.72);
-      const sunX = player.x + Math.cos(orbit) * skyDist;
-      const sunY = eyeY + Math.sin(orbit) * skyDist;
-      this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 1.5, 0, 1.0, 0.94, 0.65, 1.0);
-      const moonX = player.x - Math.cos(orbit) * skyDist;
-      const moonY = eyeY - Math.sin(orbit) * skyDist;
-      this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 1.5, 0, 0.85, 0.90, 1.0, 1.0);
-      gl.depthMask(true);
-      gl.enable(gl.CULL_FACE);
-      gl.disableVertexAttribArray(bp.aPos);
+      if (world.dimension !== 'nether') {
+        gl.useProgram(bp.prog);
+        gl.enableVertexAttribArray(bp.aPos);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        gl.depthMask(false);
+        gl.disable(gl.CULL_FACE);
+        const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
+        const skyDist = Math.max(60, farPlane * 0.72);
+        const sunX = player.x + Math.cos(orbit) * skyDist;
+        const sunY = eyeY + Math.sin(orbit) * skyDist;
+        this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 1.5, 0, 1.0, 0.94, 0.65, 1.0);
+        const moonX = player.x - Math.cos(orbit) * skyDist;
+        const moonY = eyeY - Math.sin(orbit) * skyDist;
+        this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 1.5, 0, 0.85, 0.90, 1.0, 1.0);
+        gl.depthMask(true);
+        gl.enable(gl.CULL_FACE);
+        gl.disableVertexAttribArray(bp.aPos);
+      }
 
       const maxDist = renderDist * 16;
       const fogStart = Math.max(20, maxDist * 0.6);
@@ -1160,7 +1626,6 @@
 
       const camCx = Math.floor(player.x / 16);
       const camCz = Math.floor(player.z / 16);
-      const stride = 36;
 
       // Build visible list once via renderDist + frustum culling
       const visible = [];
@@ -1177,25 +1642,29 @@
       this.lastDrawnChunks = visible.length;
       this.lastTotalChunks = totalInRadius;
 
-      // Pass 1: Solid opaque blocks (Early-Z friendly, no discard)
+      // Pass 1: Solid opaque greedy-merged blocks (44-byte stride)
       const sLoc = this.solidLoc;
+      const solidStride = 44;
       this._bindChunkProgram(sLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd);
       gl.disable(gl.BLEND);
       for (let i = 0; i < visible.length; i++) {
         const gc = visible[i];
         if (gc.opaqueCount === 0) continue;
         gl.bindBuffer(gl.ARRAY_BUFFER, gc.opaqueBuf);
-        gl.vertexAttribPointer(sLoc.aPos, 3, gl.FLOAT, false, stride, 0);
-        gl.vertexAttribPointer(sLoc.aUv, 2, gl.FLOAT, false, stride, 12);
-        gl.vertexAttribPointer(sLoc.aCol, 4, gl.FLOAT, false, stride, 20);
+        gl.vertexAttribPointer(sLoc.aPos, 3, gl.FLOAT, false, solidStride, 0);
+        gl.vertexAttribPointer(sLoc.aUv, 2, gl.FLOAT, false, solidStride, 12);
+        gl.vertexAttribPointer(sLoc.aTileOrigin, 2, gl.FLOAT, false, solidStride, 20);
+        gl.vertexAttribPointer(sLoc.aCol, 4, gl.FLOAT, false, solidStride, 28);
         gl.drawArrays(gl.TRIANGLES, 0, gc.opaqueCount);
       }
       gl.disableVertexAttribArray(sLoc.aPos);
       gl.disableVertexAttribArray(sLoc.aUv);
+      if (sLoc.aTileOrigin >= 0) gl.disableVertexAttribArray(sLoc.aTileOrigin);
       gl.disableVertexAttribArray(sLoc.aCol);
 
-      // Pass 2 & 3: Cutout plants/leaves + Translucent water/glass/ice/lava
+      // Pass 2 & 3: Cutout plants/leaves + Translucent water/glass/ice/lava/portal (36-byte stride)
       const cLoc = this.cutoutLoc;
+      const stride = 36;
       this._bindChunkProgram(cLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd);
 
       gl.disable(gl.CULL_FACE);
@@ -1307,6 +1776,14 @@
         }
       }
 
+      if (projectilesList && projectilesList.length > 0) {
+        for (let i = 0; i < projectilesList.length; i++) {
+          const pr = projectilesList[i];
+          const yaw = Math.atan2(pr.vz || 0, pr.vx || 1);
+          this._drawColorBox(vp, bp, pr.x, pr.y, pr.z, 0.45, 0.08, 0.08, yaw, 0.92, 0.88, 0.78, 1.0);
+        }
+      }
+
       if (hit && hit.hit) {
         const x0 = hit.x - 0.004, y0 = hit.y - 0.004, z0 = hit.z - 0.004;
         const x1 = hit.x + 1.004, y1 = hit.y + 1.004, z1 = hit.z + 1.004;
@@ -1333,22 +1810,39 @@
       }
 
       if (mineState && mineState.progress > 0) {
+        const stage = Math.max(0, Math.min(7, Math.floor(mineState.progress * 8)));
+        const il = this.itemLoc;
+        const model = this._modelMat;
+        model.fill(0);
+        model[0] = 1.008; model[5] = 1.008; model[10] = 1.008; model[15] = 1;
+        model[12] = mineState.x + 0.5;
+        model[13] = mineState.y + 0.5;
+        model[14] = mineState.z + 0.5;
+        const mvp = mulMat4(vp, model, this._mvpMat);
+        gl.disableVertexAttribArray(bp.aPos);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
-        this._drawColorBox(
-          vp, bp,
-          mineState.x + 0.5, mineState.y - 0.003, mineState.z + 0.5,
-          1.006, 1.006, 1.006, 0,
-          0.05, 0.05, 0.05, 0.12 + 0.55 * Math.min(1, mineState.progress)
-        );
+        gl.bindTexture(gl.TEXTURE_2D, this.crackTex);
+        gl.useProgram(il.prog);
+        gl.enableVertexAttribArray(il.aPos);
+        gl.enableVertexAttribArray(il.aUv);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.itemCubeVbo);
+        gl.vertexAttribPointer(il.aPos, 3, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(il.aUv, 2, gl.FLOAT, false, 20, 12);
+        gl.uniform1i(il.uAtlas, 0);
+        gl.uniform1f(il.uShade, 1.0);
+        gl.uniformMatrix4fv(il.uMvp, false, mvp);
+        gl.uniform4f(il.uUvRect, stage / 8, 0, (stage + 1) / 8, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+        gl.disableVertexAttribArray(il.aPos);
+        gl.disableVertexAttribArray(il.aUv);
+        gl.bindTexture(gl.TEXTURE_2D, this.tex);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
+      } else {
+        gl.disableVertexAttribArray(bp.aPos);
       }
-
-      gl.disableVertexAttribArray(bp.aPos);
     }
   }
 
