@@ -101,6 +101,22 @@
     playBurst({ freq: 660, dur: 0.08, vol: 0.11, type: 'triangle', useNoise: false });
   }
 
+  function playEat() {
+    playBurst({ freq: 340, dur: 0.07, vol: 0.11, type: 'square', useNoise: true });
+  }
+
+  function playDoor() {
+    playBurst({ freq: 240, dur: 0.09, vol: 0.10, type: 'triangle', useNoise: true });
+  }
+
+  function playAttack() {
+    playBurst({ freq: 280, dur: 0.08, vol: 0.12, type: 'sawtooth', useNoise: true });
+  }
+
+  function playSplash() {
+    playBurst({ freq: 520, dur: 0.11, vol: 0.09, type: 'sine', useNoise: true });
+  }
+
   global.NarraAudio = {
     setEnabled,
     isEnabled,
@@ -109,6 +125,10 @@
     playPlace,
     playPickup,
     playHurt,
-    playCraft
+    playCraft,
+    playEat,
+    playDoor,
+    playAttack,
+    playSplash
   };
 })(typeof window !== 'undefined' ? window : globalThis);

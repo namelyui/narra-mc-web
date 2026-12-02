@@ -246,6 +246,11 @@
   <section id="game-view" class="game-screen hidden">
     <canvas id="gl-canvas"></canvas>
 
+    <div id="underwater-tint" class="underwater-tint hidden"></div>
+    <div id="damage-flash" class="damage-flash hidden"></div>
+    <div id="nametag-layer" class="nametag-layer"></div>
+    <div id="held-item-view" class="held-item-view hidden"><div id="held-arm" class="held-arm"></div><img id="held-item-img" alt="" class="hidden" /></div>
+
     <div id="crosshair" class="crosshair">+</div>
     <div id="mine-bar" class="mine-bar hidden"><div id="mine-bar-fill"></div></div>
 
@@ -281,6 +286,7 @@
           <button id="btn-place" class="t-btn blue" type="button">Place</button>
         </div>
         <div class="touch-row">
+          <button id="btn-drop" class="t-btn hidden" type="button">Drop</button>
           <button id="btn-jump" class="t-btn green" type="button">Jump</button>
           <button id="btn-fly" class="t-btn" type="button">Fly</button>
           <button id="btn-down" class="t-btn hidden" type="button">Down</button>
@@ -289,7 +295,11 @@
     </div>
 
     <div id="hotbar-wrap" class="hotbar-wrap">
-      <div id="health-bar" class="health-bar hidden"></div>
+      <div id="air-bar" class="air-bar hidden"></div>
+      <div class="status-bars">
+        <div id="health-bar" class="health-bar hidden"></div>
+        <div id="hunger-bar" class="hunger-bar hidden"></div>
+      </div>
       <div id="hotbar-label" class="hotbar-label">Grass</div>
       <div id="hotbar" class="hotbar"></div>
     </div>
@@ -321,6 +331,52 @@
           </div>
         </div>
         <button id="inv-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Inventory (E)</button>
+      </div>
+    </div>
+
+    <!-- Chest / Furnace / Server Container Overlays -->
+    <div id="chest-overlay" class="pause-overlay hidden">
+      <div class="inv-box inv-box-wide">
+        <div class="card-head">
+          <h2 id="chest-title">Chest</h2>
+          <span id="chest-hover" class="badge">Click slots to transfer</span>
+        </div>
+        <div class="surv-sec-label" style="margin-top:8px;">Chest Storage (27)</div>
+        <div id="chest-grid" class="surv-grid"></div>
+        <div class="surv-sec-label" style="margin-top:10px;">Your Backpack &amp; Hotbar</div>
+        <div id="chest-inv-grid" class="surv-grid"></div>
+        <button id="chest-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Chest (ESC)</button>
+      </div>
+    </div>
+
+    <div id="furnace-overlay" class="pause-overlay hidden">
+      <div class="inv-box">
+        <div class="card-head">
+          <h2>Furnace</h2>
+          <span id="furnace-status" class="badge">Ready</span>
+        </div>
+        <p class="muted">Click an item below to load Input/Fuel, or click Smelt 1 Item.</p>
+        <div class="furnace-slots">
+          <div><small>Input</small><button id="furnace-in-btn" class="surv-slot" type="button"></button></div>
+          <div class="furnace-arrow">&rarr;</div>
+          <div><small>Output</small><button id="furnace-out-btn" class="surv-slot" type="button"></button></div>
+          <div><small>Fuel</small><button id="furnace-fuel-btn" class="surv-slot" type="button"></button></div>
+          <button id="furnace-smelt-btn" class="btn green sm" type="button">Smelt</button>
+        </div>
+        <div class="surv-sec-label" style="margin-top:10px;">Your Inventory</div>
+        <div id="furnace-inv-grid" class="surv-grid"></div>
+        <button id="furnace-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Furnace (ESC)</button>
+      </div>
+    </div>
+
+    <div id="server-window-overlay" class="pause-overlay hidden">
+      <div class="inv-box inv-box-wide">
+        <div class="card-head">
+          <h2 id="sw-title">Server Menu</h2>
+          <span class="badge">Click item on server</span>
+        </div>
+        <div id="sw-grid" class="surv-grid" style="margin-top:10px;"></div>
+        <button id="sw-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Window</button>
       </div>
     </div>
 
@@ -398,7 +454,7 @@
           <div><b>F / 2×Space</b> Fly (Creative)</div>
           <div><b>Shift</b> Sneak (Ledge-Safe)</div>
           <div><b>Hold Left / Right</b> Mine / Place</div>
-          <div><b>Middle-Click / Q</b> Pick Block</div>
+          <div><b>Middle-Click</b> Pick • <b>G / Q</b> Drop</div>
           <div><b>E / B</b> Inventory &amp; Craft • <b>1-9</b> Slot</div>
           <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
         </div>
@@ -414,6 +470,7 @@
 
   <script src="/config.js"></script>
   <script src="/world.js"></script>
+  <script src="/mobs.js"></script>
   <script src="/engine.js"></script>
   <script src="/audio.js"></script>
   <script src="/storage.js"></script>

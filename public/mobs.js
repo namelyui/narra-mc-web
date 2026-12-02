@@ -1,0 +1,285 @@
+(function (global) {
+  'use strict';
+
+  const { BLOCKS, CHUNK_H } = global.NarraWorld;
+
+  const MAX_MOBS = 16;
+
+  const MOB_TYPES = {
+    pig:    { id: 'pig',    name: 'Pig',    hostile: false, hp: 10, dmg: 0, speed: 1.9, w: 0.70, h: 0.85, color: '#f29eb3', model: 'quad',  drops: [122] },
+    cow:    { id: 'cow',    name: 'Cow',    hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124] },
+    sheep:  { id: 'sheep',  name: 'Sheep',  hostile: false, hp: 8,  dmg: 0, speed: 1.8, w: 0.75, h: 1.15, color: '#eceef2', model: 'quad',  drops: [30] },
+    zombie: { id: 'zombie', name: 'Zombie', hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
+    spider: { id: 'spider', name: 'Spider', hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] }
+  };
+
+  class MobManager {
+    constructor() {
+      this.list = [];
+      this._nextId = 1;
+      this._spawnClock = 0.8;
+    }
+
+    clear() {
+      this.list.length = 0;
+    }
+
+    _isSolid(world, bx, by, bz) {
+      const b = BLOCKS[world.getBlock(bx, by, bz)];
+      return Boolean(b && b.solid);
+    }
+
+    _collides(world, x, y, z, hw, h) {
+      const minX = Math.floor(x - hw);
+      const maxX = Math.floor(x + hw);
+      const minY = Math.floor(y + 0.01);
+      const maxY = Math.floor(y + h - 0.01);
+      const minZ = Math.floor(z - hw);
+      const maxZ = Math.floor(z + hw);
+      for (let by = minY; by <= maxY; by++) {
+        for (let bz = minZ; bz <= maxZ; bz++) {
+          for (let bx = minX; bx <= maxX; bx++) {
+            if (this._isSolid(world, bx, by, bz)) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    spawnMob(typeKey, x, y, z) {
+      const def = MOB_TYPES[typeKey];
+      if (!def || this.list.length >= MAX_MOBS) return null;
+      const mob = {
+        id: this._nextId++,
+        type: typeKey,
+        name: def.name,
+        hostile: def.hostile,
+        model: def.model,
+        color: def.color,
+        hp: def.hp,
+        maxHp: def.hp,
+        dmg: def.dmg,
+        speed: def.speed,
+        w: def.w,
+        h: def.h,
+        drops: def.drops,
+        x, y, z,
+        vx: 0, vy: 0, vz: 0,
+        yaw: Math.random() * 6.28,
+        onGround: false,
+        aiTimer: 1.0 + Math.random() * 2.5,
+        attackCooldown: 0,
+        hurtTimer: 0,
+        fleeTimer: 0,
+        walkPhase: Math.random() * 6.28,
+        burnTick: 0
+      };
+      this.list.push(mob);
+      return mob;
+    }
+
+    _trySpawnAround(world, player, gameMode) {
+      if (this.list.length >= MAX_MOBS) return;
+      const angle = Math.random() * 6.28318;
+      const dist = 14 + Math.random() * 18;
+      const sx = Math.floor(player.x + Math.cos(angle) * dist);
+      const sz = Math.floor(player.z + Math.sin(angle) * dist);
+      const chunk = world.getChunk(Math.floor(sx / 16), Math.floor(sz / 16));
+      if (!chunk) return;
+
+      const startY = Math.min(CHUNK_H - 3, Math.round(player.y + 16));
+      const minY = Math.max(2, Math.round(player.y - 16));
+      let spawnY = -1;
+      for (let y = startY; y >= minY; y--) {
+        const below = world.getBlock(sx, y - 1, sz);
+        const at = world.getBlock(sx, y, sz);
+        const above = world.getBlock(sx, y + 1, sz);
+        const bb = BLOCKS[below];
+        if (bb && bb.solid && !bb.liquid && at === 0 && above === 0 && below !== 45 && below !== 49) {
+          spawnY = y;
+          break;
+        }
+      }
+      if (spawnY < 0) return;
+
+      const lt = world.getLight(sx, spawnY, sz);
+      const t = ((world.dayTime % 24000) + 24000) % 24000;
+      const isNight = t >= 12800 && t <= 23200;
+      const skyScale = isNight ? 0.15 : 1.0;
+      const effLight = Math.max(lt.block, lt.sky * skyScale);
+
+      if (gameMode === 'survival' && effLight < 7) {
+        this.spawnMob(Math.random() < 0.72 ? 'zombie' : 'spider', sx + 0.5, spawnY, sz + 0.5);
+      } else {
+        const ground = world.getBlock(sx, spawnY - 1, sz);
+        if (ground === 1 || ground === 13 || ground === 2) {
+          const r = Math.random();
+          this.spawnMob(r < 0.35 ? 'pig' : (r < 0.7 ? 'cow' : 'sheep'), sx + 0.5, spawnY, sz + 0.5);
+        }
+      }
+    }
+
+    damageMob(mob, dmg, knockX, knockZ, onKill) {
+      if (!mob) return false;
+      mob.hp -= dmg;
+      mob.hurtTimer = 0.28;
+      const len = Math.hypot(knockX, knockZ) || 1;
+      mob.vx = (knockX / len) * 5.2;
+      mob.vz = (knockZ / len) * 5.2;
+      mob.vy = 4.2;
+      if (!mob.hostile) mob.fleeTimer = 3.5;
+
+      if (mob.hp <= 0) {
+        const idx = this.list.indexOf(mob);
+        if (idx >= 0) this.list.splice(idx, 1);
+        onKill?.(mob);
+        return true;
+      }
+      return false;
+    }
+
+    hitTest(ox, oy, oz, dx, dy, dz, maxDist = 4.2) {
+      let bestMob = null;
+      let bestDist = maxDist;
+      for (let i = 0; i < this.list.length; i++) {
+        const m = this.list[i];
+        const hw = m.w * 0.58;
+        const t = ((m.x - ox) * dx + (m.y + m.h * 0.5 - oy) * dy + (m.z - oz) * dz);
+        if (t < 0 || t > bestDist) continue;
+        const px = ox + dx * t;
+        const py = oy + dy * t;
+        const pz = oz + dz * t;
+        if (
+          Math.abs(px - m.x) <= hw &&
+          Math.abs(pz - m.z) <= hw &&
+          py >= m.y - 0.1 &&
+          py <= m.y + m.h + 0.1
+        ) {
+          bestDist = t;
+          bestMob = m;
+        }
+      }
+      return bestMob ? { mob: bestMob, dist: bestDist } : null;
+    }
+
+    update(dt, world, player, gameMode, callbacks) {
+      if (dt <= 0) return;
+      if (dt > 0.08) dt = 0.05;
+
+      this._spawnClock -= dt;
+      if (this._spawnClock <= 0) {
+        this._spawnClock = 1.6;
+        this._trySpawnAround(world, player, gameMode);
+      }
+
+      const t = ((world.dayTime % 24000) + 24000) % 24000;
+      const isDay = t < 12500 || t > 23500;
+
+      for (let i = this.list.length - 1; i >= 0; i--) {
+        const m = this.list[i];
+        const dxp = player.x - m.x;
+        const dzp = player.z - m.z;
+        const d2 = dxp * dxp + dzp * dzp;
+        if (d2 > 2400) { // > ~49 blocks
+          this.list.splice(i, 1);
+          continue;
+        }
+
+        if (m.hurtTimer > 0) m.hurtTimer -= dt;
+        if (m.attackCooldown > 0) m.attackCooldown -= dt;
+        if (m.fleeTimer > 0) m.fleeTimer -= dt;
+
+        // Sunlight burn for zombies
+        if (m.type === 'zombie' && isDay) {
+          m.burnTick += dt;
+          if (m.burnTick >= 1.0) {
+            m.burnTick = 0;
+            const lt = world.getLight(Math.floor(m.x), Math.floor(m.y + 1), Math.floor(m.z));
+            if (lt.sky >= 12) {
+              const died = this.damageMob(m, 3, 0, 0, callbacks?.onMobKilled);
+              if (died) continue;
+            }
+          }
+        }
+
+        const hw = m.w * 0.5;
+        let goalX = Math.cos(m.yaw);
+        let goalZ = Math.sin(m.yaw);
+        let spd = m.speed * 0.55;
+
+        if (m.hostile && gameMode === 'survival' && d2 < 256) {
+          const dist = Math.sqrt(d2) || 1;
+          goalX = dxp / dist;
+          goalZ = dzp / dist;
+          m.yaw = Math.atan2(goalZ, goalX);
+          spd = m.speed;
+
+          if (dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
+            m.attackCooldown = 1.05;
+            callbacks?.onPlayerHit?.(m.dmg, m.name, dxp, dzp);
+          }
+        } else if (m.fleeTimer > 0) {
+          const dist = Math.sqrt(d2) || 1;
+          goalX = -dxp / dist;
+          goalZ = -dzp / dist;
+          m.yaw = Math.atan2(goalZ, goalX);
+          spd = m.speed * 1.4;
+        } else {
+          m.aiTimer -= dt;
+          if (m.aiTimer <= 0) {
+            m.aiTimer = 1.8 + Math.random() * 3.0;
+            if (Math.random() < 0.35) {
+              spd = 0;
+              m.aiTimer = 1.0 + Math.random() * 1.5;
+            } else {
+              m.yaw += (Math.random() - 0.5) * 2.4;
+              goalX = Math.cos(m.yaw);
+              goalZ = Math.sin(m.yaw);
+            }
+          }
+        }
+
+        // Friction decay on knockback
+        m.vx *= Math.max(0, 1 - 6 * dt);
+        m.vz *= Math.max(0, 1 - 6 * dt);
+        m.vy = Math.max(-32, m.vy - 26 * dt);
+
+        const moveX = (goalX * spd + m.vx) * dt;
+        const moveZ = (goalZ * spd + m.vz) * dt;
+
+        let bumped = false;
+        if (!this._collides(world, m.x + moveX, m.y, m.z, hw, m.h)) {
+          m.x += moveX;
+        } else {
+          bumped = true;
+        }
+        if (!this._collides(world, m.x, m.y, m.z + moveZ, hw, m.h)) {
+          m.z += moveZ;
+        } else {
+          bumped = true;
+        }
+        if (bumped && m.onGround) {
+          m.vy = 7.4;
+          m.onGround = false;
+          if (!m.hostile) m.yaw += 1.5;
+        }
+
+        if (!this._collides(world, m.x, m.y + m.vy * dt, m.z, hw, m.h)) {
+          m.y += m.vy * dt;
+          m.onGround = false;
+        } else {
+          if (m.vy < 0) {
+            m.y = Math.floor(m.y);
+            m.onGround = true;
+          }
+          m.vy = 0;
+        }
+
+        if (spd > 0.1) m.walkPhase += spd * dt * 3.2;
+        if (m.y < 1) this.list.splice(i, 1);
+      }
+    }
+  }
+
+  global.NarraMobs = { MAX_MOBS, MOB_TYPES, MobManager };
+})(typeof window !== 'undefined' ? window : globalThis);
