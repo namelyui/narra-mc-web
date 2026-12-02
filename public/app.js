@@ -59,13 +59,19 @@
     deleteWorld: (id) => api(`/api/worlds/${encodeURIComponent(id)}`, { method: 'DELETE' }),
     async importWorldJson(txt) {
       const parsed = JSON.parse(txt);
-      const { world } = await this.createWorld(parsed.name || 'Imported World', parsed.seed);
-      await this.saveWorld(world.id, {
-        dayTime: parsed.dayTime || 6000,
-        player: parsed.player || null,
-        edits: parsed.edits || {}
-      });
-      return { world };
+      const list = (parsed && Array.isArray(parsed.worlds)) ? parsed.worlds : [parsed];
+      const imported = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const { world } = await this.createWorld(item.name || 'Imported World', item.seed);
+        await this.saveWorld(world.id, {
+          dayTime: item.dayTime || 6000,
+          player: item.player || null,
+          edits: item.edits || {}
+        });
+        imported.push(world);
+      }
+      return { world: imported[0] || null, worlds: imported };
     }
   };
 
@@ -190,7 +196,52 @@
     CloudDB.loginWithMicrosoft();
   });
 
+  function downloadJsonFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  async function finishGuestLogout(downloadFirst) {
+    $('guest-logout-modal').classList.add('hidden');
+    if (downloadFirst) {
+      const worlds = await LocalDB.exportAllGuestWorlds().catch(() => []);
+      if (worlds.length === 1) {
+        const w = worlds[0];
+        downloadJsonFile(`${(w.name || 'guest_world').replace(/[^a-zA-Z0-9_-]/g, '_')}.narramc.json`, w);
+      } else if (worlds.length > 1) {
+        downloadJsonFile(`narramc_guest_backup_${worlds.length}worlds.narramc.json`, {
+          narramcBackup: true,
+          exportedAt: new Date().toISOString(),
+          worlds
+        });
+      }
+    }
+    await LocalDB.clearGuestData().catch(() => {});
+    isGuestMode = false;
+    currentUser = null;
+    showView('auth-view');
+  }
+
+  $('gl-download-btn').addEventListener('click', () => finishGuestLogout(true));
+  $('gl-delete-btn').addEventListener('click', () => finishGuestLogout(false));
+  $('gl-cancel-btn').addEventListener('click', () => $('guest-logout-modal').classList.add('hidden'));
+
   $('logout-btn').addEventListener('click', async () => {
+    if (isGuestMode) {
+      const worlds = await LocalDB.exportAllGuestWorlds().catch(() => []);
+      if (worlds.length > 0) {
+        $('gl-summary').textContent =
+          `You have ${worlds.length} saved guest world${worlds.length > 1 ? 's' : ''}. Guest worlds auto-delete on Log Out — download a backup now so you can re-import anytime!`;
+        $('guest-logout-modal').classList.remove('hidden');
+        return;
+      }
+      await finishGuestLogout(false);
+      return;
+    }
     await getStore().logout().catch(() => {});
     isGuestMode = false;
     currentUser = null;

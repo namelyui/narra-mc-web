@@ -188,6 +188,29 @@
     return { ok: true };
   }
 
+  async function exportAllGuestWorlds() {
+    const all = await withStore('worlds', 'readonly', (s) =>
+      txReq(s, (st) => st.index('ownerId').getAll('guest_local'))
+    );
+    return Array.isArray(all) ? all : [];
+  }
+
+  async function clearGuestData() {
+    const worlds = await exportAllGuestWorlds();
+    if (worlds.length > 0) {
+      await withStore('worlds', 'readwrite', async (s) => {
+        for (const w of worlds) {
+          await txReq(s, (st) => st.delete(w.id));
+        }
+      });
+    }
+    await withStore('kv', 'readwrite', async (s) => {
+      await txReq(s, (st) => st.delete('guest_user'));
+      await txReq(s, (st) => st.delete('session'));
+    });
+    return { ok: true, deleted: worlds.length };
+  }
+
   async function me() {
     const sess = await withStore('kv', 'readonly', (s) => txReq(s, (st) => st.get('session')));
     if (!sess) throw new Error('Not signed in');
@@ -279,18 +302,24 @@
   async function importWorldJson(jsonText) {
     const parsed = JSON.parse(jsonText);
     const user = await requireUser();
-    const world = {
-      id: 'w_' + randomHex(6),
-      ownerId: user.id,
-      name: (typeof parsed.name === 'string' ? parsed.name : 'Imported World').slice(0, 32),
-      seed: Number.isFinite(Number(parsed.seed)) ? (Number(parsed.seed) | 0) : 420775,
-      dayTime: Number.isFinite(Number(parsed.dayTime)) ? (Number(parsed.dayTime) | 0) : 6000,
-      player: parsed.player && typeof parsed.player === 'object' ? parsed.player : null,
-      edits: parsed.edits && typeof parsed.edits === 'object' ? parsed.edits : {},
-      updatedAt: Date.now()
-    };
-    await withStore('worlds', 'readwrite', (s) => txReq(s, (st) => st.put(world)));
-    return { world };
+    const list = (parsed && Array.isArray(parsed.worlds)) ? parsed.worlds : [parsed];
+    const imported = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const world = {
+        id: 'w_' + randomHex(6),
+        ownerId: user.id,
+        name: (typeof item.name === 'string' ? item.name : 'Imported World').slice(0, 32),
+        seed: Number.isFinite(Number(item.seed)) ? (Number(item.seed) | 0) : 420775,
+        dayTime: Number.isFinite(Number(item.dayTime)) ? (Number(item.dayTime) | 0) : 6000,
+        player: item.player && typeof item.player === 'object' ? item.player : null,
+        edits: item.edits && typeof item.edits === 'object' ? item.edits : {},
+        updatedAt: Date.now()
+      };
+      await withStore('worlds', 'readwrite', (s) => txReq(s, (st) => st.put(world)));
+      imported.push(world);
+    }
+    return { world: imported[0] || null, worlds: imported };
   }
 
   global.NarraStorage = {
@@ -298,6 +327,8 @@
     login,
     enterGuest,
     logout,
+    exportAllGuestWorlds,
+    clearGuestData,
     me,
     listWorlds,
     createWorld,

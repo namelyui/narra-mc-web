@@ -329,13 +329,19 @@
 
   async function importWorldJson(jsonText) {
     const parsed = JSON.parse(jsonText);
-    const { world } = await createWorld(parsed.name || 'Imported World', parsed.seed);
-    await saveWorld(world.id, {
-      dayTime: Number.isFinite(Number(parsed.dayTime)) ? (Number(parsed.dayTime) | 0) : 6000,
-      player: parsed.player || null,
-      edits: parsed.edits || {}
-    });
-    return { world };
+    const list = (parsed && Array.isArray(parsed.worlds)) ? parsed.worlds : [parsed];
+    const imported = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const { world } = await createWorld(item.name || 'Imported World', item.seed);
+      await saveWorld(world.id, {
+        dayTime: Number.isFinite(Number(item.dayTime)) ? (Number(item.dayTime) | 0) : 6000,
+        player: item.player || null,
+        edits: item.edits || {}
+      });
+      imported.push(world);
+    }
+    return { world: imported[0] || null, worlds: imported };
   }
 
   async function getBridgeStatus() {

@@ -50,7 +50,7 @@
         <button id="guest-btn" class="btn green full" type="button">Play as Guest (No Account Needed)</button>
       </div>
 
-      <p class="hint" id="auth-hint">Sign in with Microsoft or create an account to sync private worlds across devices. Guest worlds save on this device.</p>
+      <p class="hint" id="auth-hint">Guest worlds clear on Log Out (you can download a backup first). Sign in with Microsoft or create an account to save worlds in the cloud.</p>
     </section>
   </main>
 
@@ -189,6 +189,19 @@
       </section>
     </div>
   </main>
+
+  <!-- Guest Log Out Backup Prompt -->
+  <div id="guest-logout-modal" class="pause-overlay hidden">
+    <div class="pause-box">
+      <h3>Leaving Guest Mode?</h3>
+      <p id="gl-summary" class="muted">Guest worlds are cleared when you log out. Download a backup now so you can re-import them anytime!</p>
+      <div class="pause-actions">
+        <button id="gl-download-btn" class="btn green full" type="button">Download Backup &amp; Log Out</button>
+        <button id="gl-delete-btn" class="btn danger full" type="button">Log Out &amp; Delete Guest Worlds</button>
+        <button id="gl-cancel-btn" class="btn ghost full" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Microsoft Device-Code Modal for Java Servers -->
   <div id="msa-modal" class="pause-overlay hidden">
