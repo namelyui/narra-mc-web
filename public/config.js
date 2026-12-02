@@ -1,0 +1,4 @@
+﻿window.NARRA_CLOUD_CONFIG = {
+  supabaseUrl: 'https://suhgdtxcitxoyqskiiqs.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1aGdkdHhjaXR4b3lxc2tpaXFzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTgxMTYsImV4cCI6MjExMTczNDExNn0.W5wywpMfr8ux1iyRwhLRS4huuRzlKNIJiibrdGZxYVE'
+};

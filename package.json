@@ -1,0 +1,13 @@
+{
+  "name": "narra-mc-web",
+  "version": "0.1.0",
+  "description": "Lightweight zero-dependency WebGL 3D voxel game website with separate user accounts, saved worlds, and live WebSocket multiplayer.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

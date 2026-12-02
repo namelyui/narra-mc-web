@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NarraMC Web — 3D Voxel Game (Phone &amp; PC)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Auth View -->
+  <main id="auth-view" class="screen center-screen">
+    <section class="card auth-card">
+      <div class="brand">
+        <span class="cube-badge"></span>
+        <div>
+          <h1>NarraMC Web</h1>
+          <p class="muted" id="mode-subtitle">Phone &amp; PC 3D Voxel Worlds</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Sign In</button>
+        <button id="tab-register" class="tab" type="button">Create Account</button>
+      </div>
+
+      <form id="auth-form">
+        <label>
+          <span>Username</span>
+          <input id="auth-username" type="text" minlength="3" maxlength="20" placeholder="3-20 letters, numbers, _" required autocomplete="username" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="auth-password" type="password" minlength="6" maxlength="128" placeholder="At least 6 characters" required autocomplete="current-password" />
+        </label>
+        <div id="auth-error" class="error-box hidden"></div>
+        <button id="auth-submit" class="btn primary full" type="submit">Sign In</button>
+      </form>
+
+      <p class="hint" id="auth-hint">Separate accounts keep your own saved worlds on your device or server.</p>
+    </section>
+  </main>
+
+  <!-- Lobby / Dashboard View -->
+  <main id="lobby-view" class="screen hidden">
+    <header class="topbar">
+      <div class="brand-sm">
+        <span class="cube-badge sm"></span>
+        <strong>NarraMC Web</strong>
+        <span id="storage-badge" class="badge">On-Device</span>
+      </div>
+      <div class="user-pill">
+        <span id="user-dot" class="dot"></span>
+        <span id="user-name">Player</span>
+        <label class="rd-inline">
+          View:
+          <select id="render-dist">
+            <option value="3">3 chunks (Phone Fast)</option>
+            <option value="4">4 chunks</option>
+            <option value="5" selected>5 chunks (Balanced)</option>
+            <option value="6">6 chunks</option>
+            <option value="8">8 chunks</option>
+          </select>
+        </label>
+        <button id="toggle-touch-lobby" class="btn ghost sm" type="button">Touch UI: Auto</button>
+        <button id="logout-btn" class="btn ghost sm" type="button">Log Out</button>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Private Worlds -->
+      <section class="card">
+        <div class="card-head">
+          <h2>My Private Worlds</h2>
+          <label class="import-label btn ghost sm">
+            Import Backup
+            <input id="import-world-input" type="file" accept=".json" hidden />
+          </label>
+        </div>
+        <p class="muted">Runs 100% on your phone/PC. Export a backup anytime to move worlds between devices.</p>
+        <form id="create-world-form" class="inline-form">
+          <input id="new-world-name" type="text" maxlength="32" placeholder="World name (e.g. Base)" />
+          <input id="new-world-seed" type="text" maxlength="16" placeholder="Seed (optional)" class="seed-input" />
+          <button class="btn green" type="submit">+ New World</button>
+        </form>
+        <div id="worlds-list" class="list-box"></div>
+      </section>
+
+      <!-- Multiplayer -->
+      <section class="card">
+        <h2>Play With Friends (P2P &amp; Rooms)</h2>
+        <p class="muted"><strong>Phone-to-Phone P2P:</strong> One friend hosts the world on their device and shares a 6-letter code—zero game server cost.</p>
+
+        <div class="p2p-box">
+          <div class="inline-form">
+            <button id="host-p2p-btn" class="btn green" type="button">Host P2P World</button>
+            <button id="manual-p2p-btn" class="btn ghost" type="button">Manual Invite</button>
+          </div>
+          <form id="join-p2p-form" class="inline-form">
+            <input id="p2p-code-input" type="text" maxlength="8" placeholder="6-letter Room Code (e.g. A7K9P2)" />
+            <button class="btn primary" type="submit">Join P2P</button>
+          </form>
+          <div id="p2p-status" class="muted hidden"></div>
+        </div>
+
+        <div id="server-rooms-section" class="hidden">
+          <div class="rooms-header">
+            <span>Server Rooms (WebSocket)</span>
+            <button id="refresh-rooms-btn" class="btn ghost sm" type="button">Refresh</button>
+          </div>
+          <form id="join-room-form" class="inline-form">
+            <input id="room-code-input" type="text" minlength="2" maxlength="24" placeholder="Room name" value="lobby" />
+            <button class="btn primary" type="submit">Join Server Room</button>
+          </form>
+          <div id="rooms-list" class="list-box"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Manual Serverless P2P Modal -->
+  <div id="manual-modal" class="pause-overlay hidden">
+    <div class="pause-box modal-wide">
+      <h3>Serverless Manual P2P Invite</h3>
+      <p class="muted">Works even with zero server signaling: copy/paste invite codes over chat.</p>
+      <div class="tabs">
+        <button id="m-tab-host" class="tab active" type="button">1. Host Invite</button>
+        <button id="m-tab-join" class="tab" type="button">2. Join Invite</button>
+      </div>
+      <div id="m-host-pane">
+        <button id="m-create-offer-btn" class="btn green full" type="button">Generate Host Invite Code</button>
+        <textarea id="m-offer-out" rows="3" readonly placeholder="Host Invite Code appears here..."></textarea>
+        <textarea id="m-answer-in" rows="3" placeholder="Paste Friend's Reply Code here..."></textarea>
+        <button id="m-accept-answer-btn" class="btn primary full" type="button">Connect Friend</button>
+      </div>
+      <div id="m-join-pane" class="hidden">
+        <textarea id="m-invite-in" rows="3" placeholder="Paste Host Invite Code here..."></textarea>
+        <button id="m-gen-reply-btn" class="btn green full" type="button">Generate Reply Code</button>
+        <textarea id="m-reply-out" rows="3" readonly placeholder="Send this Reply Code back to the Host..."></textarea>
+      </div>
+      <button id="m-close-btn" class="btn ghost full" type="button" style="margin-top:8px;">Close</button>
+    </div>
+  </div>
+
+  <!-- 3D Game View -->
+  <section id="game-view" class="game-screen hidden">
+    <canvas id="gl-canvas"></canvas>
+
+    <div id="crosshair" class="crosshair">+</div>
+
+    <div id="hud-top" class="hud-top">
+      <div id="hud-banner">NarraMC | Click screen to look | 1-9 Block | F Fly | T Chat | ESC Pause</div>
+      <div id="debug-panel" class="debug-panel hidden"></div>
+    </div>
+
+    <div class="top-right-btns">
+      <button id="mobile-chat-btn" class="hud-btn" type="button">Chat</button>
+      <button id="mobile-pause-btn" class="hud-btn" type="button">Menu</button>
+    </div>
+
+    <div id="chat-area" class="chat-area">
+      <div id="chat-log" class="chat-log"></div>
+      <form id="chat-form" class="chat-form hidden">
+        <input id="chat-input" type="text" maxlength="180" placeholder="Type message or /time day, /time night, /fly..." />
+      </form>
+    </div>
+
+    <!-- Mobile Phone Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="touch-look-zone" class="touch-look-zone"></div>
+      <div id="joy-base" class="joy-base">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <div class="touch-row">
+          <button id="btn-break" class="t-btn red" type="button">Break</button>
+          <button id="btn-place" class="t-btn blue" type="button">Place</button>
+        </div>
+        <div class="touch-row">
+          <button id="btn-jump" class="t-btn green" type="button">Jump</button>
+          <button id="btn-fly" class="t-btn" type="button">Fly</button>
+          <button id="btn-down" class="t-btn hidden" type="button">Down</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hotbar-wrap">
+      <div id="hotbar-label" class="hotbar-label">Grass</div>
+      <div id="hotbar" class="hotbar"></div>
+    </div>
+
+    <div id="pause-overlay" class="pause-overlay hidden">
+      <div class="pause-box">
+        <h2 id="pause-title">Paused</h2>
+        <p id="pause-sub" class="muted">Left-Click: Break | Right-Click: Place | WASD + Space | F: Fly</p>
+        <div class="pause-actions">
+          <button id="resume-btn" class="btn green full" type="button">Resume Game</button>
+          <button id="toggle-touch-pause" class="btn ghost full" type="button">Toggle Touch Controls</button>
+          <button id="exit-world-btn" class="btn danger full" type="button">Save &amp; Return to Lobby</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/config.js"></script>
+  <script src="/world.js"></script>
+  <script src="/engine.js"></script>
+  <script src="/storage.js"></script>
+  <script src="/supabase-client.js"></script>
+  <script src="/p2p.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
