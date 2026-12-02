@@ -52,6 +52,7 @@
     spawnMob(typeKey, x, y, z) {
       const def = MOB_TYPES[typeKey];
       if (!def || this.list.length >= MAX_MOBS) return null;
+      const yaw = Math.random() * 6.28318;
       const mob = {
         id: this._nextId++,
         type: typeKey,
@@ -68,7 +69,10 @@
         drops: def.drops,
         x, y, z,
         vx: 0, vy: 0, vz: 0,
-        yaw: Math.random() * 6.28,
+        yaw,
+        targetYaw: yaw,
+        idle: false,
+        turnCooldown: 0,
         onGround: false,
         aiTimer: 1.0 + Math.random() * 2.5,
         attackCooldown: 0,
@@ -219,6 +223,7 @@
         if (m.hurtTimer > 0) m.hurtTimer -= dt;
         if (m.attackCooldown > 0) m.attackCooldown -= dt;
         if (m.fleeTimer > 0) m.fleeTimer -= dt;
+        if (m.turnCooldown > 0) m.turnCooldown -= dt;
 
         // Sunlight burn for zombies & skeletons
         if ((m.type === 'zombie' || m.type === 'skeleton') && isDay) {
@@ -242,7 +247,7 @@
           const dist = Math.sqrt(d2) || 1;
           goalX = dxp / dist;
           goalZ = dzp / dist;
-          m.yaw = Math.atan2(goalZ, goalX);
+          m.targetYaw = Math.atan2(goalZ, goalX);
           spd = m.speed;
 
           if (m.type === 'skeleton') {
@@ -271,7 +276,7 @@
         } else if (m.tamed) {
           if (m.sitting) {
             spd = 0;
-            m.yaw = Math.atan2(dzp, dxp);
+            m.targetYaw = Math.atan2(dzp, dxp);
           } else {
             // Defend owner against nearest hostile mob, otherwise follow owner
             let target = null;
@@ -286,7 +291,7 @@
               const distH = Math.sqrt(bestD2) || 1;
               goalX = (target.x - m.x) / distH;
               goalZ = (target.z - m.z) / distH;
-              m.yaw = Math.atan2(goalZ, goalX);
+              m.targetYaw = Math.atan2(goalZ, goalX);
               spd = m.speed * 1.15;
               if (distH < 1.55 && m.attackCooldown <= 0) {
                 m.attackCooldown = 0.85;
@@ -302,7 +307,7 @@
               } else if (distP > 3.2) {
                 goalX = dxp / distP;
                 goalZ = dzp / distP;
-                m.yaw = Math.atan2(goalZ, goalX);
+                m.targetYaw = Math.atan2(goalZ, goalX);
                 spd = m.speed * (distP > 7 ? 1.25 : 0.95);
               } else {
                 spd = 0;
@@ -313,21 +318,32 @@
           const dist = Math.sqrt(d2) || 1;
           goalX = -dxp / dist;
           goalZ = -dzp / dist;
-          m.yaw = Math.atan2(goalZ, goalX);
+          m.targetYaw = Math.atan2(goalZ, goalX);
           spd = m.speed * 1.4;
         } else {
           m.aiTimer -= dt;
           if (m.aiTimer <= 0) {
-            m.aiTimer = 1.8 + Math.random() * 3.0;
-            if (Math.random() < 0.35) {
-              spd = 0;
-              m.aiTimer = 1.0 + Math.random() * 1.5;
+            m.idle = Math.random() < 0.42;
+            if (m.idle) {
+              m.aiTimer = 1.4 + Math.random() * 2.2;
             } else {
-              m.yaw += (Math.random() - 0.5) * 2.4;
-              goalX = Math.cos(m.yaw);
-              goalZ = Math.sin(m.yaw);
+              m.aiTimer = 2.0 + Math.random() * 3.0;
+              m.targetYaw = m.yaw + (Math.random() - 0.5) * 2.2;
             }
           }
+          spd = m.idle ? 0 : m.speed * 0.55;
+        }
+
+        // Smooth angular turn toward targetYaw (prevents snapping / helicopter spin)
+        let diff = (m.targetYaw ?? m.yaw) - m.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const maxTurn = 4.0 * dt;
+        if (Math.abs(diff) <= maxTurn) m.yaw += diff;
+        else m.yaw += Math.sign(diff) * maxTurn;
+        if (!(m.hostile || m.tamed || m.fleeTimer > 0)) {
+          goalX = Math.cos(m.yaw);
+          goalZ = Math.sin(m.yaw);
         }
 
         // Friction decay on knockback
@@ -350,9 +366,18 @@
           bumped = true;
         }
         if (bumped && m.onGround) {
-          m.vy = 7.4;
-          m.onGround = false;
-          if (!m.hostile) m.yaw += 1.5;
+          const canStepUp = !this._collides(world, m.x + moveX * 2, m.y + 1.05, m.z + moveZ * 2, hw, m.h);
+          if (canStepUp) {
+            m.vy = 7.4;
+            m.onGround = false;
+          } else if (m.turnCooldown <= 0) {
+            m.turnCooldown = 1.2;
+            m.targetYaw = m.yaw + (Math.random() < 0.5 ? 1 : -1) * (1.5 + Math.random() * 1.0);
+            if (!m.hostile && Math.random() < 0.35) {
+              m.idle = true;
+              m.aiTimer = 1.5;
+            }
+          }
         }
 
         if (!this._collides(world, m.x, m.y + m.vy * dt, m.z, hw, m.h)) {
