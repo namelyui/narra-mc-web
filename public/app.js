@@ -219,9 +219,13 @@
         ? 'Server Sync'
         : (hasCloudDB ? 'Cloud Accounts + P2P' : 'On-Device (Free Scale)'));
     $('server-rooms-section').classList.toggle('hidden', !hasNodeServer);
+    if (!$('java-user').value && currentUser?.username) {
+      $('java-user').value = currentUser.username.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
+    }
     showView('lobby-view');
     await loadWorlds();
     if (hasNodeServer) await loadRooms();
+    refreshJavaBridgeStatus().catch(() => {});
   }
 
   async function loadWorlds() {
@@ -606,6 +610,229 @@
     };
   }
 
+  // --- Real Java Minecraft Bridge ---
+  function setJavaStatus(text, isErr = false) {
+    const el = $('java-status');
+    el.textContent = text;
+    el.style.color = isErr ? '#fca5a5' : '#9ba5b8';
+    el.classList.remove('hidden');
+  }
+
+  function wsToHttpOrigin(wsUrl) {
+    return String(wsUrl || '').trim().replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:').replace(/\/+$/, '');
+  }
+
+  async function refreshJavaBridgeStatus() {
+    const badge = $('java-bridge-badge');
+    badge.className = 'badge';
+    badge.textContent = 'Checking bridge...';
+    try {
+      let wsUrl = $('java-bridge-url').value.trim();
+      if (!wsUrl && hasCloudDB && CloudDB.getBridgeStatus) {
+        const st = await CloudDB.getBridgeStatus();
+        if (st?.ws_url) {
+          wsUrl = st.ws_url;
+          $('java-bridge-url').value = wsUrl;
+        }
+      }
+      if (!wsUrl) {
+        badge.className = 'badge offline';
+        badge.textContent = 'Bridge Offline';
+        return;
+      }
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 2500);
+      const r = await fetch(`${wsToHttpOrigin(wsUrl)}/health`, { signal: ctrl.signal });
+      clearTimeout(t);
+      const d = r.ok ? await r.json().catch(() => null) : null;
+      if (d && d.ok === true && d.protocol === 'java-mc') {
+        badge.className = 'badge online';
+        badge.textContent = 'Bridge Online';
+      } else {
+        badge.className = 'badge offline';
+        badge.textContent = 'Bridge Offline';
+      }
+    } catch {
+      badge.className = 'badge offline';
+      badge.textContent = 'Bridge Offline';
+    }
+  }
+
+  $('refresh-bridge-btn').addEventListener('click', () => refreshJavaBridgeStatus());
+
+  let pendingJavaWs = null;
+  $('msa-cancel-btn').addEventListener('click', () => {
+    $('msa-modal').classList.add('hidden');
+    if (pendingJavaWs) {
+      try { pendingJavaWs.send(JSON.stringify({ type: 'disconnect' })); } catch {}
+      try { pendingJavaWs.close(); } catch {}
+      pendingJavaWs = null;
+    }
+    setJavaStatus('Microsoft login cancelled.', true);
+  });
+
+  $('java-join-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let bridgeWsUrl = $('java-bridge-url').value.trim();
+    if (!bridgeWsUrl && hasCloudDB && CloudDB.getBridgeStatus) {
+      const st = await CloudDB.getBridgeStatus().catch(() => null);
+      if (st?.ws_url) {
+        bridgeWsUrl = st.ws_url;
+        $('java-bridge-url').value = bridgeWsUrl;
+      }
+    }
+    if (!bridgeWsUrl) {
+      setJavaStatus('Host needs to start narra-mc-bridge (start-bridge.bat) or enter Bridge WSS URL.', true);
+      return;
+    }
+
+    let rawHost = $('java-host').value.trim();
+    let port = 25565;
+    if (rawHost.includes(':')) {
+      const parts = rawHost.split(':');
+      if (parts.length === 2 && /^\d+$/.test(parts[1])) {
+        rawHost = parts[0].trim();
+        port = Number(parts[1]);
+      }
+    }
+    const auth = $('java-auth').value;
+    const version = $('java-version').value;
+    const username = ($('java-user').value.trim() || currentUser?.username || 'NarraPlayer')
+      .replace(/[^a-zA-Z0-9_]/g, '')
+      .slice(0, 16) || 'NarraPlayer';
+
+    startJavaBridgeSession({ bridgeWsUrl, host: rawHost, port, username, auth, version });
+  });
+
+  function startJavaBridgeSession({ bridgeWsUrl, host, port, username, auth, version }) {
+    if (pendingJavaWs) {
+      try { pendingJavaWs.close(); } catch {}
+      pendingJavaWs = null;
+    }
+    const cleanWs = bridgeWsUrl.replace(/\/+$/, '').replace(/\/mc$/i, '');
+    setJavaStatus(`Connecting to ${host}:${port} via Java Bridge...`);
+    const javaWs = new WebSocket(`${cleanWs}/mc`);
+    pendingJavaWs = javaWs;
+
+    const world = new VoxelWorld(0, {});
+    world.remoteOnly = true;
+    const player = new PlayerPhysics();
+    player.x = 8.5;
+    player.y = 64;
+    player.z = 8.5;
+
+    let sessionRef = null;
+    let loggedIn = false;
+    let launched = false;
+    const bufferedChunks = [];
+
+    const ensureLaunched = () => {
+      if (launched) return;
+      launched = true;
+      $('msa-modal').classList.add('hidden');
+      $('java-status').classList.add('hidden');
+      pendingJavaWs = null;
+      for (const ch of bufferedChunks) {
+        world.loadRleChunk(ch.cx, ch.cz, ch.rle, ch.maxY);
+      }
+      bufferedChunks.length = 0;
+      sessionRef = launchGame({
+        mode: 'java-bridge',
+        label: `Java MC: ${host}`,
+        world,
+        player,
+        javaWs,
+        remotePlayers: new Map()
+      });
+      sessionRef.addChat('Java MC', `Connected to ${host}:${port}`, '#4ade80');
+    };
+
+    javaWs.onopen = () => {
+      javaWs.send(JSON.stringify({ type: 'connect', host, port, username, auth, version }));
+    };
+
+    javaWs.onmessage = (ev) => {
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch {
+        return;
+      }
+
+      if (msg.type === 'msa_code') {
+        $('msa-code-box').textContent = msg.user_code || '--------';
+        $('msa-link').href = msg.verification_uri || 'https://www.microsoft.com/link';
+        $('msa-modal').classList.remove('hidden');
+        setJavaStatus(`Enter Microsoft code ${msg.user_code} to sign in.`);
+      } else if (msg.type === 'mc_login') {
+        loggedIn = true;
+        setJavaStatus(`Signed in as ${msg.username} (${msg.version}). Loading spawn...`);
+      } else if (msg.type === 'mc_pos') {
+        player.x = msg.x;
+        player.y = msg.y;
+        player.z = msg.z;
+        player.yaw = msg.yaw || 0;
+        player.pitch = msg.pitch || 0;
+        player.vy = 0;
+        if (loggedIn && !launched) ensureLaunched();
+      } else if (msg.type === 'mc_chunk') {
+        if (!launched) {
+          bufferedChunks.push(msg);
+          if (bufferedChunks.length > 64) bufferedChunks.shift();
+        } else {
+          const ch = world.loadRleChunk(msg.cx, msg.cz, msg.rle, msg.maxY);
+          if (ch) {
+            const pcx = Math.floor(player.x / 16);
+            const pcz = Math.floor(player.z / 16);
+            if (Math.abs(ch.cx - pcx) <= 1 && Math.abs(ch.cz - pcz) <= 1) {
+              world.markDirtyWithNeighbors(ch.cx, ch.cz);
+            }
+          }
+        }
+      } else if (msg.type === 'mc_unload') {
+        world.unloadChunk(msg.cx, msg.cz);
+      } else if (msg.type === 'mc_block') {
+        world.setBlock(msg.x, msg.y, msg.z, msg.blockId, false);
+      } else if (msg.type === 'mc_chat') {
+        if (sessionRef) sessionRef.addChat('Server', msg.text, '#e2e8f0');
+        else setJavaStatus(msg.text);
+      } else if (msg.type === 'mc_entity_upsert') {
+        if (sessionRef) {
+          sessionRef.remotePlayers.set(msg.id, {
+            id: msg.id,
+            x: msg.x,
+            y: msg.y,
+            z: msg.z,
+            username: msg.name,
+            color: msg.color || '#38bdf8'
+          });
+        }
+      } else if (msg.type === 'mc_entity_remove') {
+        if (sessionRef && Array.isArray(msg.ids)) {
+          for (const id of msg.ids) sessionRef.remotePlayers.delete(id);
+        }
+      } else if (msg.type === 'mc_kick' || msg.type === 'mc_error') {
+        const errText = msg.reason || msg.error || 'Disconnected from Java server.';
+        $('msa-modal').classList.add('hidden');
+        if (sessionRef) {
+          sessionRef.addChat('Java MC', errText, '#f87171');
+        } else {
+          setJavaStatus(errText, true);
+        }
+      }
+    };
+
+    javaWs.onerror = () => {
+      $('msa-modal').classList.add('hidden');
+      if (!sessionRef) setJavaStatus('Could not reach Java Bridge WebSocket URL.', true);
+    };
+
+    javaWs.onclose = () => {
+      if (pendingJavaWs === javaWs) pendingJavaWs = null;
+      if (sessionRef) sessionRef.addChat('Java MC', 'Bridge connection closed.', '#f87171');
+    };
+  }
+
   // --- Unified 3D Game Loop (Desktop + Mobile Touch) ---
   function launchGame(cfg) {
     showView('game-view');
@@ -685,6 +912,9 @@
       }
       const b = BLOCKS[session.hotbar[slot]];
       $('hotbar-label').textContent = b ? b.name : 'Block';
+      if (session.javaWs && session.javaWs.readyState === 1) {
+        session.javaWs.send(JSON.stringify({ type: 'slot', slot }));
+      }
       refreshInventoryHighlight();
     }
 
@@ -798,6 +1028,16 @@
       }
     }
 
+    function normalToFace(nx, ny, nz) {
+      if (ny < 0) return 0;
+      if (ny > 0) return 1;
+      if (nz < 0) return 2;
+      if (nz > 0) return 3;
+      if (nx < 0) return 4;
+      if (nx > 0) return 5;
+      return 1;
+    }
+
     function breakTargetBlock() {
       const dir = session.player.getLookDir();
       const hit = session.world.raycast(
@@ -808,6 +1048,8 @@
       session.world.setBlock(hit.x, hit.y, hit.z, 0, true);
       if (session.mode === 'private') {
         session.pendingEdits[`${hit.x},${hit.y},${hit.z}`] = 0;
+      } else if (session.javaWs && session.javaWs.readyState === 1) {
+        session.javaWs.send(JSON.stringify({ type: 'dig', x: hit.x, y: hit.y, z: hit.z, face: normalToFace(hit.nx, hit.ny, hit.nz) }));
       } else if (session.ws && session.ws.readyState === 1) {
         session.ws.send(JSON.stringify({ type: 'block_set', x: hit.x, y: hit.y, z: hit.z, blockId: 0 }));
       } else if (session.p2pHost) {
@@ -836,6 +1078,8 @@
       session.world.setBlock(tx, ty, tz, placeId, true);
       if (session.mode === 'private') {
         session.pendingEdits[`${tx},${ty},${tz}`] = placeId;
+      } else if (session.javaWs && session.javaWs.readyState === 1) {
+        session.javaWs.send(JSON.stringify({ type: 'place', x: hit.x, y: hit.y, z: hit.z, face: normalToFace(hit.nx, hit.ny, hit.nz) }));
       } else if (session.ws && session.ws.readyState === 1) {
         session.ws.send(JSON.stringify({ type: 'block_set', x: tx, y: ty, z: tz, blockId: placeId }));
       } else if (session.p2pHost) {
@@ -1236,6 +1480,8 @@
         } else {
           session.addChat(currentUser.username, text, currentUser.color);
         }
+      } else if (session.javaWs && session.javaWs.readyState === 1) {
+        session.javaWs.send(JSON.stringify({ type: 'chat', text }));
       } else if (session.ws && session.ws.readyState === 1) {
         session.ws.send(JSON.stringify({ type: 'chat', text }));
       } else if (session.p2pHost) {
@@ -1249,6 +1495,10 @@
       session.running = false;
       if (autoSaveId) clearInterval(autoSaveId);
       await savePrivateWorld();
+      if (session.javaWs) {
+        try { session.javaWs.send(JSON.stringify({ type: 'disconnect' })); } catch {}
+        try { session.javaWs.close(); } catch {}
+      }
       session.ws?.close();
       session.p2pHost?.close();
       session.p2pClient?.close();
@@ -1349,7 +1599,14 @@
         if (session.mode === 'private' || session.mode === 'p2p-host') {
           session.world.dayTime = (session.world.dayTime + 1) % 24000;
         }
-        if (session.ws && session.ws.readyState === 1) {
+        if (session.javaWs && session.javaWs.readyState === 1) {
+          session.javaWs.send(JSON.stringify({
+            type: 'move',
+            x: session.player.x, y: session.player.y, z: session.player.z,
+            yaw: session.player.yaw, pitch: session.player.pitch,
+            onGround: session.player.onGround
+          }));
+        } else if (session.ws && session.ws.readyState === 1) {
           session.ws.send(JSON.stringify({
             type: 'move',
             x: session.player.x, y: session.player.y, z: session.player.z,

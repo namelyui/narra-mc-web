@@ -129,8 +129,54 @@
           <div id="rooms-list" class="list-box"></div>
         </div>
       </section>
+
+      <!-- Real Java Minecraft Server Bridge -->
+      <section class="card">
+        <div class="card-head">
+          <h2>Join Real Java Minecraft Server</h2>
+          <div class="bridge-status-row">
+            <span id="java-bridge-badge" class="badge">Checking bridge...</span>
+            <button id="refresh-bridge-btn" class="btn ghost sm" type="button">Refresh</button>
+          </div>
+        </div>
+        <p class="muted">Play with friends on real Java Edition servers right in your browser (zero downloads for friends).</p>
+        <form id="java-join-form" class="java-form">
+          <input id="java-host" type="text" maxlength="253" placeholder="Server address (e.g. play.example.com or 127.0.0.1:25565)" required />
+          <div class="java-row">
+            <select id="java-auth">
+              <option value="microsoft">Microsoft Account (Paid Java MC)</option>
+              <option value="offline">Offline Username (Private / LAN)</option>
+            </select>
+            <select id="java-version">
+              <option value="auto" selected>Version: Auto</option>
+              <option value="1.21.4">1.21.4</option>
+              <option value="1.20.4">1.20.4</option>
+              <option value="1.19.4">1.19.4</option>
+              <option value="1.18.2">1.18.2</option>
+              <option value="1.16.5">1.16.5</option>
+              <option value="1.12.2">1.12.2</option>
+              <option value="1.8.9">1.8.9</option>
+            </select>
+          </div>
+          <input id="java-user" type="text" maxlength="16" placeholder="Minecraft username (or label for Microsoft)" />
+          <input id="java-bridge-url" type="text" maxlength="256" placeholder="Bridge WSS URL (auto-filled when host runs start-bridge.bat)" />
+          <button class="btn primary full" type="submit">Join Java Server</button>
+        </form>
+        <div id="java-status" class="muted hidden"></div>
+      </section>
     </div>
   </main>
+
+  <!-- Microsoft Device-Code Modal for Paid Java Servers -->
+  <div id="msa-modal" class="pause-overlay hidden">
+    <div class="pause-box">
+      <h3>Sign in with Microsoft (Java MC)</h3>
+      <p class="muted">Open the link below and enter this code to join the real Java Minecraft server:</p>
+      <div id="msa-code-box" class="msa-code-box">--------</div>
+      <a id="msa-link" class="btn primary full" href="https://www.microsoft.com/link" target="_blank" rel="noopener">Open microsoft.com/link</a>
+      <button id="msa-cancel-btn" class="btn ghost full" type="button" style="margin-top:8px;">Cancel</button>
+    </div>
+  </div>
 
   <!-- Manual Serverless P2P Modal -->
   <div id="manual-modal" class="pause-overlay hidden">

@@ -338,6 +338,17 @@
     return { world };
   }
 
+  async function getBridgeStatus() {
+    if (!isConfigured()) return null;
+    const { supabaseAnonKey } = cfg();
+    const rows = await sbFetch(
+      '/rest/v1/bridge_status?id=eq.default&select=ws_url,updated_at',
+      { method: 'GET' },
+      supabaseAnonKey
+    );
+    return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+  }
+
   global.NarraSupabase = {
     isConfigured,
     register,
@@ -351,6 +362,7 @@
     getWorld,
     saveWorld,
     deleteWorld,
-    importWorldJson
+    importWorldJson,
+    getBridgeStatus
   };
 })(typeof window !== 'undefined' ? window : globalThis);

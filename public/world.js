@@ -114,6 +114,7 @@
       this.allEdits = {};
       this.pendingDirty = new Set();
       this.dayTime = 6000;
+      this.remoteOnly = false;
       this._lastStreamCx = null;
       this._lastStreamCz = null;
       this._lastStreamRd = -1;
@@ -325,6 +326,36 @@
       }
     }
 
+    loadRleChunk(cx, cz, rle, maxYHint = 1) {
+      const data = new Uint8Array(CHUNK_W * CHUNK_H * CHUNK_W);
+      let pos = 0;
+      let maxY = maxYHint | 0;
+      if (Array.isArray(rle)) {
+        for (let i = 0; i + 1 < rle.length; i += 2) {
+          const id = rle[i] & 0xff;
+          const cnt = Math.min(rle[i + 1] | 0, data.length - pos);
+          if (cnt <= 0) break;
+          if (id !== 0) {
+            data.fill(id, pos, pos + cnt);
+            const endY = (pos + cnt - 1) >>> 8;
+            if (endY > maxY) maxY = endY;
+          }
+          pos += cnt;
+        }
+      }
+      const ck = VoxelWorld.chunkKey(cx, cz);
+      const chunk = { cx, cz, data, maxY: Math.max(1, maxY) };
+      this.chunks.set(ck, chunk);
+      this.markDirtyWithNeighbors(cx, cz);
+      return chunk;
+    }
+
+    unloadChunk(cx, cz) {
+      const ck = VoxelWorld.chunkKey(cx, cz);
+      this.pendingDirty.delete(ck);
+      return this.chunks.delete(ck) ? ck : null;
+    }
+
     streamChunks(px, pz, renderDist, maxGenPerFrame = 2, budgetMs = 3.5) {
       const pcx = Math.floor(px / CHUNK_W);
       const pcz = Math.floor(pz / CHUNK_W);
@@ -354,6 +385,9 @@
             removed.push(ck);
           }
         }
+      }
+      if (this.remoteOnly) {
+        return removed;
       }
 
       const missing = [];

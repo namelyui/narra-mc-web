@@ -712,6 +712,50 @@ textarea {
   .settings-grid .span-2 { grid-column: span 1; }
 }
 
+.bridge-status-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge.online {
+  background: #173a2a;
+  color: #6ee7b7;
+  border-color: #2f7d57;
+}
+
+.badge.offline {
+  background: #2c2529;
+  color: #fca5a5;
+  border-color: #6b3838;
+}
+
+.java-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.java-row {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 8px;
+}
+
+.msa-code-box {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  background: #12161e;
+  border: 1px solid #48546d;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+  color: #8cc8ff;
+  user-select: all;
+}
+
 .pause-actions {
   display: flex;
   flex-direction: column;
