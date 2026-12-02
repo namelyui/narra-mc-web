@@ -156,6 +156,12 @@
     }
   });
 
+  $('microsoft-btn').addEventListener('click', () => {
+    $('auth-error').classList.add('hidden');
+    isGuestMode = false;
+    CloudDB.loginWithMicrosoft();
+  });
+
   $('logout-btn').addEventListener('click', async () => {
     await getStore().logout().catch(() => {});
     isGuestMode = false;
@@ -1054,6 +1060,26 @@
       : (hasCloudDB
         ? 'Cloud Accounts & Cross-Device Worlds + P2P'
         : 'Phone-Powered 3D Voxel Worlds (Zero Server Cost)');
+    $('microsoft-btn').classList.toggle('hidden', hasNodeServer || !hasCloudDB);
+
+    if (!hasNodeServer && hasCloudDB && CloudDB.consumeOAuthCallback) {
+      try {
+        const oauth = await CloudDB.consumeOAuthCallback();
+        if (oauth && oauth.user) {
+          isGuestMode = false;
+          currentUser = oauth.user;
+          await enterLobby();
+          return;
+        }
+      } catch (err) {
+        showView('auth-view');
+        const errBox = $('auth-error');
+        errBox.textContent = err.message || 'Microsoft sign-in failed.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+    }
+
     try {
       const { user } = await getStore().me();
       currentUser = user;

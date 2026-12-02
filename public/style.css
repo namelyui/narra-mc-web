@@ -163,8 +163,22 @@ textarea {
 .btn.green { background: #43a047; }
 .btn.danger { background: #c63939; }
 .btn.ghost { background: #283040; color: #d5dce8; }
+.btn.microsoft {
+  background: #2f3646;
+  border: 1px solid #48546d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 .btn.full { width: 100%; }
 .btn.sm { padding: 5px 10px; font-size: 0.82rem; }
+
+.auth-alt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .divider {
   display: flex;

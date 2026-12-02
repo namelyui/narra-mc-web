@@ -37,9 +37,20 @@
       </form>
 
       <div class="divider"><span>or</span></div>
-      <button id="guest-btn" class="btn green full" type="button">Play as Guest (No Account Needed)</button>
+      <div class="auth-alt-actions">
+        <button id="microsoft-btn" class="btn microsoft full hidden" type="button">
+          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+            <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+            <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+          </svg>
+          <span>Sign in with Microsoft</span>
+        </button>
+        <button id="guest-btn" class="btn green full" type="button">Play as Guest (No Account Needed)</button>
+      </div>
 
-      <p class="hint" id="auth-hint">Guest worlds save on this device. Create an account to sync worlds across devices.</p>
+      <p class="hint" id="auth-hint">Sign in with Microsoft or create an account to sync private worlds across devices. Guest worlds save on this device.</p>
     </section>
   </main>
 

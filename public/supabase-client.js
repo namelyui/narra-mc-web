@@ -96,16 +96,41 @@
     return prefix + Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
+  function deriveUsername(user) {
+    const meta = (user && user.user_metadata) || {};
+    const emailPrefix = user && user.email ? String(user.email).split('@')[0] : '';
+    const raw = meta.username || meta.full_name || meta.name || emailPrefix || '';
+    const clean = String(raw).replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 16);
+    if (clean.length >= 3) return clean;
+    const uid4 = String((user && user.id) || '').replace(/-/g, '').slice(0, 4) || randomId('').slice(0, 4);
+    return `Player_${uid4}`;
+  }
+
   async function ensureProfile(token, uid, username) {
     const rows = await sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=id,username,color`, { method: 'GET' }, token);
     if (Array.isArray(rows) && rows.length > 0) return rows[0];
-    const profile = { id: uid, username, color: randomColor(username) };
-    await sbFetch('/rest/v1/profiles', {
-      method: 'POST',
-      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify(profile)
-    }, token);
-    return profile;
+    const base = String(username || 'Player').replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 16) || 'Player';
+    const uid4 = String(uid || '').replace(/-/g, '').slice(0, 4) || '0000';
+    const candidates = [
+      base.length >= 3 ? base : `Player_${uid4}`,
+      `${base.slice(0, 14)}_${uid4}`,
+      `${base.slice(0, 11)}_${randomId('').slice(0, 6)}`
+    ];
+    let lastErr = null;
+    for (const candidate of candidates) {
+      const profile = { id: uid, username: candidate, color: randomColor(candidate) };
+      try {
+        await sbFetch('/rest/v1/profiles', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+          body: JSON.stringify(profile)
+        }, token);
+        return profile;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Could not create profile');
   }
 
   async function register(rawUsername, password) {
@@ -151,6 +176,54 @@
       refresh_token: res.refresh_token,
       expires_at: Math.floor(Date.now() / 1000) + (res.expires_in || 3600),
       user: { id: profile.id, username: profile.username, color: profile.color }
+    };
+    saveSession(sess);
+    return { user: sess.user };
+  }
+
+  function loginWithMicrosoft() {
+    const { supabaseUrl } = cfg();
+    if (!supabaseUrl) throw new Error('Cloud login is not configured.');
+    const redirectTo = encodeURIComponent(`${global.location.origin}/`);
+    global.location.assign(
+      `${supabaseUrl}/auth/v1/authorize?provider=azure&scopes=email&prompt=select_account&redirect_to=${redirectTo}`
+    );
+  }
+
+  async function consumeOAuthCallback() {
+    const hashRaw = (global.location.hash || '').replace(/^#/, '');
+    const searchRaw = (global.location.search || '').replace(/^\?/, '');
+    const hashParams = new URLSearchParams(hashRaw);
+    const searchParams = new URLSearchParams(searchRaw);
+    const getParam = (k) => hashParams.get(k) || searchParams.get(k);
+
+    const errDesc = getParam('error_description') || getParam('error');
+    const accessToken = getParam('access_token');
+    if (!errDesc && !accessToken) return null;
+
+    global.history?.replaceState?.(null, '', global.location.pathname || '/');
+    if (errDesc) throw new Error(errDesc);
+
+    const u = await sbFetch('/auth/v1/user', { method: 'GET' }, accessToken);
+    if (!u || !u.id) throw new Error('Microsoft sign-in failed to return user info.');
+
+    const profile = await ensureProfile(accessToken, u.id, deriveUsername(u));
+    const expiresIn = Number(getParam('expires_in')) || 3600;
+    const expParam = Number(getParam('expires_at'));
+    const expiresAt = Number.isFinite(expParam) && expParam > 0
+      ? expParam
+      : Math.floor(Date.now() / 1000) + expiresIn;
+
+    const sess = {
+      access_token: accessToken,
+      refresh_token: getParam('refresh_token') || '',
+      expires_at: expiresAt,
+      user: {
+        id: profile.id,
+        username: profile.username,
+        color: profile.color,
+        provider: 'azure'
+      }
     };
     saveSession(sess);
     return { user: sess.user };
@@ -269,6 +342,8 @@
     isConfigured,
     register,
     login,
+    loginWithMicrosoft,
+    consumeOAuthCallback,
     logout,
     me,
     listWorlds,
