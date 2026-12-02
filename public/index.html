@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
   <title>NarraMC Web — 3D Voxel Game (Phone &amp; PC)</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -260,6 +265,7 @@
     </div>
 
     <div id="top-right-btns" class="top-right-btns">
+      <button id="fullscreen-btn" class="hud-btn" type="button" title="Fullscreen">⛶</button>
       <button id="mobile-inv-btn" class="hud-btn" type="button">Blocks</button>
       <button id="mobile-chat-btn" class="hud-btn" type="button">Chat</button>
       <button id="mobile-pause-btn" class="hud-btn" type="button">Menu</button>
@@ -274,24 +280,44 @@
       </form>
     </div>
 
-    <!-- Mobile Phone Touch Controls -->
+    <!-- Mobile Phone Touch Controls (Minecraft Bedrock Layout) -->
     <div id="touch-controls" class="touch-controls hidden">
       <div id="touch-look-zone" class="touch-look-zone"></div>
-      <div id="joy-base" class="joy-base">
+
+      <!-- Classic Bedrock Cross D-Pad -->
+      <div id="mc-dpad" class="mc-dpad">
+        <button id="btn-sprint" class="t-btn dpad-sprint" type="button" title="Sprint">»</button>
+        <div class="dpad-grid">
+          <div class="dpad-gap"></div>
+          <button id="dpad-up" class="dpad-btn" type="button" aria-label="Forward">▲</button>
+          <div class="dpad-gap"></div>
+          <button id="dpad-left" class="dpad-btn" type="button" aria-label="Left">◀</button>
+          <button id="btn-sneak" class="dpad-btn sneak" type="button" aria-label="Sneak">◆</button>
+          <button id="dpad-right" class="dpad-btn" type="button" aria-label="Right">▶</button>
+          <div class="dpad-gap"></div>
+          <button id="dpad-down" class="dpad-btn" type="button" aria-label="Back">▼</button>
+          <div class="dpad-gap"></div>
+        </div>
+      </div>
+
+      <!-- Optional Analog Joystick -->
+      <div id="joy-base" class="joy-base hidden">
         <div id="joy-knob" class="joy-knob"></div>
       </div>
+
+      <!-- Bedrock Right-Hand Action Cluster -->
       <div class="touch-actions">
-        <div class="touch-row">
-          <button id="btn-break" class="t-btn red" type="button">Break</button>
-          <button id="btn-place" class="t-btn blue" type="button">Place</button>
+        <div class="touch-row touch-row-mini">
+          <button id="btn-drop" class="t-btn sm hidden" type="button">Drop</button>
+          <button id="btn-fly" class="t-btn sm" type="button">Fly</button>
         </div>
         <div class="touch-row">
-          <button id="btn-drop" class="t-btn hidden" type="button">Drop</button>
-          <button id="btn-sneak" class="t-btn" type="button">Sneak</button>
-          <button id="btn-sprint" class="t-btn" type="button">Sprint</button>
-          <button id="btn-jump" class="t-btn green" type="button">Jump</button>
-          <button id="btn-fly" class="t-btn" type="button">Fly</button>
-          <button id="btn-down" class="t-btn hidden" type="button">Down</button>
+          <button id="btn-break" class="t-btn red" type="button" title="Mine / Attack">⛏</button>
+          <button id="btn-place" class="t-btn blue" type="button" title="Place / Use">🧱</button>
+        </div>
+        <div class="touch-row">
+          <button id="btn-down" class="t-btn hidden" type="button" title="Fly Down">▼</button>
+          <button id="btn-jump" class="t-btn green jump-big" type="button" title="Jump (2x Fly)">▲</button>
         </div>
       </div>
     </div>
@@ -461,6 +487,13 @@
               <option value="on">ON (Smooth 60 FPS)</option>
             </select>
           </label>
+          <label>
+            <span>Mobile Controls Style</span>
+            <select id="pause-touch-style">
+              <option value="dpad">Bedrock D-Pad (Familiar)</option>
+              <option value="joy">Analog Joystick</option>
+            </select>
+          </label>
           <label class="span-2">
             <span>Custom Texture Pack (.png Atlas, local browser only)</span>
             <div class="pack-row">
@@ -491,6 +524,7 @@
 
         <div class="pause-actions">
           <button id="resume-btn" class="btn green full" type="button">Resume Game</button>
+          <button id="pause-fullscreen-btn" class="btn ghost full" type="button">Toggle Fullscreen</button>
           <button id="toggle-touch-pause" class="btn ghost full" type="button">Toggle Touch Controls</button>
           <button id="exit-world-btn" class="btn danger full" type="button">Save &amp; Return to Lobby</button>
         </div>
