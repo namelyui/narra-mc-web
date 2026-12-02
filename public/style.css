@@ -570,6 +570,8 @@ textarea {
 .pause-box {
   width: 100%;
   max-width: 340px;
+  max-height: 92vh;
+  overflow-y: auto;
   background: #1b202b;
   border: 1px solid #354056;
   border-radius: 10px;
@@ -577,9 +579,137 @@ textarea {
   text-align: center;
 }
 
+.pause-box-wide {
+  max-width: 480px;
+}
+
 .modal-wide {
   max-width: 440px;
   text-align: left;
+}
+
+.inv-box {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #1b202b;
+  border: 1px solid #414e6b;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inv-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: #232a38;
+  border: 2px solid #353f55;
+  border-radius: 6px;
+  color: #dce3f0;
+  cursor: pointer;
+}
+
+.inv-item:hover {
+  border-color: #6ea8ff;
+  background: #2b3549;
+}
+
+.inv-item.equipped {
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+}
+
+.inv-item img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.inv-item span {
+  font-size: 10px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+  margin-top: 10px;
+}
+
+.settings-grid label {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.settings-grid .span-2 {
+  grid-column: span 2;
+}
+
+.settings-grid input[type="range"] {
+  padding: 4px 0;
+}
+
+.hotkey-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #131720;
+  border: 1px solid #2b3346;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  color: #b4bfd4;
+  text-align: left;
+}
+
+.tab-players {
+  position: fixed;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  max-width: 340px;
+  background: rgba(16, 20, 29, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  z-index: 25;
+  pointer-events: none;
+  font-size: 13px;
+}
+
+.tab-players-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+@media (max-width: 520px) {
+  .inv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .settings-grid, .hotkey-grid { grid-template-columns: 1fr; }
+  .settings-grid .span-2 { grid-column: span 1; }
 }
 
 .pause-actions {

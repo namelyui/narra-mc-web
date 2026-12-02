@@ -21,10 +21,31 @@
     { id: 12, name: 'Bedrock',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'bedrock',    side: 'bedrock',    bottom: 'bedrock',    color: '#38393e' },
     { id: 13, name: 'Snow',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'snow',       side: 'snow',       bottom: 'snow',       color: '#eff4f8' },
     { id: 14, name: 'Flower',      solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'flower',     side: 'flower',     bottom: 'flower',     color: '#e64242' },
-    { id: 15, name: 'Tall Grass',  solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'tall_grass', side: 'tall_grass', bottom: 'tall_grass', color: '#589c3d' }
+    { id: 15, name: 'Tall Grass',  solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'tall_grass', side: 'tall_grass', bottom: 'tall_grass', color: '#589c3d' },
+    { id: 16, name: 'Stone Bricks',  solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'stone_bricks',   side: 'stone_bricks',   bottom: 'stone_bricks',   color: '#7c7e83' },
+    { id: 17, name: 'Birch Planks',  solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_planks',   side: 'birch_planks',   bottom: 'birch_planks',   color: '#d8cb9a' },
+    { id: 18, name: 'Dark Planks',   solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'dark_planks',    side: 'dark_planks',    bottom: 'dark_planks',    color: '#4e3722' },
+    { id: 19, name: 'Birch Log',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'birch_log_top',  side: 'birch_log_side', bottom: 'birch_log_top',  color: '#dedcd5' },
+    { id: 20, name: 'Gravel',        solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'gravel',         side: 'gravel',         bottom: 'gravel',         color: '#888481' },
+    { id: 21, name: 'Clay',          solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'clay',           side: 'clay',           bottom: 'clay',           color: '#9ca4b3' },
+    { id: 22, name: 'Sandstone',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'sandstone_top',  side: 'sandstone_side', bottom: 'sandstone_top',  color: '#dfd3a4' },
+    { id: 23, name: 'Obsidian',      solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'obsidian',       side: 'obsidian',       bottom: 'obsidian',       color: '#1b1429' },
+    { id: 24, name: 'Glowstone',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, emissive: true, top: 'glowstone', side: 'glowstone', bottom: 'glowstone', color: '#f7ca62' },
+    { id: 25, name: 'Gold Block',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'gold_block',     side: 'gold_block',     bottom: 'gold_block',     color: '#f2c83b' },
+    { id: 26, name: 'Diamond Block', solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'diamond_block',  side: 'diamond_block',  bottom: 'diamond_block',  color: '#52dfdb' },
+    { id: 27, name: 'Red Wool',      solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_red',       side: 'wool_red',       bottom: 'wool_red',       color: '#b63535' },
+    { id: 28, name: 'Blue Wool',     solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_blue',      side: 'wool_blue',      bottom: 'wool_blue',      color: '#3856b8' },
+    { id: 29, name: 'Green Wool',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_green',     side: 'wool_green',     bottom: 'wool_green',     color: '#468a38' },
+    { id: 30, name: 'White Wool',    solid: true, transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_white',     side: 'wool_white',     bottom: 'wool_white',     color: '#eceef2' },
+    { id: 31, name: 'Ice',           solid: true, transparent: true,  liquid: false, cross: false, translucent: true,  top: 'ice',            side: 'ice',            bottom: 'ice',            color: '#96c8ff' }
   ];
 
   const HOTBAR_BLOCKS = [1, 2, 3, 4, 5, 6, 8, 9, 10];
+  const INVENTORY_BLOCKS = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    11, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+    22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+  ];
 
   function hash2(x, z, seed) {
     let h = Math.imul(x, 374761393) ^ Math.imul(z, 668265263) ^ Math.imul(seed | 0, 1274126177);
@@ -77,11 +98,11 @@
     const fx = smooth(x - ix);
     const fy = smooth(y - iy);
     const fz = smooth(z - iz);
-    const r = (dx, dy, dz) => hash3(ix + dx, iy + dy, iz + dz, seed) / 4294967295;
-    const x00 = lerp(r(0, 0, 0), r(1, 0, 0), fx);
-    const x10 = lerp(r(0, 1, 0), r(1, 1, 0), fx);
-    const x01 = lerp(r(0, 0, 1), r(1, 0, 1), fx);
-    const x11 = lerp(r(0, 1, 1), r(1, 1, 1), fx);
+    const inv = 1 / 4294967295;
+    const x00 = lerp(hash3(ix, iy, iz, seed) * inv, hash3(ix + 1, iy, iz, seed) * inv, fx);
+    const x10 = lerp(hash3(ix, iy + 1, iz, seed) * inv, hash3(ix + 1, iy + 1, iz, seed) * inv, fx);
+    const x01 = lerp(hash3(ix, iy, iz + 1, seed) * inv, hash3(ix + 1, iy, iz + 1, seed) * inv, fx);
+    const x11 = lerp(hash3(ix, iy + 1, iz + 1, seed) * inv, hash3(ix + 1, iy + 1, iz + 1, seed) * inv, fx);
     return lerp(lerp(x00, x10, fy), lerp(x01, x11, fy), fz);
   }
 
@@ -93,6 +114,10 @@
       this.allEdits = {};
       this.pendingDirty = new Set();
       this.dayTime = 6000;
+      this._lastStreamCx = null;
+      this._lastStreamCz = null;
+      this._lastStreamRd = -1;
+      this._missingComplete = false;
 
       for (const [k, v] of Object.entries(initialEdits)) {
         const parts = k.split(',');
@@ -150,10 +175,12 @@
       const baseX = cx * CHUNK_W;
       const baseZ = cz * CHUNK_W;
       const surface = new Int16Array(16 * 16);
+      let maxY = 1;
 
       const setLocal = (lx, y, lz, id) => {
         if (y < 0 || y >= CHUNK_H) return;
         data[(y << 8) | (lz << 4) | lx] = id;
+        if (id !== 0 && y > maxY) maxY = y;
       };
       const getLocal = (lx, y, lz) => {
         if (y < 0 || y >= CHUNK_H) return 0;
@@ -229,10 +256,12 @@
       if (edits) {
         for (const [idx, blockId] of edits.entries()) {
           data[idx] = blockId;
+          const ey = idx >>> 8;
+          if (blockId !== 0 && ey > maxY) maxY = ey;
         }
       }
 
-      const chunk = { cx, cz, data };
+      const chunk = { cx, cz, data, maxY };
       this.chunks.set(ck, chunk);
       this.markDirtyWithNeighbors(cx, cz);
       return chunk;
@@ -263,6 +292,7 @@
       const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
       const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
       chunk.data[(wy << 8) | (lz << 4) | lx] = blockId;
+      if (blockId !== 0 && wy > (chunk.maxY || 0)) chunk.maxY = wy;
       this.pendingDirty.add(VoxelWorld.chunkKey(cx, cz));
       if (lx === 0) this.markIfLoaded(cx - 1, cz);
       if (lx === 15) this.markIfLoaded(cx + 1, cz);
@@ -295,17 +325,34 @@
       }
     }
 
-    streamChunks(px, pz, renderDist, maxGenPerFrame) {
+    streamChunks(px, pz, renderDist, maxGenPerFrame = 2, budgetMs = 3.5) {
       const pcx = Math.floor(px / CHUNK_W);
       const pcz = Math.floor(pz / CHUNK_W);
+      if (
+        this._missingComplete &&
+        pcx === this._lastStreamCx &&
+        pcz === this._lastStreamCz &&
+        renderDist === this._lastStreamRd
+      ) {
+        return [];
+      }
+
+      const rdChanged = renderDist < this._lastStreamRd;
+      const movedChunk = pcx !== this._lastStreamCx || pcz !== this._lastStreamCz;
+      this._lastStreamCx = pcx;
+      this._lastStreamCz = pcz;
+      this._lastStreamRd = renderDist;
+
       const unloadDist = renderDist + 3;
       const removed = [];
 
-      for (const [ck, chunk] of this.chunks.entries()) {
-        if (Math.abs(chunk.cx - pcx) > unloadDist || Math.abs(chunk.cz - pcz) > unloadDist) {
-          this.chunks.delete(ck);
-          this.pendingDirty.delete(ck);
-          removed.push(ck);
+      if (movedChunk || rdChanged) {
+        for (const [ck, chunk] of this.chunks.entries()) {
+          if (Math.abs(chunk.cx - pcx) > unloadDist || Math.abs(chunk.cz - pcz) > unloadDist) {
+            this.chunks.delete(ck);
+            this.pendingDirty.delete(ck);
+            removed.push(ck);
+          }
         }
       }
 
@@ -319,11 +366,24 @@
           }
         }
       }
-      missing.sort((a, b) => a.d2 - b.d2);
-      const count = Math.min(maxGenPerFrame, missing.length);
-      for (let i = 0; i < count; i++) {
-        this.generateChunk(missing[i].cx, missing[i].cz);
+      if (missing.length === 0) {
+        this._missingComplete = true;
+        return removed;
       }
+
+      missing.sort((a, b) => a.d2 - b.d2);
+      const nowFn = (typeof global.performance !== 'undefined' && global.performance.now)
+        ? () => global.performance.now()
+        : () => Date.now();
+      const t0 = nowFn();
+      const limit = Math.min(maxGenPerFrame, missing.length);
+      let generated = 0;
+      for (let i = 0; i < limit; i++) {
+        if (i > 0 && nowFn() - t0 >= budgetMs) break;
+        this.generateChunk(missing[i].cx, missing[i].cz);
+        generated++;
+      }
+      this._missingComplete = generated >= missing.length;
       return removed;
     }
 
@@ -348,7 +408,8 @@
       let dist = 0;
       while (dist <= maxDist) {
         const id = this.getBlock(bx, by, bz);
-        if (BLOCKS[id] && BLOCKS[id].solid) {
+        const b = BLOCKS[id];
+        if (b && (b.solid || b.cross)) {
           return { hit: true, x: bx, y: by, z: bz, nx, ny, nz, blockId: id };
         }
         if (tMaxX < tMaxY && tMaxX < tMaxZ) {
@@ -468,11 +529,20 @@
         }
       }
 
+      const ledgeGuard = !this.flying && !inWater && keys.sneak && this.onGround;
       const nx = this.x + mx * speed * dt;
-      if (!this.collides(world, nx, this.y, this.z)) this.x = nx;
+      if (!this.collides(world, nx, this.y, this.z)) {
+        if (!ledgeGuard || this.collides(world, nx, this.y - 0.6, this.z)) {
+          this.x = nx;
+        }
+      }
 
       const nz = this.z + mz * speed * dt;
-      if (!this.collides(world, this.x, this.y, nz)) this.z = nz;
+      if (!this.collides(world, this.x, this.y, nz)) {
+        if (!ledgeGuard || this.collides(world, this.x, this.y - 0.6, nz)) {
+          this.z = nz;
+        }
+      }
 
       const ny = this.y + this.vy * dt;
       if (!this.collides(world, this.x, ny, this.z)) {
@@ -499,6 +569,7 @@
     SEA_LEVEL,
     BLOCKS,
     HOTBAR_BLOCKS,
+    INVENTORY_BLOCKS,
     VoxelWorld,
     PlayerPhysics
   };

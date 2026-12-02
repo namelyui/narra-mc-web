@@ -68,9 +68,10 @@
         <label class="rd-inline">
           View:
           <select id="render-dist">
+            <option value="2">2 chunks (Ultra Fast)</option>
             <option value="3">3 chunks (Phone Fast)</option>
-            <option value="4">4 chunks</option>
-            <option value="5" selected>5 chunks (Balanced)</option>
+            <option value="4" selected>4 chunks (Balanced)</option>
+            <option value="5">5 chunks</option>
             <option value="6">6 chunks</option>
             <option value="8">8 chunks</option>
           </select>
@@ -162,14 +163,17 @@
     <div id="crosshair" class="crosshair">+</div>
 
     <div id="hud-top" class="hud-top">
-      <div id="hud-banner">NarraMC | Click screen to look | 1-9 Block | F Fly | T Chat | ESC Pause</div>
+      <div id="hud-banner">NarraMC | Click to look | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint</div>
       <div id="debug-panel" class="debug-panel hidden"></div>
     </div>
 
-    <div class="top-right-btns">
+    <div id="top-right-btns" class="top-right-btns">
+      <button id="mobile-inv-btn" class="hud-btn" type="button">Blocks</button>
       <button id="mobile-chat-btn" class="hud-btn" type="button">Chat</button>
       <button id="mobile-pause-btn" class="hud-btn" type="button">Menu</button>
     </div>
+
+    <div id="tab-players" class="tab-players hidden"></div>
 
     <div id="chat-area" class="chat-area">
       <div id="chat-log" class="chat-log"></div>
@@ -197,15 +201,77 @@
       </div>
     </div>
 
-    <div class="hotbar-wrap">
+    <div id="hotbar-wrap" class="hotbar-wrap">
       <div id="hotbar-label" class="hotbar-label">Grass</div>
       <div id="hotbar" class="hotbar"></div>
     </div>
 
+    <!-- 30-Block Inventory Modal (E / B) -->
+    <div id="inventory-overlay" class="pause-overlay hidden">
+      <div class="inv-box">
+        <div class="card-head">
+          <h2>All Blocks (30)</h2>
+          <span id="inv-hover-name" class="badge">Click a block to equip</span>
+        </div>
+        <p class="muted">Click a block to put it in your active hotbar slot • Press 1-9 while hovering • E or ESC to close</p>
+        <div id="inv-grid" class="inv-grid"></div>
+        <button id="inv-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Inventory (E)</button>
+      </div>
+    </div>
+
     <div id="pause-overlay" class="pause-overlay hidden">
-      <div class="pause-box">
+      <div class="pause-box pause-box-wide">
         <h2 id="pause-title">Paused</h2>
-        <p id="pause-sub" class="muted">Left-Click: Break | Right-Click: Place | WASD + Space | F: Fly</p>
+        <p id="pause-sub" class="muted">Performance &amp; Controls Settings</p>
+
+        <div class="settings-grid">
+          <label>
+            <span>View Distance</span>
+            <select id="pause-render-dist">
+              <option value="2">2 chunks (Ultra Fast)</option>
+              <option value="3">3 chunks (Fast)</option>
+              <option value="4">4 chunks (Balanced)</option>
+              <option value="5">5 chunks</option>
+              <option value="6">6 chunks</option>
+              <option value="8">8 chunks</option>
+            </select>
+          </label>
+          <label>
+            <span>Resolution Scale (FPS Boost)</span>
+            <select id="pause-res-scale">
+              <option value="1">100% (Crisp)</option>
+              <option value="0.85">85% (Balanced Boost)</option>
+              <option value="0.7">70% (Max FPS)</option>
+            </select>
+          </label>
+          <label>
+            <span>Graphics (Leaves)</span>
+            <select id="pause-graphics">
+              <option value="fancy">Fancy (See-Through)</option>
+              <option value="fast">Fast (Opaque FPS Boost)</option>
+            </select>
+          </label>
+          <label>
+            <span>Mouse Sensitivity: <strong id="pause-sens-val">100%</strong></span>
+            <input id="pause-sens" type="range" min="5" max="35" step="1" value="16" />
+          </label>
+          <label class="span-2">
+            <span>Field of View (FOV): <strong id="pause-fov-val">75</strong></span>
+            <input id="pause-fov" type="range" min="60" max="100" step="1" value="75" />
+          </label>
+        </div>
+
+        <div class="hotkey-grid">
+          <div><b>WASD</b> Move • <b>Space</b> Jump</div>
+          <div><b>Ctrl / R / 2×W</b> Sprint</div>
+          <div><b>F / 2×Space</b> Fly Mode</div>
+          <div><b>Shift</b> Sneak (Ledge-Safe)</div>
+          <div><b>Left / Right Hold</b> Break / Place</div>
+          <div><b>Middle-Click / Q</b> Pick Block</div>
+          <div><b>E / B</b> All 30 Blocks • <b>1-9 / Wheel</b> Slot</div>
+          <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
+        </div>
+
         <div class="pause-actions">
           <button id="resume-btn" class="btn green full" type="button">Resume Game</button>
           <button id="toggle-touch-pause" class="btn ghost full" type="button">Toggle Touch Controls</button>

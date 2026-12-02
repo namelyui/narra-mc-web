@@ -1,13 +1,41 @@
 (function () {
   'use strict';
 
-  const { BLOCKS, HOTBAR_BLOCKS, VoxelWorld, PlayerPhysics } = window.NarraWorld;
+  const { BLOCKS, HOTBAR_BLOCKS, INVENTORY_BLOCKS, VoxelWorld, PlayerPhysics } = window.NarraWorld;
   const { VoxelRenderer } = window.NarraEngine;
   const LocalDB = window.NarraStorage;
   const CloudDB = window.NarraSupabase;
   const { P2PHost, P2PClient } = window.NarraP2P;
 
   const $ = (id) => document.getElementById(id);
+
+  const SETTINGS_KEY = 'narramc_settings';
+  const defaultSettings = {
+    renderDist: 4,
+    resScale: 1.0,
+    fastLeaves: false,
+    sensitivity: 0.16,
+    fov: 75
+  };
+
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { ...defaultSettings };
+      return { ...defaultSettings, ...JSON.parse(raw) };
+    } catch {
+      return { ...defaultSettings };
+    }
+  }
+
+  function saveSettings(s) {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch {
+    }
+  }
+
+  const settings = loadSettings();
 
   let hasNodeServer = false;
   let hasCloudDB = false;
@@ -173,6 +201,12 @@
     touchMode = touchMode === 'auto' ? 'on' : (touchMode === 'on' ? 'off' : 'auto');
     $('toggle-touch-lobby').textContent =
       'Touch UI: ' + (touchMode === 'auto' ? 'Auto' : touchMode.toUpperCase());
+  });
+
+  $('render-dist').value = String(settings.renderDist);
+  $('render-dist').addEventListener('change', (e) => {
+    settings.renderDist = Number(e.target.value) || 4;
+    saveSettings(settings);
   });
 
   // --- Lobby UI ---
@@ -578,7 +612,6 @@
     const canvas = $('gl-canvas');
     if (!renderer) {
       renderer = new VoxelRenderer(canvas);
-      buildHotbarDom();
     }
 
     const keys = {
@@ -588,10 +621,13 @@
 
     const session = {
       ...cfg,
+      hotbar: HOTBAR_BLOCKS.slice(),
       remotePlayers: cfg.remotePlayers || new Map(),
       paused: false,
+      invOpen: false,
       chatOpen: false,
       showDebug: false,
+      hideHud: false,
       running: true,
       addChat(sender, text, color = '#fff') {
         const log = $('chat-log');
@@ -606,38 +642,40 @@
       }
     };
     gameSession = session;
-    $('chat-log').innerHTML = '';
-    $('pause-title').textContent = cfg.label;
-    $('hud-banner').textContent = isTouchActive()
-      ? `${cfg.label} | Drag right side to look`
-      : `${cfg.label} | Click screen to look | 1-9 Block | F Fly | T Chat | ESC Pause`;
+    renderer.setOptions({ fov: settings.fov, fastLeaves: settings.fastLeaves }, session.world);
+
+    let invHoveredBlockId = null;
+    let mouseHeld = null;
+    let mouseHoldTimer = 0;
+    let lastSpaceTap = 0;
+    let lastWTap = 0;
+    let sprintLatch = false;
+    let ctrlHeld = false;
+
+    const clearInputs = () => {
+      keys.forward = keys.back = keys.left = keys.right = false;
+      keys.jump = keys.sneak = keys.sprint = false;
+      sprintLatch = false;
+      ctrlHeld = false;
+      mouseHeld = null;
+      mouseHoldTimer = 0;
+      $('tab-players').classList.add('hidden');
+    };
+
+    const syncHudVisibility = () => {
+      const hidden = session.hideHud;
+      $('hud-top').classList.toggle('hidden', hidden);
+      $('top-right-btns').classList.toggle('hidden', hidden);
+      $('hotbar-wrap').classList.toggle('hidden', hidden);
+      $('chat-area').classList.toggle('hidden', hidden && !session.chatOpen);
+      $('crosshair').classList.toggle('hidden', hidden || session.paused || session.invOpen || session.chatOpen);
+    };
 
     const syncTouchVisibility = () => {
       const active = isTouchActive();
-      $('touch-controls').classList.toggle('hidden', !active || session.paused || session.chatOpen);
+      $('touch-controls').classList.toggle('hidden', !active || session.paused || session.invOpen || session.chatOpen);
       $('btn-down').classList.toggle('hidden', !session.player.flying);
     };
-
-    updateHotbarDom(session.player.selectedSlot);
-    setPaused(false);
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-
-    function setPaused(val) {
-      session.paused = val;
-      $('pause-overlay').classList.toggle('hidden', !val);
-      $('crosshair').classList.toggle('hidden', val || session.chatOpen);
-      syncTouchVisibility();
-      if (!val && !session.chatOpen && !isTouchActive()) {
-        canvas.requestPointerLock?.();
-      } else if (document.pointerLockElement === canvas) {
-        document.exitPointerLock?.();
-      }
-    }
 
     function updateHotbarDom(slot) {
       session.player.selectedSlot = slot;
@@ -645,8 +683,119 @@
       for (let i = 0; i < slots.length; i++) {
         slots[i].classList.toggle('active', i === slot);
       }
-      const b = BLOCKS[HOTBAR_BLOCKS[slot]];
+      const b = BLOCKS[session.hotbar[slot]];
       $('hotbar-label').textContent = b ? b.name : 'Block';
+      refreshInventoryHighlight();
+    }
+
+    function refreshInventoryHighlight() {
+      const activeId = session.hotbar[session.player.selectedSlot];
+      const items = $('inv-grid').children;
+      for (let i = 0; i < items.length; i++) {
+        items[i].classList.toggle('equipped', Number(items[i].dataset.blockId) === activeId);
+      }
+    }
+
+    function equipBlockToSlot(blockId, slotIdx) {
+      if (!BLOCKS[blockId] || blockId === 0) return;
+      session.hotbar[slotIdx] = blockId;
+      buildHotbarDom(session.hotbar);
+      updateHotbarDom(slotIdx);
+    }
+
+    buildHotbarDom(session.hotbar);
+    buildInventoryDom(
+      (blockId) => {
+        equipBlockToSlot(blockId, session.player.selectedSlot);
+        setInventoryOpen(false);
+      },
+      (blockId) => {
+        invHoveredBlockId = blockId;
+        $('inv-hover-name').textContent = BLOCKS[blockId]?.name || 'Block';
+      }
+    );
+
+    $('chat-log').innerHTML = '';
+    $('pause-title').textContent = cfg.label;
+    $('hud-banner').textContent = isTouchActive()
+      ? `${cfg.label} | Drag right side to look`
+      : `${cfg.label} | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint | Q Pick`;
+
+    const resize = () => {
+      const scale = settings.resScale || 1.0;
+      canvas.width = Math.max(320, Math.round(window.innerWidth * scale));
+      canvas.height = Math.max(240, Math.round(window.innerHeight * scale));
+    };
+    resize();
+
+    function syncPauseControls() {
+      $('pause-render-dist').value = String(settings.renderDist);
+      $('pause-res-scale').value = String(settings.resScale);
+      $('pause-graphics').value = settings.fastLeaves ? 'fast' : 'fancy';
+      $('pause-sens').value = String(Math.round((settings.sensitivity || 0.16) * 100));
+      $('pause-sens-val').textContent = `${Math.round(((settings.sensitivity || 0.16) / 0.16) * 100)}%`;
+      $('pause-fov').value = String(settings.fov || 75);
+      $('pause-fov-val').textContent = String(settings.fov || 75);
+    }
+    syncPauseControls();
+
+    function setPaused(val) {
+      session.paused = val;
+      if (val) {
+        session.invOpen = false;
+        $('inventory-overlay').classList.add('hidden');
+        clearInputs();
+        syncPauseControls();
+      }
+      $('pause-overlay').classList.toggle('hidden', !val);
+      syncHudVisibility();
+      syncTouchVisibility();
+      if (!val && !session.chatOpen && !session.invOpen && !isTouchActive()) {
+        canvas.requestPointerLock?.();
+      } else if (document.pointerLockElement === canvas) {
+        document.exitPointerLock?.();
+      }
+    }
+
+    function setInventoryOpen(val) {
+      session.invOpen = val;
+      if (val) {
+        session.paused = false;
+        $('pause-overlay').classList.add('hidden');
+        clearInputs();
+        refreshInventoryHighlight();
+      } else {
+        invHoveredBlockId = null;
+        $('inv-hover-name').textContent = 'Click a block to equip';
+      }
+      $('inventory-overlay').classList.toggle('hidden', !val);
+      syncHudVisibility();
+      syncTouchVisibility();
+      if (!val && !session.paused && !session.chatOpen && !isTouchActive()) {
+        canvas.requestPointerLock?.();
+      } else if (val && document.pointerLockElement === canvas) {
+        document.exitPointerLock?.();
+      }
+    }
+
+    updateHotbarDom(session.player.selectedSlot);
+    setPaused(false);
+
+    function pickTargetBlock() {
+      const dir = session.player.getLookDir();
+      const hit = session.world.raycast(
+        session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
+        dir.x, dir.y, dir.z, 5.0
+      );
+      if (!hit.hit) return;
+      const b = BLOCKS[hit.blockId];
+      if (!b || b.id === 0 || b.id === 12) return;
+      const existingIdx = session.hotbar.indexOf(b.id);
+      if (existingIdx >= 0) {
+        updateHotbarDom(existingIdx);
+      } else {
+        equipBlockToSlot(b.id, session.player.selectedSlot);
+      }
     }
 
     function breakTargetBlock() {
@@ -679,10 +828,11 @@
       const ty = hit.y + hit.ny;
       const tz = hit.z + hit.nz;
       if (ty < 1 || ty >= 128) return;
-      if (session.player.wouldBlockOverlap(tx, ty, tz)) return;
+      const placeId = session.hotbar[session.player.selectedSlot];
+      const placeBlock = BLOCKS[placeId];
+      if (placeBlock && placeBlock.solid && session.player.wouldBlockOverlap(tx, ty, tz)) return;
       const existing = session.world.getBlock(tx, ty, tz);
       if (existing !== 0 && !(BLOCKS[existing] && BLOCKS[existing].liquid)) return;
-      const placeId = HOTBAR_BLOCKS[session.player.selectedSlot];
       session.world.setBlock(tx, ty, tz, placeId, true);
       if (session.mode === 'private') {
         session.pendingEdits[`${tx},${ty},${tz}`] = placeId;
@@ -828,39 +978,92 @@
 
     const openChat = (prefill = '') => {
       session.chatOpen = true;
+      session.invOpen = false;
+      $('inventory-overlay').classList.add('hidden');
+      clearInputs();
       $('chat-form').classList.remove('hidden');
       $('chat-input').value = prefill;
       $('chat-input').focus();
+      syncHudVisibility();
       syncTouchVisibility();
       if (document.pointerLockElement === canvas) document.exitPointerLock?.();
     };
+    $('mobile-inv-btn').onclick = () => setInventoryOpen(!session.invOpen);
     $('mobile-chat-btn').onclick = () => openChat('');
     $('mobile-pause-btn').onclick = () => setPaused(!session.paused);
+    $('inv-close-btn').onclick = () => setInventoryOpen(false);
+
+    function renderTabPlayers() {
+      const box = $('tab-players');
+      box.innerHTML = '';
+      const addRow = (name, color, suffix) => {
+        const row = document.createElement('div');
+        row.className = 'tab-players-row';
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.background = color || '#38bdf8';
+        const label = document.createElement('span');
+        label.textContent = suffix ? `${name} ${suffix}` : name;
+        row.append(dot, label);
+        box.appendChild(row);
+      };
+      addRow(currentUser?.username || 'Player', currentUser?.color, '(You)');
+      for (const rp of session.remotePlayers.values()) {
+        addRow(rp.username || 'Player', rp.color, '');
+      }
+    }
 
     // Desktop Mouse & Keyboard
     const onPointerLockChange = () => {
-      if (!isTouchActive() && document.pointerLockElement !== canvas && session.running && !session.chatOpen && !session.paused) {
+      if (
+        !isTouchActive() &&
+        document.pointerLockElement !== canvas &&
+        session.running &&
+        !session.chatOpen &&
+        !session.invOpen &&
+        !session.paused
+      ) {
         setPaused(true);
       }
     };
     const onMouseMove = (e) => {
-      if (document.pointerLockElement !== canvas || session.paused || session.chatOpen) return;
-      session.player.addLook(e.movementX * 0.16, e.movementY * 0.16);
+      if (document.pointerLockElement !== canvas || session.paused || session.invOpen || session.chatOpen) return;
+      const sens = settings.sensitivity || 0.16;
+      session.player.addLook(e.movementX * sens, e.movementY * sens);
     };
     const onMouseDown = (e) => {
-      if (!session.running || session.paused || session.chatOpen || isTouchActive()) return;
+      if (!session.running || session.paused || session.invOpen || session.chatOpen || isTouchActive()) return;
       if (document.pointerLockElement !== canvas) {
         canvas.requestPointerLock?.();
         return;
       }
-      if (e.button === 0) breakTargetBlock();
-      else if (e.button === 2) placeTargetBlock();
+      if (e.button === 1) {
+        e.preventDefault();
+        pickTargetBlock();
+        return;
+      }
+      if (e.button === 0) {
+        breakTargetBlock();
+        mouseHeld = 0;
+        mouseHoldTimer = 0.18;
+      } else if (e.button === 2) {
+        placeTargetBlock();
+        mouseHeld = 2;
+        mouseHoldTimer = 0.18;
+      }
+    };
+    const onMouseUp = (e) => {
+      if (e.button === mouseHeld) {
+        mouseHeld = null;
+        mouseHoldTimer = 0;
+      }
     };
     const onWheel = (e) => {
-      if (!session.running || session.paused || session.chatOpen) return;
+      if (!session.running || session.paused || session.invOpen || session.chatOpen) return;
       updateHotbarDom((session.player.selectedSlot + (e.deltaY > 0 ? 1 : -1) + 9) % 9);
     };
     const onContextMenu = (e) => e.preventDefault();
+
     const onKeyDown = (e) => {
       if (!session.running) return;
       if (session.chatOpen) {
@@ -868,20 +1071,96 @@
           session.chatOpen = false;
           $('chat-form').classList.add('hidden');
           $('chat-input').value = '';
+          syncHudVisibility();
           syncTouchVisibility();
           if (!isTouchActive()) canvas.requestPointerLock?.();
         }
         return;
       }
-      if (e.code === 'KeyW') keys.forward = true;
-      else if (e.code === 'KeyS') keys.back = true;
-      else if (e.code === 'KeyA') keys.left = true;
-      else if (e.code === 'KeyD') keys.right = true;
-      else if (e.code === 'Space') { keys.jump = true; e.preventDefault(); }
-      else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.sneak = true;
-      else if (e.code === 'ControlLeft') keys.sprint = true;
-      else if (e.code === 'KeyF') { session.player.flying = !session.player.flying; syncTouchVisibility(); }
-      else if (e.code === 'F3') {
+
+      if (session.invOpen) {
+        if (e.code === 'Escape' || e.code === 'KeyE' || e.code === 'KeyB') {
+          e.preventDefault();
+          setInventoryOpen(false);
+        } else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
+          const slotIdx = Number(e.code.slice(5)) - 1;
+          if (invHoveredBlockId) {
+            equipBlockToSlot(invHoveredBlockId, slotIdx);
+          } else {
+            updateHotbarDom(slotIdx);
+          }
+        }
+        return;
+      }
+
+      if (session.paused) {
+        if (e.code === 'Escape' || e.code === 'KeyP') {
+          e.preventDefault();
+          setPaused(false);
+        }
+        return;
+      }
+
+      if (e.code === 'Tab') {
+        e.preventDefault();
+        renderTabPlayers();
+        $('tab-players').classList.remove('hidden');
+        return;
+      }
+
+      if (e.code === 'KeyW') {
+        if (!e.repeat) {
+          const now = performance.now();
+          if (now - lastWTap <= 260) {
+            sprintLatch = true;
+            lastWTap = 0;
+          } else {
+            lastWTap = now;
+          }
+        }
+        keys.forward = true;
+        keys.sprint = ctrlHeld || sprintLatch;
+      } else if (e.code === 'KeyS') {
+        keys.back = true;
+      } else if (e.code === 'KeyA') {
+        keys.left = true;
+      } else if (e.code === 'KeyD') {
+        keys.right = true;
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) {
+          const now = performance.now();
+          if (now - lastSpaceTap <= 280) {
+            session.player.flying = !session.player.flying;
+            syncTouchVisibility();
+            lastSpaceTap = 0;
+          } else {
+            lastSpaceTap = now;
+          }
+        }
+        keys.jump = true;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        keys.sneak = true;
+      } else if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyR') {
+        ctrlHeld = true;
+        keys.sprint = true;
+      } else if (e.code === 'KeyF') {
+        session.player.flying = !session.player.flying;
+        syncTouchVisibility();
+      } else if (e.code === 'KeyE' || e.code === 'KeyB') {
+        e.preventDefault();
+        setInventoryOpen(true);
+      } else if (e.code === 'KeyQ') {
+        e.preventDefault();
+        pickTargetBlock();
+      } else if (e.code === 'KeyP') {
+        e.preventDefault();
+        setPaused(true);
+      } else if (e.code === 'F1') {
+        e.preventDefault();
+        session.hideHud = !session.hideHud;
+        syncHudVisibility();
+      } else if (e.code === 'F3') {
         e.preventDefault();
         session.showDebug = !session.showDebug;
         $('debug-panel').classList.toggle('hidden', !session.showDebug);
@@ -892,15 +1171,31 @@
         updateHotbarDom(Number(e.code.slice(5)) - 1);
       }
     };
+
     const onKeyUp = (e) => {
-      if (e.code === 'KeyW') keys.forward = false;
-      else if (e.code === 'KeyS') keys.back = false;
-      else if (e.code === 'KeyA') keys.left = false;
-      else if (e.code === 'KeyD') keys.right = false;
-      else if (e.code === 'Space') keys.jump = false;
-      else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.sneak = false;
-      else if (e.code === 'ControlLeft') keys.sprint = false;
+      if (e.code === 'Tab') {
+        $('tab-players').classList.add('hidden');
+      } else if (e.code === 'KeyW') {
+        keys.forward = false;
+        sprintLatch = false;
+        keys.sprint = ctrlHeld;
+      } else if (e.code === 'KeyS') {
+        keys.back = false;
+      } else if (e.code === 'KeyA') {
+        keys.left = false;
+      } else if (e.code === 'KeyD') {
+        keys.right = false;
+      } else if (e.code === 'Space') {
+        keys.jump = false;
+      } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        keys.sneak = false;
+      } else if (e.code === 'ControlLeft' || e.code === 'ControlRight' || e.code === 'KeyR') {
+        ctrlHeld = false;
+        keys.sprint = sprintLatch;
+      }
     };
+
+    const onWindowBlur = () => clearInputs();
 
     const onChatSubmit = (e) => {
       e.preventDefault();
@@ -908,6 +1203,7 @@
       $('chat-input').value = '';
       session.chatOpen = false;
       $('chat-form').classList.add('hidden');
+      syncHudVisibility();
       syncTouchVisibility();
       if (!isTouchActive()) canvas.requestPointerLock?.();
       if (!text) return;
@@ -923,6 +1219,20 @@
           session.player.flying = !session.player.flying;
           syncTouchVisibility();
           session.addChat('World', `Fly: ${session.player.flying ? 'ON' : 'OFF'}`, '#facc15');
+        } else if (text === '/spawn') {
+          const sp = session.world.findSafeSpawn();
+          session.player.x = sp.x; session.player.y = sp.y; session.player.z = sp.z; session.player.vy = 0;
+          session.addChat('World', 'Teleported to spawn', '#facc15');
+        } else if (text.startsWith('/tp ')) {
+          const parts = text.slice(4).trim().split(/\s+/).map(Number);
+          if (parts.length === 3 && parts.every(Number.isFinite)) {
+            session.player.x = parts[0]; session.player.y = parts[1]; session.player.z = parts[2]; session.player.vy = 0;
+            session.addChat('World', `Teleported to ${parts.join(', ')}`, '#facc15');
+          } else {
+            session.addChat('World', 'Usage: /tp x y z', '#f87171');
+          }
+        } else if (text === '/help') {
+          session.addChat('World', 'Commands: /time day, /time night, /fly, /spawn, /tp x y z', '#facc15');
         } else {
           session.addChat(currentUser.username, text, currentUser.color);
         }
@@ -948,15 +1258,47 @@
       document.removeEventListener('pointerlockchange', onPointerLockChange);
       document.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
       $('chat-form').removeEventListener('submit', onChatSubmit);
+      $('inventory-overlay').classList.add('hidden');
+      $('tab-players').classList.add('hidden');
       if (document.pointerLockElement === canvas) document.exitPointerLock?.();
       gameSession = null;
       await enterLobby();
     }
+
+    $('pause-render-dist').onchange = (e) => {
+      settings.renderDist = Number(e.target.value) || 4;
+      $('render-dist').value = String(settings.renderDist);
+      saveSettings(settings);
+    };
+    $('pause-res-scale').onchange = (e) => {
+      settings.resScale = Number(e.target.value) || 1.0;
+      saveSettings(settings);
+      resize();
+    };
+    $('pause-graphics').onchange = (e) => {
+      settings.fastLeaves = e.target.value === 'fast';
+      saveSettings(settings);
+      renderer.setOptions({ fastLeaves: settings.fastLeaves }, session.world);
+    };
+    $('pause-sens').oninput = (e) => {
+      const v = Number(e.target.value) || 16;
+      settings.sensitivity = v / 100;
+      $('pause-sens-val').textContent = `${Math.round((settings.sensitivity / 0.16) * 100)}%`;
+      saveSettings(settings);
+    };
+    $('pause-fov').oninput = (e) => {
+      settings.fov = Number(e.target.value) || 75;
+      $('pause-fov-val').textContent = String(settings.fov);
+      saveSettings(settings);
+      renderer.setOptions({ fov: settings.fov });
+    };
 
     $('resume-btn').onclick = () => setPaused(false);
     $('toggle-touch-pause').onclick = () => {
@@ -969,10 +1311,12 @@
     document.addEventListener('pointerlockchange', onPointerLockChange);
     document.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('wheel', onWheel, { passive: true });
     canvas.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
     $('chat-form').addEventListener('submit', onChatSubmit);
 
     let lastTs = performance.now();
@@ -987,8 +1331,16 @@
       fpsClock += dt;
       if (fpsClock >= 1.0) { fps = fpsFrames; fpsFrames = 0; fpsClock -= 1.0; }
 
-      if (!session.paused && !session.chatOpen) {
+      if (!session.paused && !session.invOpen && !session.chatOpen) {
         session.player.update(dt, session.world, keys);
+        if (mouseHeld !== null && document.pointerLockElement === canvas) {
+          mouseHoldTimer -= dt;
+          if (mouseHoldTimer <= 0) {
+            mouseHoldTimer = 0.18;
+            if (mouseHeld === 0) breakTargetBlock();
+            else if (mouseHeld === 2) placeTargetBlock();
+          }
+        }
       }
 
       netClock += dt;
@@ -1010,9 +1362,11 @@
         }
       }
 
-      const rd = Number($('render-dist').value) || 5;
-      const removed = session.world.streamChunks(session.player.x, session.player.z, rd, 2);
-      renderer.syncChunks(session.world, removed, 3);
+      const rd = settings.renderDist || Number($('render-dist').value) || 4;
+      const camCx = Math.floor(session.player.x / 16);
+      const camCz = Math.floor(session.player.z / 16);
+      const removed = session.world.streamChunks(session.player.x, session.player.z, rd, 2, 3.0);
+      renderer.syncChunks(session.world, removed, camCx, camCz, 3.5);
 
       const dir = session.player.getLookDir();
       const hit = session.world.raycast(
@@ -1023,10 +1377,13 @@
       renderer.render(session.world, session.player, rd, hit, session.remotePlayers);
 
       if (session.showDebug) {
-        $('debug-panel').innerHTML =
-          `FPS: ${fps} | ${cfg.label}<br>` +
-          `XYZ: ${session.player.x.toFixed(1)} / ${session.player.y.toFixed(1)} / ${session.player.z.toFixed(1)} | ${session.player.flying ? 'FLY' : 'WALK'}<br>` +
-          `Chunks: ${session.world.chunks.size} | Players: ${session.remotePlayers.size + 1}`;
+        const targetName = hit.hit && BLOCKS[hit.blockId] ? BLOCKS[hit.blockId].name : 'None';
+        const resPct = Math.round((settings.resScale || 1) * 100);
+        $('debug-panel').textContent =
+          `FPS: ${fps} | Chunks: ${renderer.lastDrawnChunks}/${renderer.lastTotalChunks} | Res: ${resPct}% | ${cfg.label}\n` +
+          `XYZ: ${session.player.x.toFixed(1)} / ${session.player.y.toFixed(1)} / ${session.player.z.toFixed(1)} | ` +
+          `${session.player.flying ? 'FLY' : (keys.sprint ? 'SPRINT' : 'WALK')} | Target: ${targetName} | Players: ${session.remotePlayers.size + 1}`;
+        $('debug-panel').style.whiteSpace = 'pre-line';
       }
 
       requestAnimationFrame(frame);
@@ -1035,20 +1392,44 @@
     return session;
   }
 
-  function buildHotbarDom() {
+  function buildHotbarDom(hotbar) {
     const bar = $('hotbar');
     bar.innerHTML = '';
     const icons = renderer.getHotbarIcons();
-    HOTBAR_BLOCKS.forEach((id, idx) => {
+    const list = hotbar || HOTBAR_BLOCKS;
+    list.forEach((id, idx) => {
       const slot = document.createElement('div');
       slot.className = 'slot' + (idx === 0 ? ' active' : '');
       const num = document.createElement('span');
       num.textContent = String(idx + 1);
       const img = document.createElement('img');
       img.src = icons[id] || '';
-      img.alt = BLOCKS[id].name;
+      img.alt = BLOCKS[id]?.name || 'Block';
       slot.append(num, img);
       bar.appendChild(slot);
+    });
+  }
+
+  function buildInventoryDom(onSelect, onHover) {
+    const grid = $('inv-grid');
+    grid.innerHTML = '';
+    const icons = renderer.getHotbarIcons();
+    INVENTORY_BLOCKS.forEach((id) => {
+      const b = BLOCKS[id];
+      if (!b) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'inv-item';
+      btn.dataset.blockId = String(id);
+      const img = document.createElement('img');
+      img.src = icons[id] || '';
+      img.alt = b.name;
+      const label = document.createElement('span');
+      label.textContent = b.name;
+      btn.append(img, label);
+      btn.onmouseenter = () => onHover(id);
+      btn.onclick = () => onSelect(id);
+      grid.appendChild(btn);
     });
   }
 

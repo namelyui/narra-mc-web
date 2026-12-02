@@ -1,12 +1,16 @@
 (function (global) {
   'use strict';
 
-  const { BLOCKS, HOTBAR_BLOCKS, CHUNK_W, CHUNK_H } = global.NarraWorld;
+  const { BLOCKS, CHUNK_W, CHUNK_H } = global.NarraWorld;
 
   const TILE_NAMES = [
     'grass_top', 'grass_side', 'dirt', 'stone', 'cobble', 'planks',
     'log_side', 'log_top', 'leaves', 'bricks', 'glass', 'sand',
-    'water', 'bedrock', 'snow', 'flower', 'tall_grass'
+    'water', 'bedrock', 'snow', 'flower', 'tall_grass',
+    'stone_bricks', 'birch_planks', 'dark_planks', 'birch_log_side', 'birch_log_top',
+    'gravel', 'clay', 'sandstone_top', 'sandstone_side', 'obsidian',
+    'glowstone', 'gold_block', 'diamond_block',
+    'wool_red', 'wool_blue', 'wool_green', 'wool_white', 'ice'
   ];
 
   function createProceduralAtlas() {
@@ -60,6 +64,14 @@
             const seam = y % 4 === 0 || (x === 0 && y < 8) || (x === 8 && y >= 8);
             const delta = seam ? -28 : n;
             r = 175 + delta; g = 132 + delta; b = 82 + delta;
+          } else if (name === 'birch_planks') {
+            const seam = y % 4 === 0 || (x === 0 && y < 8) || (x === 8 && y >= 8);
+            const delta = seam ? -24 : (n >> 1);
+            r = 216 + delta; g = 202 + delta; b = 152 + delta;
+          } else if (name === 'dark_planks') {
+            const seam = y % 4 === 0 || (x === 0 && y < 8) || (x === 8 && y >= 8);
+            const delta = seam ? -18 : (n >> 1);
+            r = 78 + delta; g = 55 + delta; b = 34 + delta;
           } else if (name === 'log_side') {
             const ridge = x % 3 === 0 ? -16 : 6;
             r = 104 + ridge + n; g = 75 + ridge + n; b = 46 + ridge + n;
@@ -68,6 +80,15 @@
             if (dist > 6.2) { r = 98 + n; g = 70 + n; b = 44 + n; }
             else if (Math.floor(dist) % 2 === 0) { r = 172 + n; g = 136 + n; b = 88 + n; }
             else { r = 148 + n; g = 112 + n; b = 70 + n; }
+          } else if (name === 'birch_log_side') {
+            const streak = (y % 5 === 1 && hash(x, y, 31) < 95) || (y % 7 === 4 && hash(x, y, 47) < 75);
+            const v = (streak ? 52 : 226) + (n >> 1);
+            r = v; g = v - 2; b = v - 6;
+          } else if (name === 'birch_log_top') {
+            const dist = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+            if (dist > 6.3) { r = 220 + (n >> 1); g = 218 + (n >> 1); b = 212 + (n >> 1); }
+            else if (Math.floor(dist) % 2 === 0) { r = 204 + (n >> 1); g = 186 + (n >> 1); b = 138 + (n >> 1); }
+            else { r = 186 + (n >> 1); g = 166 + (n >> 1); b = 120 + (n >> 1); }
           } else if (name === 'leaves') {
             if (hash(x, y, 77) < 50) {
               a = 0;
@@ -79,12 +100,63 @@
             const mortar = y % 4 === 0 || ((x + (row % 2) * 4) % 8 === 0);
             if (mortar) { r = 195 + n; g = 190 + n; b = 180 + n; }
             else { r = 166 + n; g = 70 + n; b = 58 + n; }
+          } else if (name === 'stone_bricks') {
+            const row = Math.floor(y / 8);
+            const mortar = y % 8 === 0 || ((x + (row % 2) * 8) % 16 === 0);
+            const v = (mortar ? 86 : 128) + (n >> 1);
+            r = v; g = v + 2; b = v + 4;
           } else if (name === 'glass') {
             const edge = x === 0 || y === 0 || x === 15 || y === 15 || (x === y && x >= 3 && x <= 5);
             r = 215; g = 242; b = 252;
             a = edge ? 235 : 42;
           } else if (name === 'sand') {
             r = 222 + n; g = 208 + n; b = 156 + n;
+          } else if (name === 'gravel') {
+            const pebble = hash(x, y, 131);
+            const v = (pebble < 70 ? 105 : pebble > 190 ? 156 : 132) + (n >> 1);
+            r = v; g = v - 3; b = v - 5;
+          } else if (name === 'clay') {
+            const v = 156 + (n >> 1);
+            r = v; g = v + 6; b = v + 18;
+          } else if (name === 'sandstone_top') {
+            r = 224 + (n >> 1); g = 212 + (n >> 1); b = 162 + (n >> 1);
+          } else if (name === 'sandstone_side') {
+            const band = (y === 2 || y === 6 || y === 12) ? -18 : (y === 0 ? 12 : 0);
+            r = 220 + band + (n >> 1); g = 206 + band + (n >> 1); b = 154 + band + (n >> 1);
+          } else if (name === 'obsidian') {
+            const fleck = hash(x, y, 211) < 38;
+            r = (fleck ? 66 : 26) + (n >> 2);
+            g = (fleck ? 34 : 18) + (n >> 2);
+            b = (fleck ? 102 : 42) + (n >> 2);
+          } else if (name === 'glowstone') {
+            const crystal = (x + y) % 4 === 0 || (x - y + 16) % 5 === 0;
+            r = crystal ? 255 : 232 + (n >> 1);
+            g = crystal ? 228 : 178 + (n >> 1);
+            b = crystal ? 120 : 66 + (n >> 1);
+          } else if (name === 'gold_block') {
+            const rim = x === 0 || y === 0 || x === 15 || y === 15;
+            const shine = (x === 3 && y >= 3 && y <= 6) || (y === 3 && x >= 3 && x <= 6);
+            r = shine ? 255 : (rim ? 210 : 244) + (n >> 2);
+            g = shine ? 245 : (rim ? 158 : 200) + (n >> 2);
+            b = shine ? 140 : (rim ? 38 : 58) + (n >> 2);
+          } else if (name === 'diamond_block') {
+            const rim = x === 0 || y === 0 || x === 15 || y === 15;
+            const shine = (x === 3 && y >= 3 && y <= 6) || (y === 3 && x >= 3 && x <= 6);
+            r = shine ? 215 : (rim ? 56 : 90) + (n >> 2);
+            g = shine ? 255 : (rim ? 194 : 228) + (n >> 2);
+            b = shine ? 252 : (rim ? 198 : 222) + (n >> 2);
+          } else if (name === 'wool_red') {
+            r = 182 + n; g = 52 + (n >> 1); b = 52 + (n >> 1);
+          } else if (name === 'wool_blue') {
+            r = 56 + (n >> 1); g = 86 + (n >> 1); b = 186 + n;
+          } else if (name === 'wool_green') {
+            r = 68 + (n >> 1); g = 140 + n; b = 54 + (n >> 1);
+          } else if (name === 'wool_white') {
+            const v = 236 + (n >> 1);
+            r = v; g = v; b = v + 2;
+          } else if (name === 'ice') {
+            const streak = ((x - y + 16) % 7 === 0) ? 24 : 0;
+            r = 146 + streak; g = 198 + streak; b = 250; a = 205;
           } else if (name === 'water') {
             const wave = ((x + y) % 6 === 0) ? 18 : 0;
             r = 46 + wave; g = 118 + wave; b = 228 + wave; a = 185;
@@ -123,13 +195,13 @@
       ];
     });
 
-    // Render crisp 32x32 data URL icons for the 9 hotbar blocks
+    // Render crisp 16x16 data URL icons for all non-air blocks
     const iconCanvas = document.createElement('canvas');
     iconCanvas.width = 16;
     iconCanvas.height = 16;
     const ictx = iconCanvas.getContext('2d');
-    for (const blockId of HOTBAR_BLOCKS) {
-      const b = BLOCKS[blockId];
+    for (const b of BLOCKS) {
+      if (!b || b.id === 0) continue;
       const tName = b.side || b.top;
       const idx = TILE_NAMES.indexOf(tName);
       if (idx >= 0) {
@@ -137,59 +209,51 @@
         const ty = Math.floor(idx / grid) * tilePx;
         ictx.clearRect(0, 0, 16, 16);
         ictx.drawImage(canvas, tx, ty, 16, 16, 0, 0, 16, 16);
-        icons[blockId] = iconCanvas.toDataURL();
+        icons[b.id] = iconCanvas.toDataURL();
       }
     }
 
     return { canvas, uvs, icons };
   }
 
-  function perspectiveMat4(fovRad, aspect, near, far) {
+  function fillPerspectiveMat4(out, fovRad, aspect, near, far) {
     const f = 1.0 / Math.tan(fovRad / 2);
     const nf = 1 / (near - far);
-    return new Float32Array([
-      f / aspect, 0, 0, 0,
-      0, f, 0, 0,
-      0, 0, (far + near) * nf, -1,
-      0, 0, 2 * far * near * nf, 0
-    ]);
+    out[0] = f / aspect; out[1] = 0; out[2] = 0; out[3] = 0;
+    out[4] = 0; out[5] = f; out[6] = 0; out[7] = 0;
+    out[8] = 0; out[9] = 0; out[10] = (far + near) * nf; out[11] = -1;
+    out[12] = 0; out[13] = 0; out[14] = 2 * far * near * nf; out[15] = 0;
+    return out;
   }
 
-  function lookAtMat4(ex, ey, ez, cx, cy, cz) {
+  function fillLookAtMat4(out, ex, ey, ez, cx, cy, cz) {
     let fx = cx - ex, fy = cy - ey, fz = cz - ez;
-    let fl = Math.hypot(fx, fy, fz) || 1;
+    const fl = Math.hypot(fx, fy, fz) || 1;
     fx /= fl; fy /= fl; fz /= fl;
 
-    // up = (0, 1, 0) -> s = f x up = (-fz, 0, fx)
     let sx = -fz, sy = 0, sz = fx;
-    let sl = Math.hypot(sx, sy, sz) || 1;
+    const sl = Math.hypot(sx, sy, sz) || 1;
     sx /= sl; sy /= sl; sz /= sl;
 
-    // u = s x f
     const ux = sy * fz - sz * fy;
     const uy = sz * fx - sx * fz;
     const uz = sx * fy - sy * fx;
 
-    return new Float32Array([
-      sx, ux, -fx, 0,
-      sy, uy, -fy, 0,
-      sz, uz, -fz, 0,
-      -(sx * ex + sy * ey + sz * ez),
-      -(ux * ex + uy * ey + uz * ez),
-      fx * ex + fy * ey + fz * ez,
-      1
-    ]);
+    out[0] = sx;  out[1] = ux;  out[2] = -fx; out[3] = 0;
+    out[4] = sy;  out[5] = uy;  out[6] = -fy; out[7] = 0;
+    out[8] = sz;  out[9] = uz;  out[10] = -fz; out[11] = 0;
+    out[12] = -(sx * ex + sy * ey + sz * ez);
+    out[13] = -(ux * ex + uy * ey + uz * ez);
+    out[14] = fx * ex + fy * ey + fz * ez;
+    out[15] = 1;
+    return out;
   }
 
-  function mulMat4(a, b) {
-    const out = new Float32Array(16);
+  function mulMat4(a, b, out) {
     for (let col = 0; col < 4; col++) {
+      const b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
       for (let row = 0; row < 4; row++) {
-        out[col * 4 + row] =
-          a[row] * b[col * 4] +
-          a[4 + row] * b[col * 4 + 1] +
-          a[8 + row] * b[col * 4 + 2] +
-          a[12 + row] * b[col * 4 + 3];
+        out[col * 4 + row] = a[row] * b0 + a[4 + row] * b1 + a[8 + row] * b2 + a[12 + row] * b3;
       }
     }
     return out;
@@ -218,12 +282,32 @@
     return p;
   }
 
+  function getChunkLocs(gl, prog) {
+    return {
+      prog,
+      uViewProj: gl.getUniformLocation(prog, 'uViewProj'),
+      uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+      uFogColor: gl.getUniformLocation(prog, 'uFogColor'),
+      uFogStart: gl.getUniformLocation(prog, 'uFogStart'),
+      uFogEnd: gl.getUniformLocation(prog, 'uFogEnd'),
+      uAtlas: gl.getUniformLocation(prog, 'uAtlas'),
+      aPos: gl.getAttribLocation(prog, 'aPos'),
+      aUv: gl.getAttribLocation(prog, 'aUv'),
+      aCol: gl.getAttribLocation(prog, 'aColor')
+    };
+  }
+
   class VoxelRenderer {
     constructor(canvas) {
       this.canvas = canvas;
-      const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+      const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
       if (!gl) throw new Error('WebGL is not supported by this browser.');
       this.gl = gl;
+
+      this.fov = 75;
+      this.fastLeaves = false;
+      this.lastDrawnChunks = 0;
+      this.lastTotalChunks = 0;
 
       this.atlas = createProceduralAtlas();
       this.tex = gl.createTexture();
@@ -234,8 +318,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
 
-      this.chunkProg = createProgram(
-        gl,
+      const chunkVs =
         `attribute vec3 aPos;
          attribute vec2 aUv;
          attribute vec4 aColor;
@@ -249,7 +332,27 @@
            vColor = aColor;
            vDist = length(aPos - uCamPos);
            gl_Position = uViewProj * vec4(aPos, 1.0);
-         }`,
+         }`;
+
+      // Early-Z friendly solid shader (no discard)
+      const solidFs =
+        `precision mediump float;
+         varying vec2 vUv;
+         varying vec4 vColor;
+         varying float vDist;
+         uniform sampler2D uAtlas;
+         uniform vec3 uFogColor;
+         uniform float uFogStart;
+         uniform float uFogEnd;
+         void main() {
+           vec4 tex = texture2D(uAtlas, vUv);
+           vec3 lit = tex.rgb * vColor.rgb;
+           float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
+           gl_FragColor = vec4(mix(lit, uFogColor, fog), vColor.a);
+         }`;
+
+      // Cutout & translucent shader (uses discard)
+      const cutoutFs =
         `precision mediump float;
          varying vec2 vUv;
          varying vec4 vColor;
@@ -264,10 +367,12 @@
            vec4 col = vec4(tex.rgb * vColor.rgb, tex.a * vColor.a);
            float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
            gl_FragColor = vec4(mix(col.rgb, uFogColor, fog), col.a);
-         }`
-      );
+         }`;
 
-      this.boxProg = createProgram(
+      this.solidLoc = getChunkLocs(gl, createProgram(gl, chunkVs, solidFs));
+      this.cutoutLoc = getChunkLocs(gl, createProgram(gl, chunkVs, cutoutFs));
+
+      const boxProg = createProgram(
         gl,
         `attribute vec3 aPos;
          uniform mat4 uMvp;
@@ -276,12 +381,44 @@
          uniform vec4 uColor;
          void main() { gl_FragColor = uColor; }`
       );
+      this.boxLoc = {
+        prog: boxProg,
+        aPos: gl.getAttribLocation(boxProg, 'aPos'),
+        uMvp: gl.getUniformLocation(boxProg, 'uMvp'),
+        uColor: gl.getUniformLocation(boxProg, 'uColor')
+      };
 
       this.gpuChunks = new Map();
       this.selVbo = gl.createBuffer();
       this.playerVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this._unitBoxVerts()), gl.STATIC_DRAW);
+
+      // Reusable growable scratch buffers & fixed math buffers
+      this._solidData = new Float32Array(65536);
+      this._cutoutData = new Float32Array(32768);
+      this._transData = new Float32Array(16384);
+      this._projMat = new Float32Array(16);
+      this._viewMat = new Float32Array(16);
+      this._vpMat = new Float32Array(16);
+      this._modelMat = new Float32Array(16);
+      this._mvpMat = new Float32Array(16);
+      this._frustumPlanes = new Float32Array(24);
+      this._selVerts = new Float32Array(72);
+    }
+
+    setOptions(opts, world) {
+      if (typeof opts.fov === 'number') this.fov = opts.fov;
+      if (typeof opts.fastLeaves === 'boolean' && opts.fastLeaves !== this.fastLeaves) {
+        this.fastLeaves = opts.fastLeaves;
+        if (world) this.markAllChunksDirty(world);
+      }
+    }
+
+    markAllChunksDirty(world) {
+      for (const ck of world.chunks.keys()) {
+        world.pendingDirty.add(ck);
+      }
     }
 
     getHotbarIcons() {
@@ -299,96 +436,209 @@
       ];
     }
 
-    syncChunks(world, removedKeys, maxRebuildPerFrame = 3) {
+    _ensureCap(key, needed) {
+      let arr = this[key];
+      if (arr.length >= needed) return arr;
+      let nextLen = arr.length;
+      while (nextLen < needed) nextLen *= 2;
+      const grown = new Float32Array(nextLen);
+      grown.set(arr);
+      this[key] = grown;
+      return grown;
+    }
+
+    _extractFrustum(m) {
+      const p = this._frustumPlanes;
+      // Left
+      p[0] = m[3] + m[0];  p[1] = m[7] + m[4];  p[2] = m[11] + m[8];  p[3] = m[15] + m[12];
+      // Right
+      p[4] = m[3] - m[0];  p[5] = m[7] - m[4];  p[6] = m[11] - m[8];  p[7] = m[15] - m[12];
+      // Bottom
+      p[8] = m[3] + m[1];  p[9] = m[7] + m[5];  p[10] = m[11] + m[9]; p[11] = m[15] + m[13];
+      // Top
+      p[12] = m[3] - m[1]; p[13] = m[7] - m[5]; p[14] = m[11] - m[9]; p[15] = m[15] - m[13];
+      // Near
+      p[16] = m[3] + m[2]; p[17] = m[7] + m[6]; p[18] = m[11] + m[10]; p[19] = m[15] + m[14];
+      // Far
+      p[20] = m[3] - m[2]; p[21] = m[7] - m[6]; p[22] = m[11] - m[10]; p[23] = m[15] - m[14];
+
+      for (let i = 0; i < 24; i += 4) {
+        const len = Math.hypot(p[i], p[i + 1], p[i + 2]) || 1;
+        p[i] /= len; p[i + 1] /= len; p[i + 2] /= len; p[i + 3] /= len;
+      }
+    }
+
+    _aabbInFrustum(x0, y0, z0, x1, y1, z1) {
+      const p = this._frustumPlanes;
+      for (let i = 0; i < 24; i += 4) {
+        const a = p[i], b = p[i + 1], c = p[i + 2], d = p[i + 3];
+        const px = a >= 0 ? x1 : x0;
+        const py = b >= 0 ? y1 : y0;
+        const pz = c >= 0 ? z1 : z0;
+        if (a * px + b * py + c * pz + d < 0) return false;
+      }
+      return true;
+    }
+
+    syncChunks(world, removedKeys, camCx = 0, camCz = 0, budgetMs = 3.5) {
       const gl = this.gl;
       for (const rk of removedKeys) {
         const gc = this.gpuChunks.get(rk);
         if (gc) {
           if (gc.opaqueBuf) gl.deleteBuffer(gc.opaqueBuf);
+          if (gc.cutoutBuf) gl.deleteBuffer(gc.cutoutBuf);
           if (gc.transBuf) gl.deleteBuffer(gc.transBuf);
           this.gpuChunks.delete(rk);
         }
       }
 
+      if (world.pendingDirty.size === 0) return;
+
+      const t0 = performance.now();
       let built = 0;
-      for (const ck of world.pendingDirty) {
-        if (built >= maxRebuildPerFrame) break;
-        world.pendingDirty.delete(ck);
-        const [cxStr, czStr] = ck.split(',');
-        const cx = cxStr | 0;
-        const cz = czStr | 0;
-        if (!world.getChunk(cx, cz)) continue;
-        this._rebuildChunk(world, cx, cz, ck);
-        built++;
+      const dirtyList = world.pendingDirty.size > 1
+        ? Array.from(world.pendingDirty).map((ck) => {
+            const comma = ck.indexOf(',');
+            const cx = ck.slice(0, comma) | 0;
+            const cz = ck.slice(comma + 1) | 0;
+            const dx = cx - camCx;
+            const dz = cz - camCz;
+            return { ck, cx, cz, d2: dx * dx + dz * dz };
+          }).sort((a, b) => a.d2 - b.d2)
+        : null;
+
+      if (dirtyList) {
+        for (let i = 0; i < dirtyList.length; i++) {
+          if (built > 0 && performance.now() - t0 >= budgetMs) break;
+          const item = dirtyList[i];
+          world.pendingDirty.delete(item.ck);
+          if (!world.getChunk(item.cx, item.cz)) continue;
+          this._rebuildChunk(world, item.cx, item.cz, item.ck);
+          built++;
+        }
+      } else {
+        for (const ck of world.pendingDirty) {
+          world.pendingDirty.delete(ck);
+          const comma = ck.indexOf(',');
+          const cx = ck.slice(0, comma) | 0;
+          const cz = ck.slice(comma + 1) | 0;
+          if (!world.getChunk(cx, cz)) continue;
+          this._rebuildChunk(world, cx, cz, ck);
+          break;
+        }
       }
     }
 
     _rebuildChunk(world, cx, cz, ck) {
       const gl = this.gl;
       const chunk = world.getChunk(cx, cz);
-      const opaque = [];
-      const trans = [];
+      const data = chunk.data;
+      const nL = world.getChunk(cx - 1, cz)?.data || null;
+      const nR = world.getChunk(cx + 1, cz)?.data || null;
+      const nB = world.getChunk(cx, cz - 1)?.data || null;
+      const nF = world.getChunk(cx, cz + 1)?.data || null;
       const uvs = this.atlas.uvs;
+      const fastLeaves = this.fastLeaves;
 
-      const quad = (arr, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, a) => {
-        const [u0, v0, u1, v1] = uv;
-        arr.push(
-          x0,y0,z0, u0,v1, s,s,s,a,  x1,y1,z1, u1,v1, s,s,s,a,  x2,y2,z2, u1,v0, s,s,s,a,
-          x0,y0,z0, u0,v1, s,s,s,a,  x2,y2,z2, u1,v0, s,s,s,a,  x3,y3,z3, u0,v0, s,s,s,a
-        );
+      let sLen = 0, cLen = 0, tLen = 0;
+
+      const pushQuad = (bufKey, lenRef, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, s, a) => {
+        const arr = this._ensureCap(bufKey, lenRef + 54);
+        const u0 = uv[0], v0 = uv[1], u1 = uv[2], v1 = uv[3];
+        let o = lenRef;
+        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=u0; arr[o++]=v1; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=u1; arr[o++]=v1; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=u1; arr[o++]=v0; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=u0; arr[o++]=v1; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=u1; arr[o++]=v0; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=u0; arr[o++]=v0; arr[o++]=s; arr[o++]=s; arr[o++]=s; arr[o++]=a;
+        return o;
       };
 
-      const shouldDraw = (self, wx, wy, wz) => {
-        const nid = world.getBlock(wx, wy, wz);
+      const shouldDraw = (self, nid) => {
         if (nid === 0) return true;
         const nb = BLOCKS[nid];
         if (!nb || nb.cross) return true;
         if (self.liquid && nb.liquid) return false;
+        if (fastLeaves && nb.id === 7) return false;
         if (self.transparent && nb.id === self.id) return false;
         return nb.transparent || nb.liquid;
       };
 
       const baseX = cx * CHUNK_W;
       const baseZ = cz * CHUNK_W;
-      const data = chunk.data;
+      const maxYLoop = Math.min(CHUNK_H - 1, (chunk.maxY || 96) + 1);
 
-      for (let y = 0; y < CHUNK_H; y++) {
+      for (let y = 0; y <= maxYLoop; y++) {
+        const yOff = y << 8;
         for (let lz = 0; lz < 16; lz++) {
+          const zOff = yOff | (lz << 4);
+          const wz = baseZ + lz;
           for (let lx = 0; lx < 16; lx++) {
-            const id = data[(y << 8) | (lz << 4) | lx];
+            const id = data[zOff | lx];
             if (id === 0) continue;
             const b = BLOCKS[id];
             if (!b) continue;
             const wx = baseX + lx;
-            const wz = baseZ + lz;
 
             if (b.cross) {
               const uv = uvs[b.side] || uvs.stone;
-              quad(opaque, wx+0.15,y,wz+0.15, wx+0.85,y,wz+0.85, wx+0.85,y+0.9,wz+0.85, wx+0.15,y+0.9,wz+0.15, uv, 0.92, 1);
-              quad(opaque, wx+0.85,y,wz+0.15, wx+0.15,y,wz+0.85, wx+0.15,y+0.9,wz+0.85, wx+0.85,y+0.9,wz+0.15, uv, 0.92, 1);
+              cLen = pushQuad('_cutoutData', cLen, wx+0.15,y,wz+0.15, wx+0.85,y,wz+0.85, wx+0.85,y+0.9,wz+0.85, wx+0.15,y+0.9,wz+0.15, uv, 0.92, 1);
+              cLen = pushQuad('_cutoutData', cLen, wx+0.85,y,wz+0.15, wx+0.15,y,wz+0.85, wx+0.15,y+0.9,wz+0.85, wx+0.85,y+0.9,wz+0.15, uv, 0.92, 1);
               continue;
             }
 
-            const arr = b.translucent ? trans : opaque;
+            const isCutout = (b.id === 7 && !fastLeaves);
+            const isTrans = Boolean(b.translucent);
+            const bufKey = isTrans ? '_transData' : (isCutout ? '_cutoutData' : '_solidData');
             const alpha = b.liquid ? 0.68 : (b.translucent ? 0.85 : 1.0);
+            const shadeTop = b.emissive ? 1.12 : 1.0;
+            const shadeBot = b.emissive ? 1.12 : 0.55;
+            const shadeNS  = b.emissive ? 1.12 : 0.82;
+            const shadeEW  = b.emissive ? 1.12 : 0.72;
 
-            if (shouldDraw(b, wx, y + 1, wz)) {
-              quad(arr, wx,y+1,wz+1, wx+1,y+1,wz+1, wx+1,y+1,wz, wx,y+1,wz, uvs[b.top], 1.0, alpha);
+            const upId = y < CHUNK_H - 1 ? data[((y + 1) << 8) | (lz << 4) | lx] : 0;
+            const dnId = y > 0 ? data[((y - 1) << 8) | (lz << 4) | lx] : 0;
+            const bkId = lz > 0 ? data[yOff | ((lz - 1) << 4) | lx] : (nB ? nB[yOff | (15 << 4) | lx] : 0);
+            const fwId = lz < 15 ? data[yOff | ((lz + 1) << 4) | lx] : (nF ? nF[yOff | lx] : 0);
+            const lfId = lx > 0 ? data[zOff | (lx - 1)] : (nL ? nL[zOff | 15] : 0);
+            const rtId = lx < 15 ? data[zOff | (lx + 1)] : (nR ? nR[zOff] : 0);
+
+            if (shouldDraw(b, upId)) {
+              const uv = uvs[b.top];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx,y+1,wz+1, wx+1,y+1,wz+1, wx+1,y+1,wz, wx,y+1,wz, uv, shadeTop, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx,y+1,wz+1, wx+1,y+1,wz+1, wx+1,y+1,wz, wx,y+1,wz, uv, shadeTop, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx,y+1,wz+1, wx+1,y+1,wz+1, wx+1,y+1,wz, wx,y+1,wz, uv, shadeTop, alpha);
             }
-            if (shouldDraw(b, wx, y - 1, wz)) {
-              quad(arr, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uvs[b.bottom], 0.55, alpha);
+            if (shouldDraw(b, dnId)) {
+              const uv = uvs[b.bottom];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uv, shadeBot, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uv, shadeBot, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uv, shadeBot, alpha);
             }
-            if (shouldDraw(b, wx, y, wz - 1)) {
-              quad(arr, wx+1,y,wz, wx,y,wz, wx,y+1,wz, wx+1,y+1,wz, uvs[b.side], 0.82, alpha);
+            if (shouldDraw(b, bkId)) {
+              const uv = uvs[b.side];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx+1,y,wz, wx,y,wz, wx,y+1,wz, wx+1,y+1,wz, uv, shadeNS, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx+1,y,wz, wx,y,wz, wx,y+1,wz, wx+1,y+1,wz, uv, shadeNS, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx+1,y,wz, wx,y,wz, wx,y+1,wz, wx+1,y+1,wz, uv, shadeNS, alpha);
             }
-            if (shouldDraw(b, wx, y, wz + 1)) {
-              quad(arr, wx,y,wz+1, wx+1,y,wz+1, wx+1,y+1,wz+1, wx,y+1,wz+1, uvs[b.side], 0.82, alpha);
+            if (shouldDraw(b, fwId)) {
+              const uv = uvs[b.side];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx,y,wz+1, wx+1,y,wz+1, wx+1,y+1,wz+1, wx,y+1,wz+1, uv, shadeNS, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx,y,wz+1, wx+1,y,wz+1, wx+1,y+1,wz+1, wx,y+1,wz+1, uv, shadeNS, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx,y,wz+1, wx+1,y,wz+1, wx+1,y+1,wz+1, wx,y+1,wz+1, uv, shadeNS, alpha);
             }
-            if (shouldDraw(b, wx - 1, y, wz)) {
-              quad(arr, wx,y,wz, wx,y,wz+1, wx,y+1,wz+1, wx,y+1,wz, uvs[b.side], 0.72, alpha);
+            if (shouldDraw(b, lfId)) {
+              const uv = uvs[b.side];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx,y,wz, wx,y,wz+1, wx,y+1,wz+1, wx,y+1,wz, uv, shadeEW, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx,y,wz, wx,y,wz+1, wx,y+1,wz+1, wx,y+1,wz, uv, shadeEW, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx,y,wz, wx,y,wz+1, wx,y+1,wz+1, wx,y+1,wz, uv, shadeEW, alpha);
             }
-            if (shouldDraw(b, wx + 1, y, wz)) {
-              quad(arr, wx+1,y,wz+1, wx+1,y,wz, wx+1,y+1,wz, wx+1,y+1,wz+1, uvs[b.side], 0.72, alpha);
+            if (shouldDraw(b, rtId)) {
+              const uv = uvs[b.side];
+              if (bufKey === '_solidData') sLen = pushQuad(bufKey, sLen, wx+1,y,wz+1, wx+1,y,wz, wx+1,y+1,wz, wx+1,y+1,wz+1, uv, shadeEW, alpha);
+              else if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, wx+1,y,wz+1, wx+1,y,wz, wx+1,y+1,wz, wx+1,y+1,wz+1, uv, shadeEW, alpha);
+              else tLen = pushQuad(bufKey, tLen, wx+1,y,wz+1, wx+1,y,wz, wx+1,y+1,wz, wx+1,y+1,wz+1, uv, shadeEW, alpha);
             }
           }
         }
@@ -396,22 +646,40 @@
 
       let gc = this.gpuChunks.get(ck);
       if (!gc) {
-        gc = { cx, cz, opaqueBuf: null, opaqueCount: 0, transBuf: null, transCount: 0 };
+        gc = {
+          cx, cz, maxY: maxYLoop + 1,
+          opaqueBuf: null, opaqueCount: 0,
+          cutoutBuf: null, cutoutCount: 0,
+          transBuf: null, transCount: 0
+        };
         this.gpuChunks.set(ck, gc);
+      } else {
+        gc.maxY = maxYLoop + 1;
       }
-      if (opaque.length > 0) {
+
+      if (sLen > 0) {
         if (!gc.opaqueBuf) gc.opaqueBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, gc.opaqueBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(opaque), gl.STATIC_DRAW);
-        gc.opaqueCount = opaque.length / 9;
+        gl.bufferData(gl.ARRAY_BUFFER, this._solidData.subarray(0, sLen), gl.STATIC_DRAW);
+        gc.opaqueCount = sLen / 9;
       } else {
         gc.opaqueCount = 0;
       }
-      if (trans.length > 0) {
+
+      if (cLen > 0) {
+        if (!gc.cutoutBuf) gc.cutoutBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, gc.cutoutBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, this._cutoutData.subarray(0, cLen), gl.STATIC_DRAW);
+        gc.cutoutCount = cLen / 9;
+      } else {
+        gc.cutoutCount = 0;
+      }
+
+      if (tLen > 0) {
         if (!gc.transBuf) gc.transBuf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, gc.transBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(trans), gl.STATIC_DRAW);
-        gc.transCount = trans.length / 9;
+        gl.bufferData(gl.ARRAY_BUFFER, this._transData.subarray(0, tLen), gl.STATIC_DRAW);
+        gc.transCount = tLen / 9;
       } else {
         gc.transCount = 0;
       }
@@ -425,6 +693,20 @@
       else if (t < 22500) d = 0.08;
       else d = 0.08 + ((t - 22500) / 1500) * 0.92;
       return [0.05 + 0.45 * d, 0.07 + 0.65 * d, 0.12 + 0.86 * d];
+    }
+
+    _bindChunkProgram(loc, vp, playerX, eyeY, playerZ, sky, fogStart, fogEnd) {
+      const gl = this.gl;
+      gl.useProgram(loc.prog);
+      gl.uniformMatrix4fv(loc.uViewProj, false, vp);
+      gl.uniform3f(loc.uCamPos, playerX, eyeY, playerZ);
+      gl.uniform3f(loc.uFogColor, sky[0], sky[1], sky[2]);
+      gl.uniform1f(loc.uFogStart, fogStart);
+      gl.uniform1f(loc.uFogEnd, fogEnd);
+      gl.uniform1i(loc.uAtlas, 0);
+      gl.enableVertexAttribArray(loc.aPos);
+      gl.enableVertexAttribArray(loc.aUv);
+      gl.enableVertexAttribArray(loc.aCol);
     }
 
     render(world, player, renderDist, hit, remotePlayers) {
@@ -442,83 +724,110 @@
       const dir = player.getLookDir();
       const eyeY = player.y + player.eyeHeight;
       const farPlane = Math.max(96, renderDist * 16 + 32);
-      const proj = perspectiveMat4((75 * Math.PI) / 180, w / Math.max(1, h), 0.08, farPlane);
-      const view = lookAtMat4(player.x, eyeY, player.z, player.x + dir.x, eyeY + dir.y, player.z + dir.z);
-      const vp = mulMat4(proj, view);
+      fillPerspectiveMat4(this._projMat, (this.fov * Math.PI) / 180, w / Math.max(1, h), 0.08, farPlane);
+      fillLookAtMat4(this._viewMat, player.x, eyeY, player.z, player.x + dir.x, eyeY + dir.y, player.z + dir.z);
+      const vp = mulMat4(this._projMat, this._viewMat, this._vpMat);
+      this._extractFrustum(vp);
 
       const maxDist = renderDist * 16;
-      const prog = this.chunkProg;
-      gl.useProgram(prog);
-      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uViewProj'), false, vp);
-      gl.uniform3f(gl.getUniformLocation(prog, 'uCamPos'), player.x, eyeY, player.z);
-      gl.uniform3f(gl.getUniformLocation(prog, 'uFogColor'), sky[0], sky[1], sky[2]);
-      gl.uniform1f(gl.getUniformLocation(prog, 'uFogStart'), Math.max(20, maxDist * 0.6));
-      gl.uniform1f(gl.getUniformLocation(prog, 'uFogEnd'), Math.max(36, maxDist * 0.96));
+      const fogStart = Math.max(20, maxDist * 0.6);
+      const fogEnd = Math.max(36, maxDist * 0.96);
+
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.tex);
-      gl.uniform1i(gl.getUniformLocation(prog, 'uAtlas'), 0);
-
-      const aPos = gl.getAttribLocation(prog, 'aPos');
-      const aUv = gl.getAttribLocation(prog, 'aUv');
-      const aCol = gl.getAttribLocation(prog, 'aColor');
-      gl.enableVertexAttribArray(aPos);
-      gl.enableVertexAttribArray(aUv);
-      gl.enableVertexAttribArray(aCol);
-      const stride = 9 * 4;
 
       const camCx = Math.floor(player.x / 16);
       const camCz = Math.floor(player.z / 16);
+      const stride = 36;
 
-      const drawBuf = (buf, count) => {
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
-        gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, stride, 12);
-        gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, stride, 20);
-        gl.drawArrays(gl.TRIANGLES, 0, count);
-      };
-
-      gl.disable(gl.BLEND);
+      // Build visible list once via renderDist + frustum culling
+      const visible = [];
+      let totalInRadius = 0;
       for (const gc of this.gpuChunks.values()) {
-        if (gc.opaqueCount === 0) continue;
         if (Math.abs(gc.cx - camCx) > renderDist || Math.abs(gc.cz - camCz) > renderDist) continue;
-        drawBuf(gc.opaqueBuf, gc.opaqueCount);
+        totalInRadius++;
+        const x0 = gc.cx * 16;
+        const z0 = gc.cz * 16;
+        if (this._aabbInFrustum(x0, 0, z0, x0 + 16, gc.maxY || 96, z0 + 16)) {
+          visible.push(gc);
+        }
       }
+      this.lastDrawnChunks = visible.length;
+      this.lastTotalChunks = totalInRadius;
 
+      // Pass 1: Solid opaque blocks (Early-Z friendly, no discard)
+      const sLoc = this.solidLoc;
+      this._bindChunkProgram(sLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd);
+      gl.disable(gl.BLEND);
+      for (let i = 0; i < visible.length; i++) {
+        const gc = visible[i];
+        if (gc.opaqueCount === 0) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, gc.opaqueBuf);
+        gl.vertexAttribPointer(sLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribPointer(sLoc.aUv, 2, gl.FLOAT, false, stride, 12);
+        gl.vertexAttribPointer(sLoc.aCol, 4, gl.FLOAT, false, stride, 20);
+        gl.drawArrays(gl.TRIANGLES, 0, gc.opaqueCount);
+      }
+      gl.disableVertexAttribArray(sLoc.aPos);
+      gl.disableVertexAttribArray(sLoc.aUv);
+      gl.disableVertexAttribArray(sLoc.aCol);
+
+      // Pass 2 & 3: Cutout plants/leaves + Translucent water/glass/ice
+      const cLoc = this.cutoutLoc;
+      this._bindChunkProgram(cLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd);
+
+      // Cutouts (double-sided for cross plants)
+      gl.disable(gl.CULL_FACE);
+      for (let i = 0; i < visible.length; i++) {
+        const gc = visible[i];
+        if (gc.cutoutCount === 0) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, gc.cutoutBuf);
+        gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribPointer(cLoc.aUv, 2, gl.FLOAT, false, stride, 12);
+        gl.vertexAttribPointer(cLoc.aCol, 4, gl.FLOAT, false, stride, 20);
+        gl.drawArrays(gl.TRIANGLES, 0, gc.cutoutCount);
+      }
+      gl.enable(gl.CULL_FACE);
+
+      // Translucent
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
-      for (const gc of this.gpuChunks.values()) {
+      for (let i = 0; i < visible.length; i++) {
+        const gc = visible[i];
         if (gc.transCount === 0) continue;
-        if (Math.abs(gc.cx - camCx) > renderDist || Math.abs(gc.cz - camCz) > renderDist) continue;
-        drawBuf(gc.transBuf, gc.transCount);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gc.transBuf);
+        gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribPointer(cLoc.aUv, 2, gl.FLOAT, false, stride, 12);
+        gl.vertexAttribPointer(cLoc.aCol, 4, gl.FLOAT, false, stride, 20);
+        gl.drawArrays(gl.TRIANGLES, 0, gc.transCount);
       }
       gl.depthMask(true);
       gl.disable(gl.BLEND);
-      gl.disableVertexAttribArray(aUv);
-      gl.disableVertexAttribArray(aCol);
+      gl.disableVertexAttribArray(cLoc.aPos);
+      gl.disableVertexAttribArray(cLoc.aUv);
+      gl.disableVertexAttribArray(cLoc.aCol);
 
       // Remote players + block selection box
-      const bp = this.boxProg;
-      gl.useProgram(bp);
-      const bPos = gl.getAttribLocation(bp, 'aPos');
-      gl.enableVertexAttribArray(bPos);
-      const mvpLoc = gl.getUniformLocation(bp, 'uMvp');
-      const colLoc = gl.getUniformLocation(bp, 'uColor');
+      const bp = this.boxLoc;
+      gl.useProgram(bp.prog);
+      gl.enableVertexAttribArray(bp.aPos);
 
       if (remotePlayers && remotePlayers.size > 0) {
         gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-        gl.vertexAttribPointer(bPos, 3, gl.FLOAT, false, 12, 0);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        const model = this._modelMat;
+        model.fill(0);
+        model[0] = 0.6; model[5] = 1.8; model[10] = 0.6; model[15] = 1;
         for (const rp of remotePlayers.values()) {
-          const model = new Float32Array([
-            0.6,0,0,0,  0,1.8,0,0,  0,0,0.6,0,  rp.x,rp.y,rp.z,1
-          ]);
-          const mvp = mulMat4(vp, model);
-          gl.uniformMatrix4fv(mvpLoc, false, mvp);
+          model[12] = rp.x; model[13] = rp.y; model[14] = rp.z;
+          const mvp = mulMat4(vp, model, this._mvpMat);
+          gl.uniformMatrix4fv(bp.uMvp, false, mvp);
           const c = rp.color || '#38bdf8';
           const r = parseInt(c.slice(1, 3), 16) / 255 || 0.2;
           const g = parseInt(c.slice(3, 5), 16) / 255 || 0.7;
           const b = parseInt(c.slice(5, 7), 16) / 255 || 0.95;
-          gl.uniform4f(colLoc, r, g, b, 1.0);
+          gl.uniform4f(bp.uColor, r, g, b, 1.0);
           gl.drawArrays(gl.TRIANGLES, 0, 36);
         }
       }
@@ -526,20 +835,29 @@
       if (hit && hit.hit) {
         const x0 = hit.x - 0.004, y0 = hit.y - 0.004, z0 = hit.z - 0.004;
         const x1 = hit.x + 1.004, y1 = hit.y + 1.004, z1 = hit.z + 1.004;
-        const lines = new Float32Array([
-          x0,y0,z0, x1,y0,z0,  x1,y0,z0, x1,y0,z1,  x1,y0,z1, x0,y0,z1,  x0,y0,z1, x0,y0,z0,
-          x0,y1,z0, x1,y1,z0,  x1,y1,z0, x1,y1,z1,  x1,y1,z1, x0,y1,z1,  x0,y1,z1, x0,y1,z0,
-          x0,y0,z0, x0,y1,z0,  x1,y0,z0, x1,y1,z0,  x1,y0,z1, x1,y1,z1,  x0,y0,z1, x0,y1,z1
-        ]);
+        const l = this._selVerts;
+        l[0]=x0;l[1]=y0;l[2]=z0;   l[3]=x1;l[4]=y0;l[5]=z0;
+        l[6]=x1;l[7]=y0;l[8]=z0;   l[9]=x1;l[10]=y0;l[11]=z1;
+        l[12]=x1;l[13]=y0;l[14]=z1; l[15]=x0;l[16]=y0;l[17]=z1;
+        l[18]=x0;l[19]=y0;l[20]=z1; l[21]=x0;l[22]=y0;l[23]=z0;
+        l[24]=x0;l[25]=y1;l[26]=z0; l[27]=x1;l[28]=y1;l[29]=z0;
+        l[30]=x1;l[31]=y1;l[32]=z0; l[33]=x1;l[34]=y1;l[35]=z1;
+        l[36]=x1;l[37]=y1;l[38]=z1; l[39]=x0;l[40]=y1;l[41]=z1;
+        l[42]=x0;l[43]=y1;l[44]=z1; l[45]=x0;l[46]=y1;l[47]=z0;
+        l[48]=x0;l[49]=y0;l[50]=z0; l[51]=x0;l[52]=y1;l[53]=z0;
+        l[54]=x1;l[55]=y0;l[56]=z0; l[57]=x1;l[58]=y1;l[59]=z0;
+        l[60]=x1;l[61]=y0;l[62]=z1; l[63]=x1;l[64]=y1;l[65]=z1;
+        l[66]=x0;l[67]=y0;l[68]=z1; l[69]=x0;l[70]=y1;l[71]=z1;
+
         gl.bindBuffer(gl.ARRAY_BUFFER, this.selVbo);
-        gl.bufferData(gl.ARRAY_BUFFER, lines, gl.DYNAMIC_DRAW);
-        gl.vertexAttribPointer(bPos, 3, gl.FLOAT, false, 12, 0);
-        gl.uniformMatrix4fv(mvpLoc, false, vp);
-        gl.uniform4f(colLoc, 0.1, 0.1, 0.1, 1.0);
+        gl.bufferData(gl.ARRAY_BUFFER, l, gl.DYNAMIC_DRAW);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        gl.uniformMatrix4fv(bp.uMvp, false, vp);
+        gl.uniform4f(bp.uColor, 0.1, 0.1, 0.1, 1.0);
         gl.drawArrays(gl.LINES, 0, 24);
       }
 
-      gl.disableVertexAttribArray(bPos);
+      gl.disableVertexAttribArray(bp.aPos);
     }
   }
 
