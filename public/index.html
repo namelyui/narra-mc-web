@@ -159,6 +159,21 @@
             </select>
           </div>
           <div id="java-auth-note" class="info-note"></div>
+          <div id="java-msa-bar" class="java-msa-bar">
+            <button id="java-msa-btn" class="btn microsoft full" type="button">
+              <svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true">
+                <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+                <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+                <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+                <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+              </svg>
+              <span>Sign in with Microsoft (Minecraft)</span>
+            </button>
+            <div id="java-msa-signed" class="java-msa-signed hidden">
+              <span class="badge online" id="java-msa-name">Signed in</span>
+              <button id="java-msa-signout-btn" class="btn ghost sm" type="button">Sign Out</button>
+            </div>
+          </div>
           <input id="java-user" type="text" maxlength="16" placeholder="Minecraft username (3-16 letters, numbers, _)" />
           <input id="java-bridge-url" type="text" maxlength="256" placeholder="Bridge WSS URL (auto-filled when host runs start-bridge.bat)" />
           <button class="btn primary full" type="submit">Join Java Server</button>

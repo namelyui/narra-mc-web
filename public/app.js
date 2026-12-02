@@ -611,18 +611,52 @@
   }
 
   // --- Real Java Minecraft Bridge ---
+  const JAVA_MSA_KEY = 'narramc_java_msa';
+  function loadJavaMsa() {
+    try {
+      const raw = localStorage.getItem(JAVA_MSA_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveJavaMsa(v) {
+    try {
+      if (!v) localStorage.removeItem(JAVA_MSA_KEY);
+      else localStorage.setItem(JAVA_MSA_KEY, JSON.stringify(v));
+    } catch {
+    }
+  }
+  function getOrCreateMsaCacheKey() {
+    const saved = loadJavaMsa();
+    if (saved?.cacheKey) return saved.cacheKey;
+    const base = (currentUser?.username || 'mc').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 10) || 'mc';
+    const rand = Math.random().toString(36).slice(2, 8);
+    return `${base}_${rand}`;
+  }
+
   function syncJavaAuthUi() {
     const mode = $('java-auth').value;
     const note = $('java-auth-note');
     const userInput = $('java-user');
+    const msaBar = $('java-msa-bar');
+    const saved = loadJavaMsa();
     if (mode === 'microsoft') {
       note.className = 'info-note';
-      note.textContent = 'For official Java servers — sign in with a Microsoft account that owns Minecraft: Java Edition. Clicking Join gives you a quick code for microsoft.com/link.';
+      note.textContent = 'For official Java servers — sign in with a Microsoft account that owns Minecraft: Java Edition, then enter any server address below.';
       userInput.classList.add('hidden');
+      msaBar.classList.remove('hidden');
+      const isSigned = Boolean(saved && saved.mcUsername);
+      $('java-msa-btn').classList.toggle('hidden', isSigned);
+      $('java-msa-signed').classList.toggle('hidden', !isSigned);
+      if (isSigned) {
+        $('java-msa-name').textContent = `Minecraft: ${saved.mcUsername}`;
+      }
     } else {
       note.className = 'info-note warn';
       note.textContent = 'For private, LAN, or offline-mode servers (online-mode=false) — no Microsoft login needed. Official Java servers will reject offline login.';
       userInput.classList.remove('hidden');
+      msaBar.classList.add('hidden');
     }
   }
 
@@ -693,8 +727,7 @@
     setJavaStatus('Microsoft login cancelled.', true);
   });
 
-  $('java-join-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  async function resolveBridgeWsUrl() {
     let bridgeWsUrl = $('java-bridge-url').value.trim();
     if (!bridgeWsUrl && hasCloudDB && CloudDB.getBridgeStatus) {
       const st = await CloudDB.getBridgeStatus().catch(() => null);
@@ -703,6 +736,81 @@
         $('java-bridge-url').value = bridgeWsUrl;
       }
     }
+    return bridgeWsUrl;
+  }
+
+  $('java-msa-btn').addEventListener('click', async () => {
+    const bridgeWsUrl = await resolveBridgeWsUrl();
+    if (!bridgeWsUrl) {
+      setJavaStatus('Host bridge is offline — start start-bridge.bat on the host PC first, then click Refresh.', true);
+      return;
+    }
+    if (pendingJavaWs) {
+      try { pendingJavaWs.close(); } catch {}
+      pendingJavaWs = null;
+    }
+    const cacheKey = getOrCreateMsaCacheKey();
+    const cleanWs = bridgeWsUrl.replace(/\/+$/, '').replace(/\/mc$/i, '');
+    setJavaStatus('Connecting to bridge for Microsoft Minecraft login...');
+    const authWs = new WebSocket(`${cleanWs}/mc`);
+    pendingJavaWs = authWs;
+
+    authWs.onopen = () => {
+      authWs.send(JSON.stringify({ type: 'msa_auth', cacheKey }));
+    };
+    authWs.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type === 'msa_code') {
+        $('msa-code-box').textContent = msg.user_code || '--------';
+        $('msa-link').href = msg.verification_uri || 'https://www.microsoft.com/link';
+        $('msa-modal').classList.remove('hidden');
+        setJavaStatus(`Open microsoft.com/link and enter code ${msg.user_code}`);
+      } else if (msg.type === 'msa_ready') {
+        $('msa-modal').classList.add('hidden');
+        saveJavaMsa({ cacheKey: msg.cacheKey || cacheKey, mcUsername: msg.username });
+        syncJavaAuthUi();
+        setJavaStatus(`Signed in as ${msg.username}! Enter any Java server address and click Join.`);
+        try { authWs.close(); } catch {}
+      } else if (msg.type === 'msa_error') {
+        $('msa-modal').classList.add('hidden');
+        setJavaStatus(msg.error || 'Microsoft login failed.', true);
+        try { authWs.close(); } catch {}
+      }
+    };
+    authWs.onerror = () => {
+      $('msa-modal').classList.add('hidden');
+      setJavaStatus('Could not reach bridge — make sure start-bridge.bat is running on host PC.', true);
+    };
+    authWs.onclose = () => {
+      if (pendingJavaWs === authWs) pendingJavaWs = null;
+    };
+  });
+
+  $('java-msa-signout-btn').addEventListener('click', async () => {
+    const saved = loadJavaMsa();
+    saveJavaMsa(null);
+    syncJavaAuthUi();
+    setJavaStatus('Signed out of Microsoft Minecraft account.');
+    if (saved?.cacheKey) {
+      const bridgeWsUrl = await resolveBridgeWsUrl();
+      if (bridgeWsUrl) {
+        try {
+          const cleanWs = bridgeWsUrl.replace(/\/+$/, '').replace(/\/mc$/i, '');
+          const ws = new WebSocket(`${cleanWs}/mc`);
+          ws.onopen = () => {
+            ws.send(JSON.stringify({ type: 'msa_signout', cacheKey: saved.cacheKey }));
+            setTimeout(() => { try { ws.close(); } catch {} }, 400);
+          };
+        } catch {
+        }
+      }
+    }
+  });
+
+  $('java-join-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const bridgeWsUrl = await resolveBridgeWsUrl();
     if (!bridgeWsUrl) {
       setJavaStatus('Host needs to start narra-mc-bridge (start-bridge.bat) or enter Bridge WSS URL.', true);
       return;
@@ -719,8 +827,9 @@
     }
     const auth = $('java-auth').value;
     const version = $('java-version').value;
+    const savedMsa = loadJavaMsa();
     const rawUser = auth === 'microsoft'
-      ? (currentUser?.username || 'NarraPlayer')
+      ? (savedMsa?.cacheKey || getOrCreateMsaCacheKey())
       : ($('java-user').value.trim() || currentUser?.username || 'NarraPlayer');
     const username = rawUser
       .replace(/[^a-zA-Z0-9_]/g, '')

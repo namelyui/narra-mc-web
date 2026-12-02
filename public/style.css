@@ -758,6 +758,23 @@ textarea {
   color: #f6d594;
 }
 
+.java-msa-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.java-msa-signed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #141923;
+  border: 1px solid #2a4638;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
 .msa-code-box {
   font-family: ui-monospace, Consolas, monospace;
   font-size: 1.5rem;
