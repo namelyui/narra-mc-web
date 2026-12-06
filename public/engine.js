@@ -1853,6 +1853,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
       gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
       if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+      gl.disable(gl.CULL_FACE);
 
       if (remotePlayers && remotePlayers.size > 0) {
         for (const rp of remotePlayers.values()) {
@@ -1899,6 +1900,8 @@
           this._drawColorBox(vp, bp, pr.x, pr.y, pr.z, 0.45, 0.08, 0.08, yaw, 0.92, 0.88, 0.78, 1.0);
         }
       }
+
+      gl.enable(gl.CULL_FACE);
 
       if (hit && hit.hit) {
         if (bp.aShade >= 0) {

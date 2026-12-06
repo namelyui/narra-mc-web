@@ -380,15 +380,29 @@
           }
         }
 
-        if (!this._collides(world, m.x, m.y + m.vy * dt, m.z, hw, m.h)) {
-          m.y += m.vy * dt;
+        const nextY = m.y + m.vy * dt;
+        if (!this._collides(world, m.x, nextY, m.z, hw, m.h)) {
+          m.y = nextY;
           m.onGround = false;
         } else {
           if (m.vy < 0) {
-            m.y = Math.floor(m.y);
+            let landedY = Math.floor(nextY) + 1;
+            if (this._collides(world, m.x, landedY, m.z, hw, m.h)) {
+              landedY = Math.ceil(m.y);
+            }
+            m.y = landedY;
             m.onGround = true;
           }
           m.vy = 0;
+        }
+
+        // Anti-bury guard: lift mob cleanly if pushed into terrain by slope/step
+        if (this._collides(world, m.x, m.y + 0.05, m.z, hw * 0.5, 0.5)) {
+          const liftY = Math.floor(m.y) + 1;
+          if (!this._collides(world, m.x, liftY, m.z, hw * 0.5, m.h)) {
+            m.y = liftY;
+            m.onGround = true;
+          }
         }
 
         if (spd > 0.1) m.walkPhase += spd * dt * 3.2;

@@ -1217,7 +1217,7 @@
       portalCooldown: 0,
       lastSentSneak: false,
       lastSentSprint: false,
-      mobs: (cfg.mode === 'private' && MobManager) ? new MobManager() : null,
+      mobs: ((cfg.mode === 'private' || cfg.mode === 'p2p-host') && MobManager) ? new MobManager() : null,
       allowServerFly: false,
       paused: false,
       invOpen: false,
@@ -1271,6 +1271,12 @@
 
     const triggerSwing = () => {
       handSwing = 1.0;
+    };
+
+    const safePointerLock = () => {
+      try {
+        Promise.resolve(canvas.requestPointerLock?.()).catch(() => {});
+      } catch {}
     };
 
     const resetMine = () => {
@@ -2038,7 +2044,7 @@
       syncHudVisibility();
       syncTouchVisibility();
       if (relock && !isAnyModalOpen() && !isTouchActive()) {
-        canvas.requestPointerLock?.();
+        safePointerLock();
       }
     }
 
@@ -2414,7 +2420,7 @@
       syncHudVisibility();
       syncTouchVisibility();
       if (!val && !isAnyModalOpen() && !isTouchActive()) {
-        canvas.requestPointerLock?.();
+        safePointerLock();
       } else if (document.pointerLockElement === canvas) {
         document.exitPointerLock?.();
       }
@@ -2444,7 +2450,7 @@
       syncHudVisibility();
       syncTouchVisibility();
       if (!val && !isAnyModalOpen() && !isTouchActive()) {
-        canvas.requestPointerLock?.();
+        safePointerLock();
       } else if (val && document.pointerLockElement === canvas) {
         document.exitPointerLock?.();
       }
@@ -3290,7 +3296,7 @@
     const onMouseDown = (e) => {
       if (!session.running || isAnyModalOpen() || isTouchActive()) return;
       if (document.pointerLockElement !== canvas) {
-        canvas.requestPointerLock?.();
+        safePointerLock();
         return;
       }
       if (e.button === 1) {
@@ -3333,7 +3339,7 @@
           $('chat-input').value = '';
           syncHudVisibility();
           syncTouchVisibility();
-          if (!isTouchActive()) canvas.requestPointerLock?.();
+          if (!isTouchActive()) safePointerLock();
         }
         return;
       }
@@ -3483,7 +3489,7 @@
       $('chat-form').classList.add('hidden');
       syncHudVisibility();
       syncTouchVisibility();
-      if (!isTouchActive()) canvas.requestPointerLock?.();
+      if (!isTouchActive()) safePointerLock();
       if (!text) return;
 
       if (session.mode === 'private') {
@@ -3627,7 +3633,7 @@
       renderStatusBars();
       syncHudVisibility();
       syncTouchVisibility();
-      if (!isTouchActive()) canvas.requestPointerLock?.();
+      if (!isTouchActive()) safePointerLock();
     };
     $('death-exit-btn').onclick = exitToLobby;
 
