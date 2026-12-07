@@ -71,7 +71,15 @@
     { id: 62, name: 'Netherrack',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'netherrack', side: 'netherrack', bottom: 'netherrack', color: '#7a2e2e', hardness: 0.4, tool: 'pickaxe', requiresPickaxe: true, dropId: 62, mat: 'stone', maxStack: 64 },
     { id: 63, name: 'Nether Portal',  solid: false, transparent: true,  liquid: false, cross: false, translucent: true,  emissive: true, light: 11, portal: true, top: 'portal', side: 'portal', bottom: 'portal', color: '#9333ea', hardness: -1, tool: null, requiresPickaxe: false, dropId: 0, mat: 'glass', maxStack: 1 },
     { id: 64, name: 'Soul Sand',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'soul_sand', side: 'soul_sand', bottom: 'soul_sand', color: '#4c3b30', hardness: 0.5, tool: 'shovel', requiresPickaxe: false, dropId: 64, mat: 'sand', maxStack: 64 },
-    { id: 65, name: 'Quartz Ore',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'quartz_ore', side: 'quartz_ore', bottom: 'quartz_ore', color: '#e7dfd8', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 104, mat: 'stone', maxStack: 64 }
+    { id: 65, name: 'Quartz Ore',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'quartz_ore', side: 'quartz_ore', bottom: 'quartz_ore', color: '#e7dfd8', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 104, mat: 'stone', maxStack: 64 },
+    { id: 66, name: 'Ladder',         solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'ladder', climbable: true, top: 'ladder', side: 'ladder', bottom: 'ladder', color: '#a87d48', hardness: 0.4, tool: 'axe', requiresPickaxe: false, dropId: 66, mat: 'wood', maxStack: 64 },
+    { id: 67, name: 'TNT',            solid: true,  transparent: false, liquid: false, cross: false, translucent: false, interactive: 'tnt', top: 'tnt_top', side: 'tnt_side', bottom: 'tnt_top', color: '#dc2626', hardness: 0.1, tool: null, requiresPickaxe: false, dropId: 67, mat: 'wood', maxStack: 64 },
+    { id: 68, name: 'Enchanting Table', solid: true, transparent: true, liquid: false, cross: false, translucent: false, shape: 'slab', light: 7, interactive: 'enchant', top: 'enchant_top', side: 'enchant_side', bottom: 'obsidian', color: '#4c1d95', hardness: 4.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 68, mat: 'stone', maxStack: 64 },
+    { id: 69, name: 'Anvil',          solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'anvil', interactive: 'anvil', top: 'anvil', side: 'anvil', bottom: 'anvil', color: '#475569', hardness: 4.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 69, mat: 'stone', maxStack: 64 },
+    { id: 70, name: 'Bookshelf',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'planks', side: 'bookshelf', bottom: 'planks', color: '#8a5a32', hardness: 1.5, tool: 'axe', requiresPickaxe: false, dropId: 70, mat: 'wood', maxStack: 64 },
+    { id: 71, name: 'Yellow Wool',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_yellow', side: 'wool_yellow', bottom: 'wool_yellow', color: '#eab308', hardness: 0.8, tool: null, requiresPickaxe: false, dropId: 71, mat: 'wood', maxStack: 64 },
+    { id: 72, name: 'Black Wool',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_black', side: 'wool_black', bottom: 'wool_black', color: '#1e2028', hardness: 0.8, tool: null, requiresPickaxe: false, dropId: 72, mat: 'wood', maxStack: 64 },
+    { id: 73, name: 'Mossy Cobble',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'mossy_cobble', side: 'mossy_cobble', bottom: 'mossy_cobble', color: '#4f6e49', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 73, mat: 'stone', maxStack: 64 }
   ];
 
   const ITEMS = {
@@ -114,12 +122,30 @@
     142: { id: 142, name: 'Iron Helmet',     maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'head',  defense: 3, maxDurability: 165 },
     143: { id: 143, name: 'Iron Chestplate', maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'chest', defense: 6, maxDurability: 240 },
     144: { id: 144, name: 'Diamond Helmet',  maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'head',  defense: 4, maxDurability: 363 },
-    145: { id: 145, name: 'Diamond Chest',   maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'chest', defense: 8, maxDurability: 528 }
+    145: { id: 145, name: 'Diamond Chest',   maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'chest', defense: 8, maxDurability: 528 },
+    146: { id: 146, name: 'Leather Pants',   maxStack: 1,  tool: null,      speed: 1.0, tier: 1, armorSlot: 'legs',  defense: 2, maxDurability: 95 },
+    147: { id: 147, name: 'Leather Boots',   maxStack: 1,  tool: null,      speed: 1.0, tier: 1, armorSlot: 'feet',  defense: 1, maxDurability: 75 },
+    148: { id: 148, name: 'Iron Leggings',   maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'legs',  defense: 5, maxDurability: 225 },
+    149: { id: 149, name: 'Iron Boots',      maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'feet',  defense: 2, maxDurability: 195 },
+    150: { id: 150, name: 'Diamond Leggings',maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'legs',  defense: 6, maxDurability: 495 },
+    151: { id: 151, name: 'Diamond Boots',   maxStack: 1,  tool: null,      speed: 1.0, tier: 4, armorSlot: 'feet',  defense: 3, maxDurability: 429 },
+    152: { id: 152, name: 'Shield',          maxStack: 1,  tool: null,      speed: 1.0, tier: 3, armorSlot: 'offhand', shield: true, maxDurability: 336 },
+    153: { id: 153, name: 'Bucket',          maxStack: 1,  tool: null,      speed: 1.0, tier: 3 },
+    154: { id: 154, name: 'Water Bucket',    maxStack: 1,  tool: null,      speed: 1.0, tier: 3 },
+    155: { id: 155, name: 'Lava Bucket',     maxStack: 1,  tool: null,      speed: 1.0, tier: 3 },
+    156: { id: 156, name: 'Oak Boat',        maxStack: 1,  tool: null,      speed: 1.0, tier: 1 },
+    157: { id: 157, name: 'Raw Chicken',     maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 2 },
+    158: { id: 158, name: 'Cooked Chicken',  maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 6 },
+    159: { id: 159, name: 'Feather',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    160: { id: 160, name: 'Raw Fish',        maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 2 },
+    161: { id: 161, name: 'Emerald',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 }
   };
 
   const SMELT_RECIPES = {
     122: { out: 123, count: 1 },
     124: { out: 125, count: 1 },
+    157: { out: 158, count: 1 },
+    33:  { out: 103, count: 1 },
     10:  { out: 9,   count: 1 },
     4:   { out: 3,   count: 1 },
     6:   { out: 102, count: 1 },
@@ -129,7 +155,7 @@
   };
 
   const FUEL_VALUES = {
-    102: 8, 5: 2, 17: 2, 18: 2, 6: 3, 19: 3, 46: 3, 101: 1, 35: 2, 38: 2, 40: 1, 42: 2, 44: 2
+    102: 8, 5: 2, 17: 2, 18: 2, 6: 3, 19: 3, 46: 3, 101: 1, 35: 2, 38: 2, 40: 1, 42: 2, 44: 2, 155: 40
   };
 
   function getItemDef(id) {
@@ -201,8 +227,147 @@
     { out: 142, count: 1, in: [[103, 5]] },
     { out: 143, count: 1, in: [[103, 8]] },
     { out: 144, count: 1, in: [[104, 5]] },
-    { out: 145, count: 1, in: [[104, 8]] }
+    { out: 145, count: 1, in: [[104, 8]] },
+    { out: 146, count: 1, in: [[30, 7]] },
+    { out: 147, count: 1, in: [[30, 4]] },
+    { out: 148, count: 1, in: [[103, 7]] },
+    { out: 149, count: 1, in: [[103, 4]] },
+    { out: 150, count: 1, in: [[104, 7]] },
+    { out: 151, count: 1, in: [[104, 4]] },
+    { out: 152, count: 1, in: [[5, 6], [103, 1]] },
+    { out: 66,  count: 3, in: [[101, 7]] },
+    { out: 67,  count: 1, in: [[138, 5], [10, 4]] },
+    { out: 68,  count: 1, in: [[23, 4], [104, 2], [5, 1]] },
+    { out: 69,  count: 1, in: [[103, 7]] },
+    { out: 70,  count: 1, in: [[5, 6], [101, 3]] },
+    { out: 153, count: 1, in: [[103, 3]] },
+    { out: 156, count: 1, in: [[5, 5]] }
   ];
+
+  // Canonical shaped patterns [w, h, cells] (row-major, 0 = empty) for real 2x2 / 3x3 crafting grid
+  const SHAPED_CRAFTING = [
+    { out: 101, count: 4, w: 1, h: 2, p: [5, 5] },
+    { out: 101, count: 4, w: 1, h: 2, p: [17, 17] },
+    { out: 101, count: 4, w: 1, h: 2, p: [18, 18] },
+    { out: 35,  count: 1, w: 2, h: 2, p: [5,5, 5,5] },
+    { out: 35,  count: 1, w: 2, h: 2, p: [17,17, 17,17] },
+    { out: 36,  count: 4, w: 1, h: 2, p: [102, 101] },
+    { out: 16,  count: 4, w: 2, h: 2, p: [4,4, 4,4] },
+    { out: 22,  count: 1, w: 2, h: 2, p: [10,10, 10,10] },
+    { out: 8,   count: 4, w: 2, h: 2, p: [21,21, 21,21] },
+    { out: 57,  count: 1, w: 1, h: 2, p: [101, 4] },
+    { out: 59,  count: 1, w: 2, h: 1, p: [5, 5] },
+    // Tools & Weapons (3x3)
+    { out: 110, count: 1, w: 3, h: 3, p: [5,5,5, 0,101,0, 0,101,0] },
+    { out: 111, count: 1, w: 3, h: 3, p: [4,4,4, 0,101,0, 0,101,0] },
+    { out: 112, count: 1, w: 3, h: 3, p: [103,103,103, 0,101,0, 0,101,0] },
+    { out: 113, count: 1, w: 3, h: 3, p: [104,104,104, 0,101,0, 0,101,0] },
+    { out: 114, count: 1, w: 2, h: 3, p: [5,5, 5,101, 0,101], mirror: true },
+    { out: 115, count: 1, w: 2, h: 3, p: [4,4, 4,101, 0,101], mirror: true },
+    { out: 128, count: 1, w: 2, h: 3, p: [103,103, 103,101, 0,101], mirror: true },
+    { out: 116, count: 1, w: 1, h: 3, p: [5, 101, 101] },
+    { out: 117, count: 1, w: 1, h: 3, p: [4, 101, 101] },
+    { out: 129, count: 1, w: 1, h: 3, p: [103, 101, 101] },
+    { out: 118, count: 1, w: 1, h: 3, p: [5, 5, 101] },
+    { out: 119, count: 1, w: 1, h: 3, p: [4, 4, 101] },
+    { out: 127, count: 1, w: 1, h: 3, p: [103, 103, 101] },
+    { out: 120, count: 1, w: 1, h: 3, p: [104, 104, 101] },
+    { out: 132, count: 1, w: 2, h: 3, p: [5,5, 0,101, 0,101], mirror: true },
+    { out: 133, count: 1, w: 2, h: 3, p: [103,103, 0,101, 0,101], mirror: true },
+    // Stations & Building (3x3)
+    { out: 37,  count: 1, w: 3, h: 3, p: [4,4,4, 4,0,4, 4,4,4] },
+    { out: 38,  count: 1, w: 3, h: 3, p: [5,5,5, 5,0,5, 5,5,5] },
+    { out: 26,  count: 1, w: 3, h: 3, p: [104,104,104, 104,104,104, 104,104,104] },
+    { out: 39,  count: 1, w: 3, h: 2, p: [30,30,30, 5,5,5] },
+    { out: 40,  count: 6, w: 3, h: 1, p: [5,5,5] },
+    { out: 48,  count: 6, w: 3, h: 1, p: [4,4,4] },
+    { out: 41,  count: 4, w: 3, h: 3, p: [4,0,0, 4,4,0, 4,4,4], mirror: true },
+    { out: 42,  count: 3, w: 2, h: 3, p: [5,5, 5,5, 5,5] },
+    { out: 44,  count: 3, w: 3, h: 2, p: [5,101,5, 5,101,5] },
+    { out: 126, count: 1, w: 3, h: 1, p: [131,131,131] },
+    { out: 134, count: 1, w: 3, h: 3, p: [0,101,30, 101,0,30, 0,101,30], mirror: true },
+    { out: 135, count: 4, w: 1, h: 2, p: [103, 101] },
+    { out: 60,  count: 1, w: 3, h: 3, p: [0,137,0, 137,24,137, 0,137,0] },
+    { out: 24,  count: 2, w: 2, h: 2, p: [102,9, 9,102] },
+    // Armor & Shield (3x3)
+    { out: 140, count: 1, w: 3, h: 2, p: [30,30,30, 30,0,30] },
+    { out: 141, count: 1, w: 3, h: 3, p: [30,0,30, 30,30,30, 30,30,30] },
+    { out: 146, count: 1, w: 3, h: 3, p: [30,30,30, 30,0,30, 30,0,30] },
+    { out: 147, count: 1, w: 3, h: 2, p: [30,0,30, 30,0,30] },
+    { out: 142, count: 1, w: 3, h: 2, p: [103,103,103, 103,0,103] },
+    { out: 143, count: 1, w: 3, h: 3, p: [103,0,103, 103,103,103, 103,103,103] },
+    { out: 148, count: 1, w: 3, h: 3, p: [103,103,103, 103,0,103, 103,0,103] },
+    { out: 149, count: 1, w: 3, h: 2, p: [103,0,103, 103,0,103] },
+    { out: 144, count: 1, w: 3, h: 2, p: [104,104,104, 104,0,104] },
+    { out: 145, count: 1, w: 3, h: 3, p: [104,0,104, 104,104,104, 104,104,104] },
+    { out: 150, count: 1, w: 3, h: 3, p: [104,104,104, 104,0,104, 104,0,104] },
+    { out: 151, count: 1, w: 3, h: 2, p: [104,0,104, 104,0,104] },
+    { out: 152, count: 1, w: 3, h: 3, p: [5,103,5, 5,5,5, 0,5,0] },
+    { out: 66,  count: 3, w: 3, h: 3, p: [101,0,101, 101,101,101, 101,0,101] },
+    { out: 67,  count: 1, w: 3, h: 3, p: [138,10,138, 10,138,10, 138,10,138] },
+    { out: 68,  count: 1, w: 3, h: 3, p: [0,5,0, 104,23,104, 23,23,23] },
+    { out: 69,  count: 1, w: 3, h: 3, p: [103,103,103, 0,103,0, 103,103,103] },
+    { out: 70,  count: 1, w: 3, h: 3, p: [5,5,5, 101,101,101, 5,5,5] },
+    { out: 153, count: 1, w: 3, h: 2, p: [103,0,103, 0,103,0] },
+    { out: 156, count: 1, w: 3, h: 2, p: [5,0,5, 5,5,5] }
+  ];
+
+  function matchCraftingGrid(cells, gridSize = 2) {
+    let minX = gridSize, minY = gridSize, maxX = -1, maxY = -1;
+    const items = [];
+    for (let y = 0; y < gridSize; y++) {
+      for (let x = 0; x < gridSize; x++) {
+        const s = cells[y * gridSize + x];
+        if (s && s.id > 0 && s.count > 0) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          items.push(s.id);
+        }
+      }
+    }
+    if (items.length === 0) return null;
+
+    // 1. Shapeless fast recipes (single/pair conversions)
+    if (items.length === 1) {
+      if (items[0] === 6)  return { out: 5, count: 4 };
+      if (items[0] === 19) return { out: 17, count: 4 };
+      if (items[0] === 46) return { out: 18, count: 4 };
+    }
+    if (items.length === 2) {
+      const a = items[0], b = items[1];
+      if ((a === 10 && b === 102) || (a === 102 && b === 10)) return { out: 9, count: 2 };
+      if ((a === 103 && b === 20) || (a === 20 && b === 103)) return { out: 136, count: 1 };
+    }
+
+    // 2. Shaped bounding-box exact match (supports mirror for tools)
+    const bw = maxX - minX + 1;
+    const bh = maxY - minY + 1;
+    for (let i = 0; i < SHAPED_CRAFTING.length; i++) {
+      const sh = SHAPED_CRAFTING[i];
+      if (sh.w !== bw || sh.h !== bh) continue;
+      let ok = true;
+      for (let py = 0; py < bh && ok; py++) {
+        for (let px = 0; px < bw; px++) {
+          const cid = cells[(minY + py) * gridSize + (minX + px)]?.id || 0;
+          if (cid !== sh.p[py * bw + px]) { ok = false; break; }
+        }
+      }
+      if (ok) return { out: sh.out, count: sh.count };
+      if (sh.mirror) {
+        let mOk = true;
+        for (let py = 0; py < bh && mOk; py++) {
+          for (let px = 0; px < bw; px++) {
+            const cid = cells[(minY + py) * gridSize + (minX + (bw - 1 - px))]?.id || 0;
+            if (cid !== sh.p[py * bw + px]) { mOk = false; break; }
+          }
+        }
+        if (mOk) return { out: sh.out, count: sh.count };
+      }
+    }
+    return null;
+  }
 
   const HOTBAR_BLOCKS = [1, 2, 3, 4, 5, 6, 8, 9, 36];
   const INVENTORY_BLOCKS = [
@@ -211,7 +376,8 @@
     22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
     42, 44, 45, 46, 47, 48, 49, 50, 54, 55,
-    57, 59, 60, 62, 63, 64, 65
+    57, 59, 60, 62, 63, 64, 65, 66, 67, 68,
+    69, 70, 71, 72, 73
   ];
 
   function hash2(x, z, seed) {
@@ -278,9 +444,11 @@
   const FLOW_QUEUE = new Int32Array(256);
 
   class VoxelWorld {
-    constructor(seed, initialEdits = {}, netherEdits = {}, dimension = 'overworld') {
+    constructor(seed, initialEdits = {}, netherEdits = {}, dimension = 'overworld', opts = {}) {
       this.seed = seed | 0;
       this.dimension = dimension === 'nether' ? 'nether' : 'overworld';
+      this.worldType = opts && opts.worldType === 'superflat' ? 'superflat' : 'default';
+      this.weather = opts && opts.weather === 'rain' ? 'rain' : 'clear';
       this.chunks = new Map();
       this.editsByDim = { overworld: new Map(), nether: new Map() };
       this.chunkEdits = this.editsByDim[this.dimension];
@@ -335,6 +503,7 @@
           type: 'init',
           seed: this.seed,
           dimension: this.dimension,
+          worldType: this.worldType,
           edits: this.allEdits,
           netherEdits: this.allNetherEdits
         });
@@ -389,6 +558,7 @@
 
     getBiome(wx, wz) {
       if (this.dimension === 'nether') return 'nether';
+      if (this.worldType === 'superflat') return 'plains';
       const temp = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 1011);
       const humid = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 2029);
       const ridge = valueNoise2d(wx * 0.0065, wz * 0.0065, this.seed + 3037);
@@ -404,6 +574,7 @@
         const c = fbm2d(wx * 0.018, wz * 0.018, this.seed + 666, 2);
         return Math.max(26, Math.min(58, Math.round(36 + c * 16)));
       }
+      if (this.worldType === 'superflat') return 4;
       const bio = biome || this.getBiome(wx, wz);
       const c = fbm2d(wx * 0.011, wz * 0.011, this.seed, 3);
       const h = fbm2d(wx * 0.036, wz * 0.036, this.seed + 131, 3);
@@ -419,6 +590,9 @@
       if (this.dimension === 'nether') {
         const h = Math.max(28, this.getSurfaceHeight(8, 8, 'nether'));
         return { x: 8.5, y: h + 1.2, z: 8.5 };
+      }
+      if (this.worldType === 'superflat') {
+        return { x: 8.5, y: 5.2, z: 8.5 };
       }
       for (let r = 0; r <= 48; r += 4) {
         for (let dx = -r; dx <= r; dx += 4) {
@@ -681,6 +855,32 @@
         return chunk;
       }
 
+      if (this.worldType === 'superflat') {
+        for (let lx = 0; lx < 16; lx++) {
+          for (let lz = 0; lz < 16; lz++) {
+            setLocal(lx, 0, lz, 12);
+            setLocal(lx, 1, lz, 2);
+            setLocal(lx, 2, lz, 2);
+            setLocal(lx, 3, lz, 2);
+            setLocal(lx, 4, lz, 1);
+          }
+        }
+        const ck = VoxelWorld.chunkKey(cx, cz);
+        const edits = this.chunkEdits.get(ck);
+        if (edits) {
+          for (const [idx, blockId] of edits.entries()) {
+            data[idx] = blockId;
+            const ey = idx >>> 8;
+            if (blockId !== 0 && ey > maxY) maxY = ey;
+          }
+        }
+        const chunk = { cx, cz, data, maxY, light: null };
+        this.chunks.set(ck, chunk);
+        this.computeChunkLight(chunk);
+        this.markDirtyWithNeighbors(cx, cz);
+        return chunk;
+      }
+
       for (let lx = 0; lx < 16; lx++) {
         const wx = baseX + lx;
         for (let lz = 0; lz < 16; lz++) {
@@ -772,6 +972,61 @@
               }
             }
           }
+        }
+      }
+
+      // Lightweight deterministic Village cottage & Underground Dungeon
+      if (cx !== 0 || cz !== 0) {
+        const vh = hash2(cx, cz, this.seed + 4499);
+        if ((vh & 31) === 0) {
+          const midBio = biomes[(8 << 4) | 8];
+          const midY = surface[(8 << 4) | 8];
+          if ((midBio === 'plains' || midBio === 'desert') && midY > SEA_LEVEL + 1 && midY < 56) {
+            const wall = midBio === 'desert' ? 22 : 5;
+            const trim = midBio === 'desert' ? 22 : 6;
+            const roof = midBio === 'desert' ? 22 : 18;
+            for (let dx = 4; dx <= 10; dx++) {
+              for (let dz = 4; dz <= 10; dz++) {
+                setLocal(dx, midY, dz, 4);
+                for (let dy = 1; dy <= 5; dy++) setLocal(dx, midY + dy, dz, 0);
+              }
+            }
+            for (let dx = 4; dx <= 10; dx++) {
+              for (let dz = 4; dz <= 10; dz++) {
+                const edge = dx === 4 || dx === 10 || dz === 4 || dz === 10;
+                const corner = (dx === 4 || dx === 10) && (dz === 4 || dz === 10);
+                for (let dy = 1; dy <= 3; dy++) {
+                  if (edge) {
+                    const isWin = !corner && dy === 2 && (dx === 7 || dz === 7);
+                    setLocal(dx, midY + dy, dz, isWin ? 9 : (corner ? trim : wall));
+                  }
+                }
+                setLocal(dx, midY + 4, dz, roof);
+              }
+            }
+            setLocal(7, midY + 1, 4, 42);
+            setLocal(7, midY + 2, 4, 0);
+            setLocal(7, midY + 3, 5, 36);
+            setLocal(5, midY + 1, 9, 38);
+            setLocal(9, midY + 1, 9, 35);
+            setLocal(6, midY + 1, 9, 39);
+          }
+        }
+        const dh = hash2(cx, cz, this.seed + 8811);
+        if ((dh & 31) === 0) {
+          const floorY = 10;
+          for (let dx = 5; dx <= 10; dx++) {
+            for (let dz = 5; dz <= 10; dz++) {
+              setLocal(dx, floorY, dz, ((dx + dz) & 1) ? 73 : 4);
+              for (let dy = 1; dy <= 3; dy++) {
+                const wall = dx === 5 || dx === 10 || dz === 5 || dz === 10;
+                setLocal(dx, floorY + dy, dz, wall ? (((dx + dy + dz) % 3 === 0) ? 73 : 4) : 0);
+              }
+              setLocal(dx, floorY + 4, dz, 4);
+            }
+          }
+          setLocal(7, floorY + 1, 7, 38);
+          setLocal(6, floorY + 2, 6, 36);
         }
       }
 
@@ -886,7 +1141,7 @@
       return spreadCount;
     }
 
-    updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14) {
+    updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14, ignitedTntOut = null) {
       // Find all local dust/sources within radius, clear powered dust & lamps, then BFS power from active sources
       const isSource = (id) => id === 58 || (id === 59 && this._plateActiveKey === `${wx},${wy},${wz}`);
       const dustPos = [];
@@ -912,7 +1167,7 @@
           const k = `${nx},${ny},${nz}`;
           if (scanned.has(k) || ny < 1 || ny >= CHUNK_H) continue;
           const nid = this.getBlock(nx, ny, nz);
-          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43) {
+          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67) {
             scanned.add(k);
             scanQueue.push([nx, ny, nz, d + 1]);
           }
@@ -933,7 +1188,7 @@
           if (ny < 1 || ny >= CHUNK_H) continue;
           const nid = this.getBlock(nx, ny, nz);
           const nk = `${nx},${ny},${nz}`;
-          if (nid === 60 || nid === 61 || nid === 42 || nid === 43) {
+          if (nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67) {
             poweredKeys.add(nk);
           }
           if ((nid === 55 || nid === 56) && !visited.has(nk)) {
@@ -963,6 +1218,9 @@
         if (cur === 42 || cur === 43) {
           const want = poweredKeys.has(k) ? 43 : 42;
           setEdit(parts[0], parts[1], parts[2], want);
+        } else if (cur === 67 && poweredKeys.has(k)) {
+          setEdit(parts[0], parts[1], parts[2], 0);
+          if (ignitedTntOut) ignitedTntOut.push([parts[0], parts[1], parts[2]]);
         }
       }
       return changes;
@@ -1149,7 +1407,7 @@
       return removed;
     }
 
-    raycast(ox, oy, oz, dx, dy, dz, maxDist = 5.0) {
+    raycast(ox, oy, oz, dx, dy, dz, maxDist = 5.0, includeLiquids = false) {
       let bx = Math.floor(ox);
       let by = Math.floor(oy);
       let bz = Math.floor(oz);
@@ -1171,7 +1429,7 @@
       while (dist <= maxDist) {
         const id = this.getBlock(bx, by, bz);
         const b = BLOCKS[id];
-        if (b && (b.solid || b.cross || b.shape)) {
+        if (b && (b.solid || b.cross || b.shape || (includeLiquids && b.liquid))) {
           return { hit: true, x: bx, y: by, z: bz, nx, ny, nz, blockId: id };
         }
         if (tMaxX < tMaxY && tMaxX < tMaxZ) {
@@ -1214,6 +1472,9 @@
       this.inWater = false;
       this.headInWater = false;
       this.inLava = false;
+      this.onLadder = false;
+      this.inBoat = false;
+      this.hurtTilt = 0;
       this.touchingCactus = false;
       this.walkBobPhase = 0;
       this.moveSpeedNow = 0;
@@ -1292,12 +1553,18 @@
       }
 
       const feetBlock = world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.3), Math.floor(this.z));
+      const midBlock = world.getBlock(Math.floor(this.x), Math.floor(this.y + 1.0), Math.floor(this.z));
       const headBlock = world.getBlock(Math.floor(this.x), Math.floor(this.y + this.eyeHeight), Math.floor(this.z));
       const inWater = BLOCKS[feetBlock]?.liquid && feetBlock !== 49;
       const inLava = feetBlock === 49 || headBlock === 49;
+      const onLadder = feetBlock === 66 || midBlock === 66;
       this.inWater = Boolean(inWater);
       this.headInWater = Boolean(BLOCKS[headBlock]?.liquid && headBlock !== 49);
       this.inLava = Boolean(inLava);
+      this.onLadder = onLadder;
+      if (this.inBoat && (keys.sneak || (!inWater && this.onGround))) {
+        this.inBoat = false;
+      }
       this.touchingCactus =
         feetBlock === 45 ||
         world.getBlock(Math.floor(this.x + 0.36), Math.floor(this.y + 0.5), Math.floor(this.z)) === 45 ||
@@ -1305,10 +1572,20 @@
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z + 0.36)) === 45 ||
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z - 0.36)) === 45;
 
-      const speed = this.flying ? (keys.sprint ? 16 : 9.5) : ((inWater || inLava) ? 2.6 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4)));
+      const speed = this.flying
+        ? (keys.sprint ? 16 : 9.5)
+        : (this.inBoat ? (inWater ? 8.5 : 3.2) : ((inWater || inLava) ? 2.6 : (onLadder ? 3.2 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4)))));
 
       if (this.flying) {
         this.vy = (keys.jump ? speed * 0.75 : 0) - (keys.sneak ? speed * 0.75 : 0);
+      } else if (onLadder) {
+        this.fallStartY = null;
+        if (keys.jump || keys.forward) this.vy = 4.6;
+        else if (keys.sneak) this.vy = 0;
+        else this.vy = -1.6;
+      } else if (this.inBoat && inWater) {
+        this.fallStartY = null;
+        this.vy = 1.6;
       } else if (inWater || inLava) {
         this.vy -= 6 * dt;
         if (keys.jump) this.vy = 3.6;
@@ -1413,12 +1690,14 @@
     BLOCKS,
     ITEMS,
     RECIPES,
+    SHAPED_CRAFTING,
     SMELT_RECIPES,
     FUEL_VALUES,
     HOTBAR_BLOCKS,
     INVENTORY_BLOCKS,
     getItemDef,
     computeBreakInfo,
+    matchCraftingGrid,
     VoxelWorld,
     PlayerPhysics
   };

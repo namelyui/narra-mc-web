@@ -256,6 +256,26 @@
     playBurst({ freq: 310, dur: 0.25, vol: 0.12, type: 'sine', useNoise: true });
   }
 
+  function playClick() {
+    playBurst({ freq: 720, dur: 0.038, vol: 0.08, type: 'square', useNoise: false, jitter: 0.03 });
+  }
+
+  function playLevelUp() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      setTimeout(() => playBurst({ freq: f, dur: 0.14, vol: 0.09, type: 'triangle', useNoise: false, jitter: 0 }), idx * 70);
+    });
+  }
+
+  function playAnvil() {
+    playBurst({ freq: 440, dur: 0.18, vol: 0.14, type: 'triangle', useNoise: true, jitter: 0.04 });
+    setTimeout(() => playBurst({ freq: 660, dur: 0.14, vol: 0.09, type: 'sine', useNoise: false, jitter: 0.02 }), 55);
+  }
+
+  function playBowDraw() {
+    playBurst({ freq: 240, dur: 0.07, vol: 0.05, type: 'triangle', useNoise: true, jitter: 0.04 });
+  }
+
   global.NarraAudio = {
     setEnabled,
     isEnabled,
@@ -278,6 +298,10 @@
     playMob,
     playShoot,
     playExplode,
-    playPortal
+    playPortal,
+    playClick,
+    playLevelUp,
+    playAnvil,
+    playBowDraw
   };
 })(typeof window !== 'undefined' ? window : globalThis);

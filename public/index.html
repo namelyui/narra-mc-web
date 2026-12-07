@@ -9,12 +9,41 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
   <title>NarraMC Web — 3D Voxel Game (Phone &amp; PC)</title>
-  <link rel="stylesheet" href="/style.css?v=20261207" />
+  <link rel="stylesheet" href="/style.css?v=20261207v4" />
 </head>
 <body>
+  <canvas id="menu-bg-canvas" class="menu-bg-canvas"></canvas>
+
+  <!-- Minecraft-Style Title Screen -->
+  <main id="title-view" class="screen title-screen">
+    <div class="title-header">
+      <div class="mc-logo-wrap">
+        <div class="mc-logo-block">NARRAMC</div>
+        <div class="mc-logo-sub">WEB EDITION</div>
+        <div id="title-splash" class="mc-splash">100% Copyright-Free Voxels!</div>
+      </div>
+    </div>
+    <div class="title-menu-stack">
+      <button id="title-play-btn" class="mc-btn mc-green mc-btn-lg" type="button">Play</button>
+      <button id="title-settings-btn" class="mc-btn mc-btn-lg" type="button">Settings</button>
+      <button id="title-account-btn" class="mc-btn mc-btn-lg" type="button">Account / Sign In</button>
+    </div>
+    <footer class="title-footer">
+      <div class="title-user-badge">
+        <span id="title-user-dot" class="dot"></span>
+        <span id="title-user-label">Guest / Not Signed In</span>
+      </div>
+      <span class="title-ver-tag">NarraMC Web v2.0 • PC &amp; Mobile</span>
+    </footer>
+  </main>
+
   <!-- Auth View -->
-  <main id="auth-view" class="screen center-screen">
-    <section class="card auth-card">
+  <main id="auth-view" class="screen center-screen hidden">
+    <section class="card auth-card mc-panel">
+      <div class="card-head" style="margin-bottom:8px;">
+        <button id="auth-back-btn" class="mc-btn mc-btn-sm" type="button">◀ Title</button>
+        <span class="badge">Account</span>
+      </div>
       <div class="brand">
         <span class="cube-badge"></span>
         <div>
@@ -59,12 +88,13 @@
     </section>
   </main>
 
-  <!-- Lobby / Dashboard View -->
+  <!-- Lobby / Bedrock Play Screen -->
   <main id="lobby-view" class="screen hidden">
-    <header class="topbar">
+    <header class="topbar mc-panel-bar">
       <div class="brand-sm">
+        <button id="lobby-back-btn" class="mc-btn mc-btn-sm" type="button">◀ Back</button>
         <span class="cube-badge sm"></span>
-        <strong>NarraMC Web</strong>
+        <strong>Play</strong>
         <span id="storage-badge" class="badge">On-Device</span>
       </div>
       <div class="user-pill">
@@ -81,23 +111,33 @@
             <option value="8">8 chunks</option>
           </select>
         </label>
+        <button id="lobby-settings-btn" class="mc-btn mc-btn-sm" type="button">Settings</button>
         <button id="toggle-touch-lobby" class="btn ghost sm" type="button">Touch UI: Auto</button>
         <button id="logout-btn" class="btn ghost sm" type="button">Log Out</button>
       </div>
     </header>
 
-    <div class="dashboard-grid">
+    <div class="play-tabs-bar" role="tablist">
+      <button id="play-tab-worlds" class="play-tab active" type="button" data-play-tab="worlds">Worlds</button>
+      <button id="play-tab-friends" class="play-tab" type="button" data-play-tab="friends">Friends</button>
+      <button id="play-tab-servers" class="play-tab" type="button" data-play-tab="servers">Servers</button>
+    </div>
+
+    <div class="play-panes">
       <!-- Private Worlds -->
-      <section class="card">
+      <section id="play-pane-worlds" class="card mc-panel">
         <div class="card-head">
-          <h2>My Private Worlds</h2>
-          <label class="import-label btn ghost sm">
-            Import Backup
-            <input id="import-world-input" type="file" accept=".json" hidden />
-          </label>
+          <h2>My Worlds</h2>
+          <div class="world-head-actions">
+            <button id="open-create-world-btn" class="mc-btn mc-green mc-btn-sm" type="button">+ Create New World</button>
+            <label class="import-label btn ghost sm">
+              Import Backup
+              <input id="import-world-input" type="file" accept=".json" hidden />
+            </label>
+          </div>
         </div>
         <p class="muted">Runs 100% on your phone/PC. Export a backup anytime to move worlds between devices.</p>
-        <form id="create-world-form" class="inline-form">
+        <form id="create-world-form" class="inline-form hidden">
           <input id="new-world-name" type="text" maxlength="32" placeholder="World name (e.g. Base)" />
           <input id="new-world-seed" type="text" maxlength="16" placeholder="Seed (optional)" class="seed-input" />
           <select id="new-world-mode" class="mode-select">
@@ -110,7 +150,7 @@
       </section>
 
       <!-- Multiplayer -->
-      <section class="card">
+      <section id="play-pane-friends" class="card mc-panel hidden">
         <h2>Play With Friends (P2P &amp; Rooms)</h2>
         <p class="muted"><strong>Phone-to-Phone P2P:</strong> One friend hosts the world on their device and shares a 6-letter code—zero game server cost.</p>
 
@@ -140,7 +180,7 @@
       </section>
 
       <!-- Real Minecraft Server Bridge (Java + Bedrock) -->
-      <section class="card">
+      <section id="play-pane-servers" class="card mc-panel hidden">
         <div class="card-head">
           <h2>Join Real Minecraft Server</h2>
           <div class="bridge-status-row">
@@ -199,6 +239,58 @@
     </div>
   </main>
 
+  <!-- Create New World Modal -->
+  <div id="create-world-modal" class="pause-overlay hidden">
+    <div class="mc-pause-shell create-world-shell">
+      <div class="mc-settings-head">
+        <button id="cw-cancel-btn" class="mc-btn mc-btn-sm" type="button">◀ Back</button>
+        <h2 class="mc-heading" style="margin:0;">Create New World</h2>
+      </div>
+      <form id="cw-form" class="cw-grid">
+        <div class="mc-setting-row">
+          <span>World Name</span>
+          <input id="cw-name" type="text" maxlength="32" value="My World" required />
+        </div>
+        <div class="mc-setting-row">
+          <span>Default Game Mode</span>
+          <select id="cw-gamemode">
+            <option value="survival" selected>Survival</option>
+            <option value="creative">Creative</option>
+          </select>
+        </div>
+        <div class="mc-setting-row">
+          <span>Difficulty</span>
+          <select id="cw-difficulty">
+            <option value="peaceful">Peaceful (No Monsters)</option>
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+          </select>
+        </div>
+        <div class="mc-setting-row">
+          <span>World Type</span>
+          <select id="cw-worldtype">
+            <option value="default" selected>Infinite (Default)</option>
+            <option value="superflat">Flat (Superflat)</option>
+          </select>
+        </div>
+        <div class="mc-setting-row">
+          <span>Seed</span>
+          <input id="cw-seed" type="text" maxlength="16" placeholder="Random Seed" />
+        </div>
+        <div class="mc-setting-row">
+          <span>Starting Bonus Chest</span>
+          <select id="cw-bonus-chest">
+            <option value="off" selected>OFF</option>
+            <option value="on">ON (Starter Tools &amp; Food)</option>
+          </select>
+        </div>
+        <div style="margin-top:10px;">
+          <button id="cw-submit-btn" class="mc-btn mc-green" type="submit">Create &amp; Play</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Guest Log Out Backup Prompt -->
   <div id="guest-logout-modal" class="pause-overlay hidden">
     <div class="pause-box">
@@ -253,6 +345,7 @@
 
     <div id="underwater-tint" class="underwater-tint hidden"></div>
     <div id="damage-flash" class="damage-flash hidden"></div>
+    <div id="sleep-fade" class="sleep-fade"></div>
     <div id="nametag-layer" class="nametag-layer"></div>
     <div id="held-item-view" class="held-item-view hidden"><div id="held-arm" class="held-arm"></div><img id="held-item-img" alt="" class="hidden" /></div>
 
@@ -276,7 +369,8 @@
     <div id="chat-area" class="chat-area">
       <div id="chat-log" class="chat-log"></div>
       <form id="chat-form" class="chat-form hidden">
-        <input id="chat-input" type="text" maxlength="180" placeholder="Type message or /time day, /time night, /fly..." />
+        <div id="chat-hints" class="chat-hints hidden"></div>
+        <input id="chat-input" type="text" maxlength="180" placeholder="Type message or /help, /gm c, /weather rain..." />
       </form>
     </div>
 
@@ -360,44 +454,68 @@
         <div class="xp-bar"><div id="xp-bar-fill" class="xp-bar-fill"></div></div>
       </div>
       <div id="hotbar-label" class="hotbar-label">Grass</div>
-      <div id="hotbar" class="hotbar"></div>
+      <div class="hotbar-row">
+        <div id="offhand-hud" class="offhand-hud hidden" title="Offhand (Right-Click / Sneak to Block)"><img id="offhand-hud-img" alt="Offhand" /></div>
+        <div id="hotbar" class="hotbar"></div>
+      </div>
     </div>
 
     <!-- Inventory & Crafting Modal (E / B) -->
     <div id="inventory-overlay" class="pause-overlay hidden">
-      <div class="inv-box inv-box-wide">
+      <div class="inv-box inv-box-wide mc-panel">
         <div class="card-head">
           <h2 id="inv-title">All Blocks</h2>
-          <span id="inv-hover-name" class="badge">Click to select</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="toggle-recipe-book-btn" class="mc-btn mc-btn-sm hidden" type="button">📖 Recipes</button>
+            <span id="inv-hover-name" class="badge">Click to select</span>
+          </div>
         </div>
         <div id="inv-creative-pane">
           <p class="muted">Click a block to put it in your active hotbar slot • Press 1-9 while hovering • E or ESC to close</p>
           <div id="inv-grid" class="inv-grid"></div>
         </div>
         <div id="inv-survival-pane" class="hidden">
-          <p class="muted">Click to swap • Shift-Click quick-move • Right-Click split half • Click recipe to craft</p>
+          <p class="muted">Tap/Click to move • Shift-Click quick-move • Right-Click split half • Drag/place into Crafting Grid</p>
+          <div class="surv-top-bench">
+            <div class="surv-equip-col">
+              <div class="surv-sec-label">Armor &amp; Shield (<span id="surv-armor-total">0</span>)</div>
+              <div class="surv-equip-row">
+                <div id="surv-armor-grid" class="surv-grid surv-armor-grid"></div>
+                <div class="surv-offhand-wrap">
+                  <small class="muted" style="font-size:10px;margin:0;">Offhand</small>
+                  <button id="surv-offhand-slot" class="surv-slot mc-slot" type="button" title="Offhand Shield Slot"></button>
+                </div>
+              </div>
+            </div>
+            <div class="surv-craft-col">
+              <div class="surv-sec-label" id="craft-grid-label">Crafting (2×2)</div>
+              <div class="craft-bench-row">
+                <div id="craft-grid" class="craft-grid"></div>
+                <div class="craft-arrow">➡</div>
+                <button id="craft-result-btn" class="surv-slot mc-slot craft-result-slot" type="button" title="Click to Craft (Shift for Stack)"></button>
+              </div>
+            </div>
+          </div>
           <div class="surv-layout">
             <div>
-              <div class="surv-sec-label">Armor (Head / Chest)</div>
-              <div id="surv-armor-grid" class="surv-grid surv-armor-grid" style="margin-bottom:8px;"></div>
               <div class="surv-sec-label">Backpack (27)</div>
               <div id="surv-backpack-grid" class="surv-grid"></div>
               <div class="surv-sec-label" style="margin-top:8px;">Hotbar (1-9)</div>
               <div id="surv-hotbar-grid" class="surv-grid"></div>
             </div>
-            <div>
-              <div class="surv-sec-label">Crafting Recipes</div>
+            <div id="recipe-book-panel">
+              <div class="surv-sec-label">Recipe Book (1-Tap Craft)</div>
               <div id="recipe-list" class="recipe-list"></div>
             </div>
           </div>
         </div>
-        <button id="inv-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Inventory (E)</button>
+        <button id="inv-close-btn" class="mc-btn" type="button" style="margin-top:12px;">Close Inventory (E)</button>
       </div>
     </div>
 
     <!-- Chest / Furnace / Server Container Overlays -->
     <div id="chest-overlay" class="pause-overlay hidden">
-      <div class="inv-box inv-box-wide">
+      <div class="inv-box inv-box-wide mc-panel">
         <div class="card-head">
           <h2 id="chest-title">Chest</h2>
           <span id="chest-hover" class="badge">Click slots to transfer</span>
@@ -406,27 +524,66 @@
         <div id="chest-grid" class="surv-grid"></div>
         <div class="surv-sec-label" style="margin-top:10px;">Your Backpack &amp; Hotbar</div>
         <div id="chest-inv-grid" class="surv-grid"></div>
-        <button id="chest-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Chest (ESC)</button>
+        <button id="chest-close-btn" class="mc-btn" type="button" style="margin-top:12px;">Close Chest (ESC)</button>
       </div>
     </div>
 
     <div id="furnace-overlay" class="pause-overlay hidden">
-      <div class="inv-box">
+      <div class="inv-box mc-panel">
         <div class="card-head">
           <h2>Furnace</h2>
-          <span id="furnace-status" class="badge">Ready</span>
+          <span id="furnace-status" class="badge">Idle</span>
         </div>
-        <p class="muted">Click an item below to load Input/Fuel, or click Smelt 1 Item.</p>
-        <div class="furnace-slots">
-          <div><small>Input</small><button id="furnace-in-btn" class="surv-slot" type="button"></button></div>
-          <div class="furnace-arrow">&rarr;</div>
-          <div><small>Output</small><button id="furnace-out-btn" class="surv-slot" type="button"></button></div>
-          <div><small>Fuel</small><button id="furnace-fuel-btn" class="surv-slot" type="button"></button></div>
-          <button id="furnace-smelt-btn" class="btn green sm" type="button">Smelt</button>
+        <p class="muted">Click items below to load Input/Fuel — smelts automatically in real time!</p>
+        <div class="furnace-layout">
+          <div class="furnace-col">
+            <div class="furnace-slot-box"><small>Input</small><button id="furnace-in-btn" class="surv-slot mc-slot" type="button"></button></div>
+            <div class="furnace-flame-track" title="Fuel Burn"><div id="furnace-flame-fill" class="furnace-flame-fill"></div></div>
+            <div class="furnace-slot-box"><small>Fuel</small><button id="furnace-fuel-btn" class="surv-slot mc-slot" type="button"></button></div>
+          </div>
+          <div class="furnace-prog-wrap">
+            <div class="furnace-prog-track"><div id="furnace-prog-fill" class="furnace-prog-fill"></div></div>
+            <span class="furnace-arrow">➡</span>
+          </div>
+          <div class="furnace-slot-box"><small>Output</small><button id="furnace-out-btn" class="surv-slot mc-slot" type="button"></button></div>
         </div>
         <div class="surv-sec-label" style="margin-top:10px;">Your Inventory</div>
         <div id="furnace-inv-grid" class="surv-grid"></div>
-        <button id="furnace-close-btn" class="btn ghost full" type="button" style="margin-top:12px;">Close Furnace (ESC)</button>
+        <button id="furnace-close-btn" class="mc-btn" type="button" style="margin-top:12px;">Close Furnace (ESC)</button>
+      </div>
+    </div>
+
+    <div id="enchant-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(440px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Enchanting Table</h2>
+          <button id="enchant-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="enchant-books-note" class="badge" style="margin-bottom:8px;">Bookshelves: 0 | XP Level: 0</div>
+        <div id="enchant-held-label" class="muted" style="margin-bottom:10px;">Hold a Pickaxe, Sword, Bow, Axe, Shovel, or Armor.</div>
+        <div id="enchant-options" class="enchant-list"></div>
+      </div>
+    </div>
+
+    <div id="anvil-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(420px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Anvil — Repair</h2>
+          <button id="anvil-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="anvil-info" class="muted" style="margin:8px 0 12px;">Hold a damaged tool, weapon, shield, or armor piece to repair.</div>
+        <button id="anvil-repair-btn" class="mc-btn mc-green" type="button">Repair Held Item (2 XP Levels)</button>
+      </div>
+    </div>
+
+    <div id="trade-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(460px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Villager Trading</h2>
+          <button id="trade-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="trade-emeralds" class="badge" style="margin-bottom:10px;">Emeralds: 0</div>
+        <div id="trade-list" class="trade-list"></div>
       </div>
     </div>
 
@@ -463,7 +620,7 @@
               <button id="resume-btn" class="mc-btn mc-green" type="button">Resume Game</button>
               <button id="open-settings-btn" class="mc-btn" type="button">Settings</button>
               <button id="pause-fullscreen-btn" class="mc-btn" type="button">Toggle Fullscreen</button>
-              <button id="exit-world-btn" class="mc-btn mc-danger" type="button">Save &amp; Quit to Lobby</button>
+              <button id="exit-world-btn" class="mc-btn mc-danger" type="button">Save &amp; Quit to Title</button>
             </div>
           </div>
           <div class="mc-world-card">
@@ -478,204 +635,227 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <!-- Minecraft Tabbed Settings Screen -->
-      <div id="pause-settings-view" class="mc-pause-shell mc-settings-shell hidden">
-        <div class="mc-settings-head">
-          <button id="settings-back-btn" class="mc-btn mc-btn-sm" type="button">◀ Back</button>
-          <h2 class="mc-heading" style="margin:0;">Settings</h2>
+  <!-- Global Tabbed Settings Screen (accessible from Title, Play, and Pause) -->
+  <div id="settings-overlay" class="pause-overlay hidden">
+    <div id="pause-settings-view" class="mc-pause-shell mc-settings-shell">
+      <div class="mc-settings-head">
+        <button id="settings-back-btn" class="mc-btn mc-btn-sm" type="button">◀ Back</button>
+        <h2 class="mc-heading" style="margin:0;">Settings</h2>
+      </div>
+      <div class="mc-settings-split">
+        <div class="mc-sidebar" role="tablist">
+          <button class="mc-tab active" type="button" data-tab="game">Game</button>
+          <button class="mc-tab" type="button" data-tab="touch">Touch</button>
+          <button class="mc-tab" type="button" data-tab="video">Video</button>
+          <button class="mc-tab" type="button" data-tab="audio">Audio</button>
+          <button class="mc-tab" type="button" data-tab="resources">Resources</button>
+          <button class="mc-tab" type="button" data-tab="controls">Controls</button>
         </div>
-        <div class="mc-settings-split">
-          <div class="mc-sidebar" role="tablist">
-            <button class="mc-tab active" type="button" data-tab="game">Game</button>
-            <button class="mc-tab" type="button" data-tab="touch">Touch</button>
-            <button class="mc-tab" type="button" data-tab="video">Video</button>
-            <button class="mc-tab" type="button" data-tab="audio">Audio</button>
-            <button class="mc-tab" type="button" data-tab="resources">Resources</button>
-            <button class="mc-tab" type="button" data-tab="controls">Controls</button>
+        <div class="mc-settings-body">
+          <!-- Game Tab -->
+          <div id="pane-game" class="mc-tab-pane">
+            <div class="mc-setting-row" id="pause-gamemode-wrap">
+              <span>Game Mode</span>
+              <select id="pause-gamemode">
+                <option value="survival">Survival</option>
+                <option value="creative">Creative</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Auto-Jump (1-Block Hills)</span>
+              <select id="pause-auto-jump">
+                <option value="on">ON (Mobile Helpful)</option>
+                <option value="off">OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Show Coordinates (Debug F3)</span>
+              <select id="pause-show-coords">
+                <option value="off">OFF</option>
+                <option value="on">ON</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Hide HUD</span>
+              <select id="pause-hide-hud">
+                <option value="off">OFF</option>
+                <option value="on">ON</option>
+              </select>
+            </div>
           </div>
-          <div class="mc-settings-body">
-            <!-- Game Tab -->
-            <div id="pane-game" class="mc-tab-pane">
-              <div class="mc-setting-row" id="pause-gamemode-wrap">
-                <span>Game Mode</span>
-                <select id="pause-gamemode">
-                  <option value="survival">Survival</option>
-                  <option value="creative">Creative</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Auto-Jump (1-Block Hills)</span>
-                <select id="pause-auto-jump">
-                  <option value="on">ON (Mobile Helpful)</option>
-                  <option value="off">OFF</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Show Coordinates (Debug F3)</span>
-                <select id="pause-show-coords">
-                  <option value="off">OFF</option>
-                  <option value="on">ON</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Hide HUD</span>
-                <select id="pause-hide-hud">
-                  <option value="off">OFF</option>
-                  <option value="on">ON</option>
-                </select>
+
+          <!-- Touch Tab -->
+          <div id="pane-touch" class="mc-tab-pane hidden">
+            <div class="mc-setting-row">
+              <span>Touch Control Mode</span>
+              <select id="pause-touch-style">
+                <option value="joy_crosshair">Joystick + Aim Crosshair</option>
+                <option value="dpad_tap">D-Pad + Tap Screen</option>
+                <option value="joy_tap">Joystick + Tap Screen</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Floating Joystick</span>
+              <select id="pause-floating-joy">
+                <option value="on">ON (Snaps Under Thumb)</option>
+                <option value="off">OFF (Fixed Circle)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Button Size</span>
+              <select id="pause-btn-size">
+                <option value="sm">Small (Compact)</option>
+                <option value="md">Medium (Balanced)</option>
+                <option value="lg">Large (Big Thumbs)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Button Opacity: <strong id="pause-btn-opacity-val">80%</strong></span>
+              <input id="pause-btn-opacity" type="range" min="40" max="100" step="5" value="80" />
+            </div>
+            <div class="mc-setting-row">
+              <span>Swap Jump &amp; Sneak</span>
+              <select id="pause-swap-js">
+                <option value="off">OFF (Standard)</option>
+                <option value="on">ON (Swapped)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Show Touch Controls</span>
+              <select id="pause-touch-vis">
+                <option value="auto">Auto-Detect Device</option>
+                <option value="on">Always ON</option>
+                <option value="off">Always OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Look Sensitivity: <strong id="pause-sens-val">100%</strong></span>
+              <input id="pause-sens" type="range" min="5" max="35" step="1" value="16" />
+            </div>
+          </div>
+
+          <!-- Video Tab -->
+          <div id="pane-video" class="mc-tab-pane hidden">
+            <div class="mc-setting-row">
+              <span>View Distance</span>
+              <select id="pause-render-dist">
+                <option value="2">2 chunks (Ultra Fast)</option>
+                <option value="3">3 chunks (Fast)</option>
+                <option value="4">4 chunks (Balanced)</option>
+                <option value="5">5 chunks</option>
+                <option value="6">6 chunks</option>
+                <option value="8">8 chunks</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Resolution Scale</span>
+              <select id="pause-res-scale">
+                <option value="1">100% (Crisp Native)</option>
+                <option value="0.85">85% (Balanced Boost)</option>
+                <option value="0.7">70% (Max FPS)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Leaves Graphics</span>
+              <select id="pause-graphics">
+                <option value="fancy">Fancy (See-Through)</option>
+                <option value="fast">Fast (Opaque FPS Boost)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Smooth Lighting (AO)</span>
+              <select id="pause-smooth-ao">
+                <option value="on">ON (Corner Depth)</option>
+                <option value="off">OFF (Max FPS)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>3D Sky Clouds</span>
+              <select id="pause-clouds">
+                <option value="on">ON (Fancy)</option>
+                <option value="off">OFF (FPS Boost)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Weather Particles</span>
+              <select id="pause-weather">
+                <option value="on">ON (Rain / Snow)</option>
+                <option value="off">OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Auto-FPS Scaler</span>
+              <select id="pause-auto-fps">
+                <option value="off">OFF (Crisp Native)</option>
+                <option value="on">ON (Smooth 60 FPS)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Field of View (FOV): <strong id="pause-fov-val">75</strong></span>
+              <input id="pause-fov" type="range" min="60" max="100" step="1" value="75" />
+            </div>
+          </div>
+
+          <!-- Audio Tab -->
+          <div id="pane-audio" class="mc-tab-pane hidden">
+            <div class="mc-setting-row">
+              <span>Sound Effects</span>
+              <select id="pause-sound">
+                <option value="on">ON (Built-in)</option>
+                <option value="off">OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Ambient Music</span>
+              <select id="pause-music">
+                <option value="on">ON (Calm Piano)</option>
+                <option value="off">OFF</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Resources Tab -->
+          <div id="pane-resources" class="mc-tab-pane hidden">
+            <div class="mc-setting-row mc-setting-col">
+              <span>Custom Texture Pack (.png 256×256 Atlas — loaded only in your browser memory)</span>
+              <div class="pack-row">
+                <input id="pause-pack-input" type="file" accept="image/png,image/*" />
+                <button id="pause-pack-reset" class="mc-btn mc-btn-sm" type="button">Reset Default</button>
               </div>
             </div>
+          </div>
 
-            <!-- Touch Tab -->
-            <div id="pane-touch" class="mc-tab-pane hidden">
-              <div class="mc-setting-row">
-                <span>Touch Control Mode</span>
-                <select id="pause-touch-style">
-                  <option value="joy_crosshair">Joystick + Aim Crosshair</option>
-                  <option value="dpad_tap">D-Pad + Tap Screen</option>
-                  <option value="joy_tap">Joystick + Tap Screen</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Floating Joystick</span>
-                <select id="pause-floating-joy">
-                  <option value="on">ON (Snaps Under Thumb)</option>
-                  <option value="off">OFF (Fixed Circle)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Button Size</span>
-                <select id="pause-btn-size">
-                  <option value="sm">Small (Compact)</option>
-                  <option value="md">Medium (Balanced)</option>
-                  <option value="lg">Large (Big Thumbs)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Button Opacity: <strong id="pause-btn-opacity-val">80%</strong></span>
-                <input id="pause-btn-opacity" type="range" min="40" max="100" step="5" value="80" />
-              </div>
-              <div class="mc-setting-row">
-                <span>Swap Jump &amp; Sneak</span>
-                <select id="pause-swap-js">
-                  <option value="off">OFF (Standard)</option>
-                  <option value="on">ON (Swapped)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Show Touch Controls</span>
-                <select id="pause-touch-vis">
-                  <option value="auto">Auto-Detect Device</option>
-                  <option value="on">Always ON</option>
-                  <option value="off">Always OFF</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Look Sensitivity: <strong id="pause-sens-val">100%</strong></span>
-                <input id="pause-sens" type="range" min="5" max="35" step="1" value="16" />
-              </div>
-            </div>
-
-            <!-- Video Tab -->
-            <div id="pane-video" class="mc-tab-pane hidden">
-              <div class="mc-setting-row">
-                <span>View Distance</span>
-                <select id="pause-render-dist">
-                  <option value="2">2 chunks (Ultra Fast)</option>
-                  <option value="3">3 chunks (Fast)</option>
-                  <option value="4">4 chunks (Balanced)</option>
-                  <option value="5">5 chunks</option>
-                  <option value="6">6 chunks</option>
-                  <option value="8">8 chunks</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Resolution Scale</span>
-                <select id="pause-res-scale">
-                  <option value="1">100% (Crisp Native)</option>
-                  <option value="0.85">85% (Balanced Boost)</option>
-                  <option value="0.7">70% (Max FPS)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Leaves Graphics</span>
-                <select id="pause-graphics">
-                  <option value="fancy">Fancy (See-Through)</option>
-                  <option value="fast">Fast (Opaque FPS Boost)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Auto-FPS Scaler</span>
-                <select id="pause-auto-fps">
-                  <option value="off">OFF (Crisp Native)</option>
-                  <option value="on">ON (Smooth 60 FPS)</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Field of View (FOV): <strong id="pause-fov-val">75</strong></span>
-                <input id="pause-fov" type="range" min="60" max="100" step="1" value="75" />
-              </div>
-            </div>
-
-            <!-- Audio Tab -->
-            <div id="pane-audio" class="mc-tab-pane hidden">
-              <div class="mc-setting-row">
-                <span>Sound Effects</span>
-                <select id="pause-sound">
-                  <option value="on">ON (Built-in)</option>
-                  <option value="off">OFF</option>
-                </select>
-              </div>
-              <div class="mc-setting-row">
-                <span>Ambient Music</span>
-                <select id="pause-music">
-                  <option value="on">ON (Calm Piano)</option>
-                  <option value="off">OFF</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Resources Tab -->
-            <div id="pane-resources" class="mc-tab-pane hidden">
-              <div class="mc-setting-row mc-setting-col">
-                <span>Custom Texture Pack (.png 256×256 Atlas — loaded only in your browser memory)</span>
-                <div class="pack-row">
-                  <input id="pause-pack-input" type="file" accept="image/png,image/*" />
-                  <button id="pause-pack-reset" class="mc-btn mc-btn-sm" type="button">Reset Default</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Controls Tab -->
-            <div id="pane-controls" class="mc-tab-pane hidden">
-              <div class="hotkey-grid" style="margin-top:0;">
-                <div><b>WASD</b> Move • <b>Space</b> Jump</div>
-                <div><b>Ctrl / R / 2×W</b> Sprint</div>
-                <div><b>F / 2×Space</b> Fly (Creative)</div>
-                <div><b>Shift</b> Sneak (Ledge-Safe)</div>
-                <div><b>Left / Right Click</b> Mine / Place</div>
-                <div><b>Middle-Click</b> Pick • <b>G / Q</b> Drop</div>
-                <div><b>E / B</b> Inventory &amp; Craft • <b>1-9</b> Slot</div>
-                <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
-                <div><b>Push Stick Outer Rim</b> Auto-Sprint (Phone)</div>
-                <div><b>2× Jump Button</b> Toggle Fly (Phone)</div>
-              </div>
+          <!-- Controls Tab -->
+          <div id="pane-controls" class="mc-tab-pane hidden">
+            <div class="hotkey-grid" style="margin-top:0;">
+              <div><b>WASD</b> Move • <b>Space</b> Jump</div>
+              <div><b>Ctrl / R / 2×W</b> Sprint</div>
+              <div><b>F / 2×Space</b> Fly (Creative)</div>
+              <div><b>Shift</b> Sneak (Ledge-Safe)</div>
+              <div><b>Left / Right Click</b> Mine / Place</div>
+              <div><b>Middle-Click</b> Pick • <b>G / Q</b> Drop</div>
+              <div><b>E / B</b> Inventory &amp; Craft • <b>1-9</b> Slot</div>
+              <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
+              <div><b>Push Stick Outer Rim</b> Auto-Sprint (Phone)</div>
+              <div><b>2× Jump Button</b> Toggle Fly (Phone)</div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </section>
+  </div>
 
-  <script src="/config.js?v=20261207"></script>
-  <script src="/world.js?v=20261207"></script>
-  <script src="/mobs.js?v=20261207"></script>
-  <script src="/engine.js?v=20261207"></script>
-  <script src="/audio.js?v=20261207"></script>
-  <script src="/storage.js?v=20261207"></script>
-  <script src="/supabase-client.js?v=20261207"></script>
-  <script src="/p2p.js?v=20261207"></script>
-  <script src="/app.js?v=20261207"></script>
+  <script src="/config.js?v=20261207v4"></script>
+  <script src="/world.js?v=20261207v4"></script>
+  <script src="/mobs.js?v=20261207v4"></script>
+  <script src="/engine.js?v=20261207v4"></script>
+  <script src="/audio.js?v=20261207v4"></script>
+  <script src="/storage.js?v=20261207v4"></script>
+  <script src="/supabase-client.js?v=20261207v4"></script>
+  <script src="/p2p.js?v=20261207v4"></script>
+  <script src="/app.js?v=20261207v4"></script>
 </body>
 </html>

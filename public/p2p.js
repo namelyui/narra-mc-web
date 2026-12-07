@@ -218,10 +218,12 @@
         this.onMessage?.(out);
       } else if (msg.type === 'block_set') {
         const bx = msg.x | 0, by = msg.y | 0, bz = msg.z | 0, blockId = msg.blockId | 0;
-        if (by < 1 || by > 127 || blockId < 0 || blockId > 15) return;
+        if (by < 1 || by > 127 || blockId < 0 || blockId >= 128) return;
         const out = { type: 'block_set', x: bx, y: by, z: bz, blockId, by: peer.username };
         this._broadcast(out, peer.id);
         this.onMessage?.(out);
+      } else if (msg.type === 'mob_hit') {
+        this.onMessage?.({ type: 'mob_hit', id: msg.id | 0, dmg: Math.max(1, Math.min(20, msg.dmg | 0)), kx: Number(msg.kx) || 0, kz: Number(msg.kz) || 0 });
       } else if (msg.type === 'chat' && typeof msg.text === 'string') {
         const text = msg.text.trim().slice(0, 180);
         if (!text) return;
@@ -272,6 +274,11 @@
 
     sendHostBlock(x, y, z, blockId) {
       this._broadcast({ type: 'block_set', x, y, z, blockId, by: this.user.username });
+    }
+
+    sendHostMobs(mobs) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'mobs_sync', mobs });
     }
 
     sendHostChat(text) {
@@ -395,6 +402,12 @@
     sendBlock(x, y, z, blockId) {
       if (this.dc && this.dc.readyState === 'open') {
         this.dc.send(JSON.stringify({ type: 'block_set', x, y, z, blockId }));
+      }
+    }
+
+    sendMobHit(id, dmg, kx, kz) {
+      if (this.dc && this.dc.readyState === 'open') {
+        this.dc.send(JSON.stringify({ type: 'mob_hit', id, dmg, kx, kz }));
       }
     }
 

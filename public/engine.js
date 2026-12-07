@@ -18,7 +18,9 @@
     'cactus_side', 'cactus_top', 'spruce_log_side', 'spruce_log_top', 'spruce_leaves', 'lava',
     'farmland', 'wheat_0', 'wheat_1', 'wheat_2', 'sapling',
     'redstone_off', 'redstone_on', 'lever_off', 'lever_on', 'plate',
-    'lamp_off', 'lamp_on', 'netherrack', 'portal', 'soul_sand', 'quartz_ore'
+    'lamp_off', 'lamp_on', 'netherrack', 'portal', 'soul_sand', 'quartz_ore',
+    'ladder', 'tnt_top', 'tnt_side', 'enchant_top', 'enchant_side', 'anvil',
+    'bookshelf', 'wool_yellow', 'wool_black', 'mossy_cobble'
   ];
 
   function generateBlockIcons(canvas, tilePx, grid) {
@@ -378,6 +380,48 @@
           } else if (name === 'quartz_ore') {
             const q = ((x >= 3 && x <= 5 && y >= 4 && y <= 6) || (x >= 10 && x <= 12 && y >= 9 && y <= 12));
             r = q ? 236 : 122 + n; g = q ? 228 : 46 + (n >> 1); b = q ? 220 : 46 + (n >> 1);
+          } else if (name === 'ladder') {
+            a = 0;
+            const rail = x === 3 || x === 4 || x === 11 || x === 12;
+            const rung = (y === 3 || y === 4 || y === 8 || y === 9 || y === 13 || y === 14) && x >= 3 && x <= 12;
+            if (rail || rung) { r = 158 + (n >> 1); g = 114 + (n >> 1); b = 62 + (n >> 1); a = 255; }
+          } else if (name === 'tnt_top') {
+            const rim = x <= 1 || y <= 1 || x >= 14 || y >= 14;
+            r = (rim ? 186 : 210) + (n >> 1); g = 46 + (n >> 1); b = 46 + (n >> 1);
+          } else if (name === 'tnt_side') {
+            if (y >= 5 && y <= 10) {
+              const txt = (y >= 7 && y <= 9 && (x % 4 !== 0));
+              r = txt ? 24 : 238; g = txt ? 24 : 238; b = txt ? 24 : 242;
+            } else {
+              const stripe = x % 2 === 0 ? 12 : -10;
+              r = 198 + stripe + (n >> 1); g = 46 + (n >> 1); b = 46 + (n >> 1);
+            }
+          } else if (name === 'enchant_top') {
+            const cloth = x >= 2 && x <= 13 && y >= 2 && y <= 13;
+            r = cloth ? (x >= 5 && x <= 10 && y >= 5 && y <= 10 ? 72 : 178) : 34;
+            g = cloth ? (x >= 5 && x <= 10 && y >= 5 && y <= 10 ? 210 : 38) : 24;
+            b = cloth ? (x >= 5 && x <= 10 && y >= 5 && y <= 10 ? 218 : 54) : 58;
+          } else if (name === 'enchant_side') {
+            r = y < 5 ? 172 : 34 + (n >> 1); g = y < 5 ? 38 : 24 + (n >> 1); b = y < 5 ? 54 : 58 + (n >> 1);
+          } else if (name === 'anvil') {
+            const v = 72 + (n >> 1);
+            r = v; g = v + 4; b = v + 10;
+          } else if (name === 'bookshelf') {
+            if (y <= 1 || y >= 14 || y === 7 || y === 8) {
+              r = 175 + (n >> 1); g = 132 + (n >> 1); b = 82 + (n >> 1);
+            } else {
+              const colIdx = Math.floor(x / 3) % 4;
+              r = colIdx === 0 ? 185 : (colIdx === 1 ? 52 : (colIdx === 2 ? 56 : 196));
+              g = colIdx === 0 ? 54  : (colIdx === 1 ? 105 : (colIdx === 2 ? 148 : 158));
+              b = colIdx === 0 ? 54  : (colIdx === 1 ? 188 : (colIdx === 2 ? 68 : 66));
+            }
+          } else if (name === 'wool_yellow') {
+            r = 228 + (n >> 1); g = 186 + (n >> 1); b = 48 + (n >> 1);
+          } else if (name === 'wool_black') {
+            r = 34 + (n >> 1); g = 36 + (n >> 1); b = 42 + (n >> 1);
+          } else if (name === 'mossy_cobble') {
+            const moss = hash(x, y, 607) < 92;
+            r = (moss ? 78 : 122) + n; g = (moss ? 124 : 122) + n; b = (moss ? 72 : 126) + n;
           }
 
           d[i] = clamp(r);
@@ -477,6 +521,40 @@
       } else if (item.armorSlot === 'chest') {
         const col = tierColors[item.tier] || '#a87143';
         px(2, 3, col, 12, 4); px(4, 7, col, 8, 7);
+      } else if (item.armorSlot === 'legs') {
+        const col = tierColors[item.tier] || '#a87143';
+        px(3, 3, col, 10, 4); px(3, 7, col, 4, 7); px(9, 7, col, 4, 7);
+      } else if (item.armorSlot === 'feet') {
+        const col = tierColors[item.tier] || '#a87143';
+        px(2, 6, col, 5, 5); px(2, 10, col, 6, 3);
+        px(9, 6, col, 5, 5); px(8, 10, col, 6, 3);
+      } else if (id === 152) { // Shield
+        px(3, 2, '#9e6b3b', 10, 11);
+        px(2, 3, '#cbd5e1', 1, 9); px(13, 3, '#cbd5e1', 1, 9);
+        px(3, 2, '#cbd5e1', 10, 1); px(4, 13, '#cbd5e1', 8, 1);
+        px(6, 5, '#e2e8f0', 4, 5);
+      } else if (id === 153 || id === 154 || id === 155) { // Bucket / Water / Lava
+        px(3, 4, '#cbd5e1', 10, 9); px(4, 12, '#94a3b8', 8, 2);
+        px(4, 3, '#64748b', 8, 2);
+        if (id === 154) px(4, 4, '#3b82f6', 8, 3);
+        else if (id === 155) px(4, 4, '#f97316', 8, 3);
+        else px(4, 4, '#475569', 8, 3);
+      } else if (id === 156) { // Oak Boat
+        px(2, 7, '#9e6b3b', 12, 4); px(4, 11, '#7c4f28', 8, 2);
+        px(3, 5, '#b8864f', 10, 2);
+      } else if (id === 157 || id === 158) { // Raw / Cooked Chicken
+        const ck = id === 158;
+        px(4, 5, ck ? '#d97706' : '#f9a8d4', 8, 6);
+        px(3, 7, ck ? '#b45309' : '#f472b6', 10, 4);
+        px(10, 10, '#fef3c7', 3, 2);
+      } else if (id === 159) { // Feather
+        for (let k = 0; k < 9; k++) px(3 + k, 12 - k, '#f8fafc', 3, 2);
+      } else if (id === 160) { // Raw Fish
+        px(4, 5, '#60a5fa', 7, 6); px(11, 4, '#3b82f6', 3, 8);
+        px(5, 7, '#1e293b', 2, 2);
+      } else if (id === 161) { // Emerald
+        px(5, 2, '#10b981', 6, 12); px(3, 4, '#34d399', 10, 8);
+        px(5, 4, '#a7f3d0', 3, 3);
       } else {
         const headCol = tierColors[item.tier] || '#d0d6e0';
         for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
@@ -517,7 +595,7 @@
     return out;
   }
 
-  function fillLookAtMat4(out, ex, ey, ez, cx, cy, cz) {
+  function fillLookAtMat4(out, ex, ey, ez, cx, cy, cz, rollRad = 0) {
     let fx = cx - ex, fy = cy - ey, fz = cz - ez;
     const fl = Math.hypot(fx, fy, fz) || 1;
     fx /= fl; fy /= fl; fz /= fl;
@@ -526,9 +604,18 @@
     const sl = Math.hypot(sx, sy, sz) || 1;
     sx /= sl; sy /= sl; sz /= sl;
 
-    const ux = sy * fz - sz * fy;
-    const uy = sz * fx - sx * fz;
-    const uz = sx * fy - sy * fx;
+    let ux = sy * fz - sz * fy;
+    let uy = sz * fx - sx * fz;
+    let uz = sx * fy - sy * fx;
+
+    if (rollRad !== 0) {
+      const cr = Math.cos(rollRad);
+      const sr = Math.sin(rollRad);
+      const nsx = sx * cr + ux * sr, nsy = sy * cr + uy * sr, nsz = sz * cr + uz * sr;
+      const nux = ux * cr - sx * sr, nuy = uy * cr - sy * sr, nuz = uz * cr - sz * sr;
+      sx = nsx; sy = nsy; sz = nsz;
+      ux = nux; uy = nuy; uz = nuz;
+    }
 
     out[0] = sx;  out[1] = ux;  out[2] = -fx; out[3] = 0;
     out[4] = sy;  out[5] = uy;  out[6] = -fy; out[7] = 0;
@@ -583,6 +670,8 @@
       uFogEnd: gl.getUniformLocation(prog, 'uFogEnd'),
       uSkyMult: gl.getUniformLocation(prog, 'uSkyMult'),
       uAtlas: gl.getUniformLocation(prog, 'uAtlas'),
+      uTime: gl.getUniformLocation(prog, 'uTime'),
+      uShimmer: gl.getUniformLocation(prog, 'uShimmer'),
       aPos: gl.getAttribLocation(prog, 'aPos'),
       aUv: gl.getAttribLocation(prog, 'aUv'),
       aTileOrigin: gl.getAttribLocation(prog, 'aTileOrigin'),
@@ -593,7 +682,11 @@
   // Shared 16x16 slice mask for zero-allocation greedy meshing
   const GREEDY_MASK = new Int32Array(256);
 
-  function computeGreedySolidFaces(world, cx, cz, fastLeaves, onQuad, statsOut) {
+  function calcCornerAo(s1, s2, c) {
+    return (s1 && s2) ? 3 : (s1 + s2 + c);
+  }
+
+  function computeGreedySolidFaces(world, cx, cz, fastLeaves, onQuad, statsOut, smoothAo = true) {
     const chunk = world.getChunk(cx, cz);
     if (!chunk) return;
     const data = chunk.data;
@@ -674,14 +767,24 @@
             const lByte = sampleLight(lx, y + dy, lz);
             const sky4 = lByte >>> 4;
             const blk4 = BLOCKS[id].emissive ? 15 : (lByte & 0xf);
-            let ao = 0;
-            if (dir === 0 && !BLOCKS[id].emissive) {
-              if (isOccludingAt(lx + 1, y + 1, lz)) ao++;
-              if (isOccludingAt(lx - 1, y + 1, lz)) ao++;
-              if (isOccludingAt(lx, y + 1, lz + 1)) ao++;
-              if (isOccludingAt(lx, y + 1, lz - 1)) ao++;
+            let ao8 = 0;
+            if (smoothAo && !BLOCKS[id].emissive) {
+              const ny = y + dy;
+              const oXM = isOccludingAt(lx - 1, ny, lz) ? 1 : 0;
+              const oXP = isOccludingAt(lx + 1, ny, lz) ? 1 : 0;
+              const oZM = isOccludingAt(lx, ny, lz - 1) ? 1 : 0;
+              const oZP = isOccludingAt(lx, ny, lz + 1) ? 1 : 0;
+              const cMM = isOccludingAt(lx - 1, ny, lz - 1) ? 1 : 0;
+              const cPM = isOccludingAt(lx + 1, ny, lz - 1) ? 1 : 0;
+              const cMP = isOccludingAt(lx - 1, ny, lz + 1) ? 1 : 0;
+              const cPP = isOccludingAt(lx + 1, ny, lz + 1) ? 1 : 0;
+              if (dir === 0) {
+                ao8 = (calcCornerAo(oXM, oZP, cMP) << 6) | (calcCornerAo(oXP, oZP, cPP) << 4) | (calcCornerAo(oXP, oZM, cPM) << 2) | calcCornerAo(oXM, oZM, cMM);
+              } else {
+                ao8 = (calcCornerAo(oXM, oZM, cMM) << 6) | (calcCornerAo(oXP, oZM, cPM) << 4) | (calcCornerAo(oXP, oZP, cPP) << 2) | calcCornerAo(oXM, oZP, cMP);
+              }
             }
-            mask[(lz << 4) | lx] = (id << 12) | (sky4 << 8) | (blk4 << 4) | ao;
+            mask[(lz << 4) | lx] = (id << 16) | (sky4 << 12) | (blk4 << 8) | ao8;
             any = true;
           }
         }
@@ -731,7 +834,24 @@
               const lByte = sampleLight(lx, y, lz + dz);
               const sky4 = lByte >>> 4;
               const blk4 = BLOCKS[id].emissive ? 15 : Math.max(selfL & 0xf, lByte & 0xf);
-              mask[(py << 4) | lx] = (id << 12) | (sky4 << 8) | (blk4 << 4);
+              let ao8 = 0;
+              if (smoothAo && !BLOCKS[id].emissive) {
+                const nz = lz + dz;
+                const oXM = isOccludingAt(lx - 1, y, nz) ? 1 : 0;
+                const oXP = isOccludingAt(lx + 1, y, nz) ? 1 : 0;
+                const oYM = isOccludingAt(lx, y - 1, nz) ? 1 : 0;
+                const oYP = isOccludingAt(lx, y + 1, nz) ? 1 : 0;
+                const cMM = isOccludingAt(lx - 1, y - 1, nz) ? 1 : 0;
+                const cPM = isOccludingAt(lx + 1, y - 1, nz) ? 1 : 0;
+                const cMP = isOccludingAt(lx - 1, y + 1, nz) ? 1 : 0;
+                const cPP = isOccludingAt(lx + 1, y + 1, nz) ? 1 : 0;
+                if (dir === 2) {
+                  ao8 = (calcCornerAo(oXM, oYM, cMM) << 6) | (calcCornerAo(oXP, oYM, cPM) << 4) | (calcCornerAo(oXP, oYP, cPP) << 2) | calcCornerAo(oXM, oYP, cMP);
+                } else {
+                  ao8 = (calcCornerAo(oXP, oYM, cPM) << 6) | (calcCornerAo(oXM, oYM, cMM) << 4) | (calcCornerAo(oXM, oYP, cMP) << 2) | calcCornerAo(oXP, oYP, cPP);
+                }
+              }
+              mask[(py << 4) | lx] = (id << 16) | (sky4 << 12) | (blk4 << 8) | ao8;
               any = true;
             }
           }
@@ -784,7 +904,24 @@
               const lByte = sampleLight(lx + dx, y, lz);
               const sky4 = lByte >>> 4;
               const blk4 = BLOCKS[id].emissive ? 15 : Math.max(selfL & 0xf, lByte & 0xf);
-              mask[(py << 4) | lz] = (id << 12) | (sky4 << 8) | (blk4 << 4);
+              let ao8 = 0;
+              if (smoothAo && !BLOCKS[id].emissive) {
+                const nx = lx + dx;
+                const oZM = isOccludingAt(nx, y, lz - 1) ? 1 : 0;
+                const oZP = isOccludingAt(nx, y, lz + 1) ? 1 : 0;
+                const oYM = isOccludingAt(nx, y - 1, lz) ? 1 : 0;
+                const oYP = isOccludingAt(nx, y + 1, lz) ? 1 : 0;
+                const cMM = isOccludingAt(nx, y - 1, lz - 1) ? 1 : 0;
+                const cPM = isOccludingAt(nx, y - 1, lz + 1) ? 1 : 0;
+                const cMP = isOccludingAt(nx, y + 1, lz - 1) ? 1 : 0;
+                const cPP = isOccludingAt(nx, y + 1, lz + 1) ? 1 : 0;
+                if (dir === 4) {
+                  ao8 = (calcCornerAo(oZP, oYM, cPM) << 6) | (calcCornerAo(oZM, oYM, cMM) << 4) | (calcCornerAo(oZM, oYP, cMP) << 2) | calcCornerAo(oZP, oYP, cPP);
+                } else {
+                  ao8 = (calcCornerAo(oZM, oYM, cMM) << 6) | (calcCornerAo(oZP, oYM, cPM) << 4) | (calcCornerAo(oZP, oYP, cPP) << 2) | calcCornerAo(oZM, oYP, cMP);
+                }
+              }
+              mask[(py << 4) | lz] = (id << 16) | (sky4 << 12) | (blk4 << 8) | ao8;
               any = true;
             }
           }
@@ -830,6 +967,9 @@
 
       this.fov = 75;
       this.fastLeaves = false;
+      this.smoothAo = true;
+      this.clouds = true;
+      this.weatherFx = true;
       this.lastDrawnChunks = 0;
       this.lastTotalChunks = 0;
 
@@ -928,14 +1068,17 @@
          uniform float uFogStart;
          uniform float uFogEnd;
          uniform float uSkyMult;
+         uniform float uTime;
+         uniform float uShimmer;
          void main() {
            vec4 tex = texture2D(uAtlas, vUv);
            if (tex.a < 0.1) discard;
            float skyLit = vColor.g * uSkyMult;
            float blkLit = vColor.b;
            float lum = clamp(max(skyLit, blkLit), 0.12, 1.05) * vColor.r;
+           float wave = 1.0 + uShimmer * 0.09 * sin(uTime * 3.4 + vUv.x * 160.0 + vUv.y * 120.0);
            float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
-           vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
+           vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6) * wave;
            vec4 col = vec4(tex.rgb * lightCol, tex.a * vColor.a);
            float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
            gl_FragColor = vec4(mix(col.rgb, uFogColor, fog), col.a);
@@ -1005,25 +1148,53 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, this.itemCubeVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this._unitTexturedCubeVerts()), gl.STATIC_DRAW);
 
+      const starVerts = this._buildStarsVerts();
+      this.starsVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.starsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, starVerts, gl.STATIC_DRAW);
+      this.starsCount = starVerts.length / 4;
+
+      const cloudVerts = this._buildCloudsVerts();
+      this.cloudsVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.cloudsVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, cloudVerts, gl.STATIC_DRAW);
+      this.cloudsCount = cloudVerts.length / 4;
+
       // Reusable growable scratch buffers & fixed math buffers
       this._solidData = new Float32Array(65536);
       this._cutoutData = new Float32Array(32768);
       this._transData = new Float32Array(16384);
       this._projMat = new Float32Array(16);
+      this._vmProjMat = new Float32Array(16);
       this._viewMat = new Float32Array(16);
       this._vpMat = new Float32Array(16);
       this._modelMat = new Float32Array(16);
       this._mvpMat = new Float32Array(16);
       this._frustumPlanes = new Float32Array(24);
       this._selVerts = new Float32Array(72);
+      this._rainPts = new Float32Array(72 * 3);
+      for (let i = 0; i < 72; i++) {
+        this._rainPts[i * 3] = (Math.random() - 0.5) * 20;
+        this._rainPts[i * 3 + 1] = Math.random() * 14;
+        this._rainPts[i * 3 + 2] = (Math.random() - 0.5) * 20;
+      }
+      this._lastWeatherTs = 0;
     }
 
     setOptions(opts, world) {
       if (typeof opts.fov === 'number') this.fov = opts.fov;
+      if (typeof opts.clouds === 'boolean') this.clouds = opts.clouds;
+      if (typeof opts.weatherFx === 'boolean') this.weatherFx = opts.weatherFx;
+      let dirty = false;
       if (typeof opts.fastLeaves === 'boolean' && opts.fastLeaves !== this.fastLeaves) {
         this.fastLeaves = opts.fastLeaves;
-        if (world) this.markAllChunksDirty(world);
+        dirty = true;
       }
+      if (typeof opts.smoothAo === 'boolean' && opts.smoothAo !== this.smoothAo) {
+        this.smoothAo = opts.smoothAo;
+        dirty = true;
+      }
+      if (dirty && world) this.markAllChunksDirty(world);
     }
 
     markAllChunksDirty(world) {
@@ -1055,10 +1226,52 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
     }
 
-    static greedyBenchmarkChunk(world, cx, cz, fastLeaves = false) {
+    static greedyBenchmarkChunk(world, cx, cz, fastLeaves = false, smoothAo = true) {
       const stats = { naiveQuads: 0, mergedQuads: 0 };
-      computeGreedySolidFaces(world, cx, cz, fastLeaves, () => {}, stats);
+      computeGreedySolidFaces(world, cx, cz, fastLeaves, () => {}, stats, smoothAo);
       return stats;
+    }
+
+    _buildStarsVerts() {
+      const out = [];
+      for (let i = 0; i < 140; i++) {
+        const theta = ((i * 2654435761) >>> 0) / 4294967295 * 6.28318;
+        const y = 0.12 + ((((i * 1103515245 + 12345) >>> 0) % 1000) / 1000) * 0.85;
+        const r = Math.sqrt(Math.max(0.01, 1 - y * y));
+        const x = Math.cos(theta) * r;
+        const z = Math.sin(theta) * r;
+        const sz = 0.011;
+        out.push(
+          x - sz, y - sz, z, 1.0,
+          x + sz, y - sz, z, 1.0,
+          x + sz, y + sz, z, 1.0,
+          x - sz, y - sz, z, 1.0,
+          x + sz, y + sz, z, 1.0,
+          x - sz, y + sz, z, 1.0
+        );
+      }
+      return new Float32Array(out);
+    }
+
+    _buildCloudsVerts() {
+      const unit = this._unitBoxVerts();
+      const out = [];
+      for (let i = 0; i < 42; i++) {
+        const hx = ((((i * 73856093) ^ 19349663) >>> 0) % 240) - 120;
+        const hz = ((((i * 83492791) ^ 2971215073) >>> 0) % 240) - 120;
+        const sx = 12 + (i % 4) * 6;
+        const sz = 10 + ((i >> 2) % 3) * 6;
+        const sy = 2.6;
+        for (let k = 0; k < unit.length; k += 4) {
+          out.push(
+            hx + unit[k] * sx,
+            unit[k + 1] * sy,
+            hz + unit[k + 2] * sz,
+            unit[k + 3]
+          );
+        }
+      }
+      return new Float32Array(out);
     }
 
     _unitBoxVerts() {
@@ -1232,16 +1445,25 @@
       };
 
       // 11-float vertex for solidProg (pos3 + uv2 + tileOrig2 + col4)
-      const pushSolidQuad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uw, vh, orig, s, skyN, blkN) => {
+      const pushSolidQuad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uw, vh, orig, s0, skyN, blkN, s1 = s0, s2 = s0, s3 = s0, flip = false) => {
         const arr = this._ensureCap('_solidData', sLen + 66);
         const tu = orig[0], tv = orig[1];
         let o = sLen;
-        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-        arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-        arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-        arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-        arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        if (flip) {
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        } else {
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+        }
         sLen = o;
       };
 
@@ -1294,19 +1516,30 @@
         return nb.transparent || nb.liquid;
       };
 
+      const AO_MULT = [1.0, 0.85, 0.70, 0.56];
       const baseX = cx * CHUNK_W;
       const baseZ = cz * CHUNK_W;
       const maxYLoop = Math.min(CHUNK_H - 1, (chunk.maxY || 96) + 1);
       const inv15 = 1 / 15;
 
-      // Pass A: Greedy-merged solid opaque blocks
+      // Pass A: Greedy-merged solid opaque blocks with smooth corner AO
       computeGreedySolidFaces(world, cx, cz, fastLeaves, (dir, lx, y, lz, w, h, key) => {
-        const id = key >>> 12;
+        const id = (key >>> 16) & 0xff;
         const b = BLOCKS[id];
         if (!b) return;
-        const skyN = ((key >>> 8) & 0xf) * inv15;
-        const blkN = ((key >>> 4) & 0xf) * inv15;
-        const ao = key & 0xf;
+        const skyN = ((key >>> 12) & 0xf) * inv15;
+        const blkN = ((key >>> 8) & 0xf) * inv15;
+        const ao0 = (key >>> 6) & 3;
+        const ao1 = (key >>> 4) & 3;
+        const ao2 = (key >>> 2) & 3;
+        const ao3 = key & 3;
+        const flip = (ao0 + ao2) > (ao1 + ao3);
+        const baseShade = b.emissive ? 1.12 : (dir === 0 ? 1.0 : (dir === 1 ? 0.55 : (dir < 4 ? 0.82 : 0.72)));
+        const s0 = baseShade * AO_MULT[ao0];
+        const s1 = baseShade * AO_MULT[ao1];
+        const s2 = baseShade * AO_MULT[ao2];
+        const s3 = baseShade * AO_MULT[ao3];
+
         const wx = baseX + lx;
         const wz = baseZ + lz;
         const tOrig = origins[dir === 0 ? b.top : (dir === 1 ? b.bottom : b.side)] || origins.stone;
@@ -1314,25 +1547,19 @@
         const vh = h - 0.001;
 
         if (dir === 0) {
-          const s = (b.emissive ? 1.12 : 1.0) * (1.0 - ao * 0.028);
-          pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else if (dir === 1) {
-          const s = b.emissive ? 1.12 : 0.55;
-          pushSolidQuad(wx, y, wz, wx+w, y, wz, wx+w, y, wz+h, wx, y, wz+h, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx, y, wz, wx+w, y, wz, wx+w, y, wz+h, wx, y, wz+h, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else if (dir === 2) {
-          const s = b.emissive ? 1.12 : 0.82;
-          pushSolidQuad(wx, y, wz+1, wx+w, y, wz+1, wx+w, y+h, wz+1, wx, y+h, wz+1, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx, y, wz+1, wx+w, y, wz+1, wx+w, y+h, wz+1, wx, y+h, wz+1, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else if (dir === 3) {
-          const s = b.emissive ? 1.12 : 0.82;
-          pushSolidQuad(wx+w, y, wz, wx, y, wz, wx, y+h, wz, wx+w, y+h, wz, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx+w, y, wz, wx, y, wz, wx, y+h, wz, wx+w, y+h, wz, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else if (dir === 4) {
-          const s = b.emissive ? 1.12 : 0.72;
-          pushSolidQuad(wx+1, y, wz+w, wx+1, y, wz, wx+1, y+h, wz, wx+1, y+h, wz+w, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx+1, y, wz+w, wx+1, y, wz, wx+1, y+h, wz, wx+1, y+h, wz+w, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else {
-          const s = b.emissive ? 1.12 : 0.72;
-          pushSolidQuad(wx, y, wz, wx, y, wz+w, wx, y+h, wz+w, wx, y+h, wz, uw, vh, tOrig, s, skyN, blkN);
+          pushSolidQuad(wx, y, wz, wx, y, wz+w, wx, y+h, wz+w, wx, y+h, wz, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         }
-      });
+      }, null, this.smoothAo);
 
       // Pass B: Non-greedy special shapes, plants, leaves, glass, water, lava, portal
       for (let y = 0; y <= maxYLoop; y++) {
@@ -1364,6 +1591,18 @@
             if (b.shape === 'torch') {
               const uv = uvs[b.side] || uvs.torch;
               pushBox('_cutoutData', wx+0.42, y, wz+0.42, wx+0.58, y+0.62, wz+0.58, uv, uv, selfSky, Math.max(selfBlk, b.emissive ? 1.0 : 0.75), 1.0, Boolean(b.emissive));
+              continue;
+            }
+            if (b.shape === 'ladder') {
+              const uv = uvs.ladder || uvs.planks;
+              pushBox('_cutoutData', wx+0.05, y, wz+0.02, wx+0.95, y+1.0, wz+0.12, uv, uv, selfSky, selfBlk, 1.0, false);
+              continue;
+            }
+            if (b.shape === 'anvil') {
+              const orig = origins.anvil || origins.stone;
+              pushSolidBox(wx+0.12, y, wz+0.12, wx+0.88, y+0.28, wz+0.88, orig, orig, selfSky, selfBlk);
+              pushSolidBox(wx+0.25, y+0.28, wz+0.25, wx+0.75, y+0.58, wz+0.75, orig, orig, selfSky, selfBlk);
+              pushSolidBox(wx+0.08, y+0.58, wz+0.18, wx+0.92, y+0.98, wz+0.82, orig, orig, selfSky, selfBlk);
               continue;
             }
             if (b.shape === 'carpet') {
@@ -1485,9 +1724,9 @@
       }
     }
 
-    computeSkyColor(dayTime, dimension = 'overworld') {
+    computeSkyColor(dayTime, dimension = 'overworld', weather = 'clear') {
       if (dimension === 'nether') {
-        return { rgb: [0.24, 0.05, 0.05], skyMult: 0.45 };
+        return { rgb: [0.24, 0.05, 0.05], skyMult: 0.45, starAlpha: 0 };
       }
       const t = ((dayTime % 24000) + 24000) % 24000;
       let d;
@@ -1495,13 +1734,41 @@
       else if (t < 13500) d = 1.0 - (t - 12000) / 1500;
       else if (t < 22500) d = 0.08;
       else d = 0.08 + ((t - 22500) / 1500) * 0.92;
+
+      let r = 0.05 + 0.45 * d;
+      let g = 0.07 + 0.65 * d;
+      let b = 0.12 + 0.86 * d;
+
+      // Smooth warm orange sunrise/sunset glow
+      let dusk = 0;
+      if (t >= 11700 && t <= 13700) {
+        dusk = Math.sin(((t - 11700) / 2000) * Math.PI);
+      } else if (t >= 22400 || t <= 900) {
+        const u = t >= 22400 ? (t - 22400) / 2500 : (t + 1600) / 2500;
+        dusk = Math.sin(u * Math.PI);
+      }
+      if (dusk > 0) {
+        r = r * (1 - dusk * 0.55) + 0.86 * (dusk * 0.55);
+        g = g * (1 - dusk * 0.55) + 0.42 * (dusk * 0.55);
+        b = b * (1 - dusk * 0.55) + 0.24 * (dusk * 0.55);
+      }
+
+      if (weather === 'rain') {
+        const gray = (r * 0.35 + g * 0.45 + b * 0.2) * 0.72;
+        r = r * 0.45 + gray * 0.55;
+        g = g * 0.45 + gray * 0.55;
+        b = b * 0.45 + (gray + 0.06) * 0.55;
+      }
+
+      const starAlpha = weather === 'rain' ? 0 : Math.max(0, Math.min(1, (0.55 - d) * 2.0));
       return {
-        rgb: [0.05 + 0.45 * d, 0.07 + 0.65 * d, 0.12 + 0.86 * d],
-        skyMult: 0.22 + 0.78 * d
+        rgb: [r, g, b],
+        skyMult: (0.22 + 0.78 * d) * (weather === 'rain' ? 0.82 : 1.0),
+        starAlpha
       };
     }
 
-    _bindChunkProgram(loc, vp, playerX, eyeY, playerZ, sky, fogStart, fogEnd) {
+    _bindChunkProgram(loc, vp, playerX, eyeY, playerZ, sky, fogStart, fogEnd, timeSec = 0, shimmer = 0) {
       const gl = this.gl;
       gl.useProgram(loc.prog);
       gl.uniformMatrix4fv(loc.uViewProj, false, vp);
@@ -1510,6 +1777,8 @@
       gl.uniform1f(loc.uFogStart, fogStart);
       gl.uniform1f(loc.uFogEnd, fogEnd);
       gl.uniform1f(loc.uSkyMult, sky.skyMult);
+      if (loc.uTime) gl.uniform1f(loc.uTime, timeSec);
+      if (loc.uShimmer) gl.uniform1f(loc.uShimmer, shimmer);
       gl.uniform1i(loc.uAtlas, 0);
       gl.enableVertexAttribArray(loc.aPos);
       gl.enableVertexAttribArray(loc.aUv);
@@ -1558,21 +1827,36 @@
         r = 0.98; g = 0.28; b = 0.28;
       }
       const yaw = ent.yaw || 0;
-      const legSwing = Math.sin(ent.walkPhase || 0) * 0.14;
+      const sc = ent.baby ? 0.58 : 1.0;
+      const legSwing = Math.sin(ent.walkPhase || 0) * 0.14 * sc;
       const sinY = Math.sin(yaw);
       const cosY = Math.cos(yaw);
 
       if (ent.model === 'quad') {
+        if (ent.type === 'chicken') {
+          const drawY = -yaw;
+          const bw = 0.36 * sc, bh = 0.34 * sc, bl = 0.48 * sc, lh = 0.24 * sc;
+          this._drawColorBox(vp, bp, ent.x, ent.y + lh, ent.z, bl, bh, bw, drawY, r, g, b, 1.0);
+          const hx = ent.x + cosY * (bl * 0.45), hz = ent.z + sinY * (bl * 0.45);
+          this._drawColorBox(vp, bp, hx, ent.y + lh + 0.14 * sc, hz, 0.24 * sc, 0.26 * sc, 0.24 * sc, drawY, r, g, b, 1.0);
+          this._drawColorBox(vp, bp, hx + cosY * 0.15 * sc, ent.y + lh + 0.20 * sc, hz + sinY * 0.15 * sc, 0.14 * sc, 0.08 * sc, 0.16 * sc, drawY, 0.95, 0.65, 0.14, 1.0);
+          this._drawColorBox(vp, bp, hx + cosY * 0.14 * sc, ent.y + lh + 0.11 * sc, hz + sinY * 0.14 * sc, 0.10 * sc, 0.09 * sc, 0.09 * sc, drawY, 0.88, 0.16, 0.18, 1.0);
+          const lxOff = -sinY * (0.10 * sc), lzOff = cosY * (0.10 * sc);
+          this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, 0.07 * sc, lh + legSwing * 0.3, 0.07 * sc, drawY, 0.94, 0.70, 0.18, 1.0);
+          this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, 0.07 * sc, lh - legSwing * 0.3, 0.07 * sc, drawY, 0.94, 0.70, 0.18, 1.0);
+          return;
+        }
         const isSpider = ent.type === 'spider';
         const isWolf = ent.type === 'wolf';
+        const isCat = ent.type === 'cat';
         const isPig = ent.type === 'pig';
         const isCow = ent.type === 'cow';
         const isSheep = ent.type === 'sheep';
-        const sitDrop = (isWolf && ent.sitting) ? 0.14 : 0;
-        const bodyH = isSpider ? 0.28 : (isWolf ? 0.38 : (isPig ? 0.44 : 0.52));
-        const legH = Math.max(0.14, (isSpider ? 0.28 : (isWolf ? 0.34 : 0.42)) - sitDrop);
-        const bodyW = isSpider ? 0.66 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54));
-        const bodyLen = isSpider ? 0.86 : (isWolf ? 0.78 : 0.92);
+        const sitDrop = ((isWolf || isCat) && ent.sitting) ? 0.14 * sc : 0;
+        const bodyH = (isSpider ? 0.28 : (isCat ? 0.28 : (isWolf ? 0.38 : (isPig ? 0.44 : 0.52)))) * sc;
+        const legH = Math.max(0.12, ((isSpider ? 0.28 : (isCat ? 0.26 : (isWolf ? 0.34 : 0.42))) * sc) - sitDrop);
+        const bodyW = (isSpider ? 0.66 : (isCat ? 0.32 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54)))) * sc;
+        const bodyLen = (isSpider ? 0.86 : (isCat ? 0.66 : (isWolf ? 0.78 : 0.92))) * sc;
 
         // Torso (note yaw faces +cosY/+sinY; local Z is length along cosY/sinY if rotated around Y:
         //Wait: _drawColorBox uses x'=cx*c + sz*s, z'= -cx*s + sz*c, so local +X points toward (cos(yaw), -sin(yaw))!
@@ -1581,49 +1865,49 @@
         this._drawColorBox(vp, bp, ent.x, ent.y + legH, ent.z, bodyLen, bodyH, bodyW, drawY, r, g, b, 1.0);
 
         if (isCow && ent.hurtTimer <= 0) {
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.08, ent.y + legH + bodyH - 0.06, ent.z + sinY * 0.08, 0.38, 0.10, 0.44, drawY, 0.92, 0.92, 0.92, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.08 * sc, ent.y + legH + bodyH - 0.06 * sc, ent.z + sinY * 0.08 * sc, 0.38 * sc, 0.10 * sc, 0.44 * sc, drawY, 0.92, 0.92, 0.92, 1.0);
         }
-        if (isWolf) {
+        if (isWolf || isCat) {
           // Tail & collar
           const tx = ent.x - cosY * (bodyLen * 0.55);
           const tz = ent.z - sinY * (bodyLen * 0.55);
-          this._drawColorBox(vp, bp, tx, ent.y + legH + 0.14, tz, 0.32, 0.12, 0.12, drawY, r * 0.9, g * 0.9, b * 0.9, 1.0);
+          this._drawColorBox(vp, bp, tx, ent.y + legH + (isCat ? 0.20 : 0.14) * sc, tz, 0.32 * sc, 0.10 * sc, 0.10 * sc, drawY, r * 0.9, g * 0.9, b * 0.9, 1.0);
           if (ent.tamed) {
             const cx = ent.x + cosY * (bodyLen * 0.36);
             const cz = ent.z + sinY * (bodyLen * 0.36);
-            this._drawColorBox(vp, bp, cx, ent.y + legH + 0.04, cz, 0.14, bodyH + 0.04, bodyW + 0.05, drawY, 0.92, 0.18, 0.18, 1.0);
+            this._drawColorBox(vp, bp, cx, ent.y + legH + 0.04 * sc, cz, 0.14 * sc, bodyH + 0.04 * sc, bodyW + 0.05 * sc, drawY, isCat ? 0.16 : 0.92, isCat ? 0.78 : 0.18, isCat ? 0.92 : 0.18, 1.0);
           }
         }
 
         // Head
         const hx = ent.x + cosY * (bodyLen * 0.54);
         const hz = ent.z + sinY * (bodyLen * 0.54);
-        const headY = ent.y + legH + (isSpider ? 0.02 : 0.14);
+        const headY = ent.y + legH + (isSpider ? 0.02 : (isCat ? 0.10 : 0.14)) * sc;
         const hr = (isSheep && ent.hurtTimer <= 0) ? 0.88 : r * 0.92;
         const hg = (isSheep && ent.hurtTimer <= 0) ? 0.76 : g * 0.92;
         const hb = (isSheep && ent.hurtTimer <= 0) ? 0.62 : b * 0.92;
-        const hSize = isWolf ? 0.36 : 0.42;
+        const hSize = (isCat ? 0.30 : (isWolf ? 0.36 : 0.42)) * sc;
         this._drawColorBox(vp, bp, hx, headY, hz, hSize, hSize, hSize, drawY, hr, hg, hb, 1.0);
 
         // Eyes & Snout / Ears
         const sx = hx + cosY * (hSize * 0.48);
         const sz = hz + sinY * (hSize * 0.48);
-        const eyeSideX = -sinY * 0.11;
-        const eyeSideZ = cosY * 0.11;
+        const eyeSideX = -sinY * (0.11 * sc);
+        const eyeSideZ = cosY * (0.11 * sc);
         if (isPig || isWolf || isCow) {
           const sr = isPig ? 0.96 : (isCow ? 0.78 : 0.82);
           const sg = isPig ? 0.62 : (isCow ? 0.68 : 0.80);
           const sb = isPig ? 0.72 : (isCow ? 0.62 : 0.76);
-          this._drawColorBox(vp, bp, sx, headY + 0.06, sz, 0.18, 0.16, 0.22, drawY, sr, sg, sb, 1.0);
+          this._drawColorBox(vp, bp, sx, headY + 0.06 * sc, sz, 0.18 * sc, 0.16 * sc, 0.22 * sc, drawY, sr, sg, sb, 1.0);
         }
-        const er = isSpider ? 0.92 : 0.12;
-        const eg = 0.12;
+        const er = isSpider ? 0.92 : (isCat ? 0.22 : 0.12);
+        const eg = isCat ? 0.82 : 0.12;
         const eb = 0.14;
-        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) + eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) + eyeSideZ, 0.08, 0.07, 0.07, drawY, er, eg, eb, 1.0);
-        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) - eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) - eyeSideZ, 0.08, 0.07, 0.07, drawY, er, eg, eb, 1.0);
-        if (isWolf) {
-          this._drawColorBox(vp, bp, hx + eyeSideX * 1.1, headY + hSize, hz + eyeSideZ * 1.1, 0.10, 0.12, 0.10, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
-          this._drawColorBox(vp, bp, hx - eyeSideX * 1.1, headY + hSize, hz - eyeSideZ * 1.1, 0.10, 0.12, 0.10, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) + eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) + eyeSideZ, 0.08 * sc, 0.07 * sc, 0.07 * sc, drawY, er, eg, eb, 1.0);
+        this._drawColorBox(vp, bp, hx + cosY * (hSize * 0.44) - eyeSideX, headY + hSize * 0.55, hz + sinY * (hSize * 0.44) - eyeSideZ, 0.08 * sc, 0.07 * sc, 0.07 * sc, drawY, er, eg, eb, 1.0);
+        if (isWolf || isCat) {
+          this._drawColorBox(vp, bp, hx + eyeSideX * 1.1, headY + hSize, hz + eyeSideZ * 1.1, 0.09 * sc, 0.11 * sc, 0.09 * sc, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
+          this._drawColorBox(vp, bp, hx - eyeSideX * 1.1, headY + hSize, hz - eyeSideZ * 1.1, 0.09 * sc, 0.11 * sc, 0.09 * sc, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
         }
 
         // 4 Legs
@@ -1634,15 +1918,16 @@
         const legColR = isSheep ? 0.82 : r * 0.74;
         const legColG = isSheep ? 0.70 : g * 0.74;
         const legColB = isSheep ? 0.56 : b * 0.74;
-        this._drawColorBox(vp, bp, ent.x + fxOff + lxOff, ent.y, ent.z + fzOff + lzOff, 0.14, legH + legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
-        this._drawColorBox(vp, bp, ent.x + fxOff - lxOff, ent.y, ent.z + fzOff - lzOff, 0.14, legH - legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
-        this._drawColorBox(vp, bp, ent.x - fxOff + lxOff, ent.y, ent.z - fzOff + lzOff, 0.14, legH - legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
-        this._drawColorBox(vp, bp, ent.x - fxOff - lxOff, ent.y, ent.z - fzOff - lzOff, 0.14, legH + legSwing * 0.4, 0.14, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x + fxOff + lxOff, ent.y, ent.z + fzOff + lzOff, 0.14 * sc, legH + legSwing * 0.4, 0.14 * sc, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x + fxOff - lxOff, ent.y, ent.z + fzOff - lzOff, 0.14 * sc, legH - legSwing * 0.4, 0.14 * sc, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x - fxOff + lxOff, ent.y, ent.z - fzOff + lzOff, 0.14 * sc, legH - legSwing * 0.4, 0.14 * sc, drawY, legColR, legColG, legColB, 1.0);
+        this._drawColorBox(vp, bp, ent.x - fxOff - lxOff, ent.y, ent.z - fzOff - lzOff, 0.14 * sc, legH + legSwing * 0.4, 0.14 * sc, drawY, legColR, legColG, legColB, 1.0);
       } else {
-        // Humanoid (Remote Player, Zombie, Skeleton, Creeper)
+        // Humanoid (Remote Player, Zombie, Skeleton, Creeper, Villager)
         const isCreeper = ent.type === 'creeper';
         const isSkeleton = ent.type === 'skeleton';
         const isZombie = ent.type === 'zombie';
+        const isVillager = ent.type === 'villager';
         const drawY = -yaw;
         const lxOff = -sinY * 0.14;
         const lzOff = cosY * 0.14;
@@ -1668,6 +1953,9 @@
           this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 - legSwing, limbW, drawY, r * 0.65, g * 0.65, b * 0.78, 1.0);
           // Torso
           this._drawColorBox(vp, bp, ent.x, ent.y + 0.68, ent.z, isSkeleton ? 0.22 : 0.28, 0.66, 0.50, drawY, r, g, b, 1.0);
+          if (isVillager && ent.hurtTimer <= 0) {
+            this._drawColorBox(vp, bp, ent.x + cosY * 0.14, ent.y + 0.90, ent.z + sinY * 0.14, 0.08, 0.14, 0.14, drawY, 0.12, 0.76, 0.45, 1.0);
+          }
           // Arms
           const armXOff = -sinY * 0.36;
           const armZOff = cosY * 0.36;
@@ -1678,23 +1966,124 @@
           this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
           this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
           // Head & eyes
-          const hr = ent.hurtTimer > 0 ? 0.98 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : 0.88));
-          const hg = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : 0.72));
-          const hb = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : 0.56));
-          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34, ent.z, 0.44, 0.44, 0.44, drawY, hr, hg, hb, 1.0);
+          const hr = ent.hurtTimer > 0 ? 0.98 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : (isVillager ? 0.84 : 0.88)));
+          const hg = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : (isVillager ? 0.64 : 0.72)));
+          const hb = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : (isVillager ? 0.50 : 0.56)));
+          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34, ent.z, 0.44, isVillager ? 0.50 : 0.44, 0.44, drawY, hr, hg, hb, 1.0);
+          if (isVillager) {
+            this._drawColorBox(vp, bp, ent.x + cosY * 0.24, ent.y + 1.34, ent.z + sinY * 0.24, 0.12, 0.18, 0.12, drawY, hr * 0.9, hg * 0.9, hb * 0.9, 1.0);
+          }
           this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
           this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
         }
       }
     }
 
-    render(world, player, renderDist, hit, remotePlayers, mineState, mobsList, dropsList, particlesList, projectilesList) {
+    _drawHeldViewmodel(w, h, handState, skyMult) {
+      if (!handState) return;
+      const gl = this.gl;
+      const aspect = w / Math.max(1, h);
+      const vmProj = fillPerspectiveMat4(this._vmProjMat, (56 * Math.PI) / 180, aspect, 0.05, 8);
+      const bob = Math.sin(handState.walkBob || 0) * ((handState.moveSpeed || 0) > 0.2 ? 0.032 : 0);
+      const sw = Math.sin((handState.swing || 0) * Math.PI);
+      const hx = 0.46 - sw * 0.22;
+      const hy = -0.36 + bob - sw * 0.14;
+      const hz = -0.78 - sw * 0.20;
+      const heldId = handState.heldId || 0;
+
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+
+      if (heldId > 0 && heldId < 100 && BLOCKS[heldId]) {
+        const b = BLOCKS[heldId];
+        const uv = this.atlas.uvs[b.side || b.top] || this.atlas.uvs.stone;
+        const il = this.itemLoc;
+        const model = this._modelMat;
+        const yaw = -0.45 - sw * 0.6;
+        const c = Math.cos(yaw) * 0.26;
+        const s = Math.sin(yaw) * 0.26;
+        model[0] = c;   model[1] = 0;    model[2] = -s;  model[3] = 0;
+        model[4] = 0;   model[5] = 0.26; model[6] = 0;   model[7] = 0;
+        model[8] = s;   model[9] = 0;    model[10] = c;  model[11] = 0;
+        model[12] = hx; model[13] = hy + 0.08; model[14] = hz; model[15] = 1;
+        const mvp = mulMat4(vmProj, model, this._mvpMat);
+        gl.useProgram(il.prog);
+        gl.bindTexture(gl.TEXTURE_2D, this.tex);
+        gl.enableVertexAttribArray(il.aPos);
+        gl.enableVertexAttribArray(il.aUv);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.itemCubeVbo);
+        gl.vertexAttribPointer(il.aPos, 3, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribPointer(il.aUv, 2, gl.FLOAT, false, 20, 12);
+        gl.uniform1i(il.uAtlas, 0);
+        gl.uniform1f(il.uShade, Math.max(0.45, skyMult));
+        gl.uniformMatrix4fv(il.uMvp, false, mvp);
+        gl.uniform4f(il.uUvRect, uv[0], uv[1], uv[2], uv[3]);
+        gl.drawArrays(gl.TRIANGLES, 0, 36);
+        gl.disableVertexAttribArray(il.aPos);
+        gl.disableVertexAttribArray(il.aUv);
+      } else {
+        const bp = this.boxLoc;
+        gl.useProgram(bp.prog);
+        gl.enableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+        if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+
+        if (heldId === 0) {
+          this._drawColorBox(vmProj, bp, hx + 0.05, hy - 0.14, hz, 0.17, 0.42, 0.17, -0.35 - sw * 0.7, 0.86, 0.66, 0.49, 1.0);
+        } else {
+          const def = ITEMS ? ITEMS[heldId] : null;
+          const tierCols = { 1: [0.72, 0.54, 0.32], 2: [0.62, 0.65, 0.70], 3: [0.88, 0.90, 0.94], 4: [0.30, 0.90, 0.88] };
+          const tc = tierCols[def?.tier] || [0.84, 0.86, 0.90];
+          const yaw = -0.32 - sw * 0.75;
+          if (def?.tool === 'sword' || def?.tool === 'pickaxe' || def?.tool === 'axe' || def?.tool === 'shovel' || def?.tool === 'hoe') {
+            this._drawColorBox(vmProj, bp, hx, hy - 0.12, hz, 0.06, 0.32, 0.06, yaw, 0.56, 0.37, 0.18, 1.0);
+            const headW = def.tool === 'pickaxe' ? 0.28 : (def.tool === 'sword' ? 0.08 : 0.16);
+            const headH = def.tool === 'sword' ? 0.34 : 0.10;
+            this._drawColorBox(vmProj, bp, hx - sw * 0.04, hy + 0.18, hz - 0.02, headW, headH, 0.06, yaw, tc[0], tc[1], tc[2], 1.0);
+          } else {
+            const c = def?.food ? [0.86, 0.30, 0.25] : (heldId === 134 ? [0.58, 0.38, 0.20] : tc);
+            this._drawColorBox(vmProj, bp, hx, hy, hz, 0.18, 0.22, 0.08, yaw, c[0], c[1], c[2], 1.0);
+          }
+        }
+        gl.disableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
+      }
+
+      // Offhand Shield 3D model
+      if (handState.offhandId === 152) {
+        const bp = this.boxLoc;
+        const bx = handState.blocking ? -0.22 : -0.52;
+        const by = handState.blocking ? -0.14 : -0.34 + bob;
+        const bz = handState.blocking ? -0.56 : -0.76;
+        gl.useProgram(bp.prog);
+        gl.enableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+        if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+        this._drawColorBox(vmProj, bp, bx, by, bz, 0.24, 0.36, 0.05, handState.blocking ? 0.08 : 0.32, 0.62, 0.42, 0.22, 1.0);
+        this._drawColorBox(vmProj, bp, bx, by + 0.14, bz + 0.02, 0.09, 0.10, 0.05, handState.blocking ? 0.08 : 0.32, 0.85, 0.88, 0.92, 1.0);
+        gl.disableVertexAttribArray(bp.aPos);
+        if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
+      }
+      gl.enable(gl.CULL_FACE);
+    }
+
+    render(world, player, renderDist, hit, remotePlayers, mineState, mobsList, dropsList, particlesList, projectilesList, handState = null) {
       const gl = this.gl;
       const w = this.canvas.width;
       const h = this.canvas.height;
       gl.viewport(0, 0, w, h);
 
-      const sky = this.computeSkyColor(world.dayTime, world.dimension);
+      const nowMs = performance.now();
+      const timeSec = nowMs * 0.001;
+      const dtWeather = this._lastWeatherTs > 0 ? Math.min(0.1, (nowMs - this._lastWeatherTs) / 1000) : 0.016;
+      this._lastWeatherTs = nowMs;
+
+      const sky = this.computeSkyColor(world.dayTime, world.dimension, world.weather || 'clear');
       gl.clearColor(sky.rgb[0], sky.rgb[1], sky.rgb[2], 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -1704,20 +2093,39 @@
       const eyeY = player.y + player.eyeHeight + (Math.sin(player.walkBobPhase || 0) * (player.moveSpeedNow > 0.2 ? 0.035 : 0));
       const farPlane = Math.max(96, renderDist * 16 + 32);
       fillPerspectiveMat4(this._projMat, (this.fov * Math.PI) / 180, w / Math.max(1, h), 0.08, farPlane);
-      fillLookAtMat4(this._viewMat, player.x, eyeY, player.z, player.x + dir.x, eyeY + dir.y, player.z + dir.z);
+      fillLookAtMat4(this._viewMat, player.x, eyeY, player.z, player.x + dir.x, eyeY + dir.y, player.z + dir.z, player.hurtTilt || 0);
       const vp = mulMat4(this._projMat, this._viewMat, this._vpMat);
       this._extractFrustum(vp);
 
-      // Sun & Moon sky quads (Overworld only)
+      // Stars, Sun, Moon & Drifting Clouds sky pass (Overworld only)
       const bp = this.boxLoc;
       if (world.dimension !== 'nether') {
         gl.useProgram(bp.prog);
         gl.enableVertexAttribArray(bp.aPos);
         if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
+        gl.depthMask(false);
+
+        if (sky.starAlpha > 0.04) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.starsVbo);
+          gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+          if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          const sr = Math.max(40, farPlane * 0.65);
+          const m = this._modelMat;
+          m.fill(0);
+          m[0] = sr; m[5] = sr; m[10] = sr; m[15] = 1;
+          m[12] = player.x; m[13] = eyeY; m[14] = player.z;
+          mulMat4(vp, m, this._mvpMat);
+          gl.uniformMatrix4fv(bp.uMvp, false, this._mvpMat);
+          gl.uniform4f(bp.uColor, 0.95, 0.97, 1.0, sky.starAlpha);
+          gl.drawArrays(gl.TRIANGLES, 0, this.starsCount);
+          gl.disable(gl.BLEND);
+        }
+
         gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
         gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
         if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
-        gl.depthMask(false);
         const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
         const skyDist = Math.max(60, farPlane * 0.72);
         const sunX = player.x + Math.cos(orbit) * skyDist;
@@ -1726,6 +2134,28 @@
         const moonX = player.x - Math.cos(orbit) * skyDist;
         const moonY = eyeY - Math.sin(orbit) * skyDist;
         this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 5.5, 0, 0.85, 0.90, 1.0, 1.0);
+
+        if (this.clouds) {
+          gl.depthMask(true);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.cloudsVbo);
+          gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+          if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+          const m = this._modelMat;
+          m.fill(0);
+          m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
+          m[12] = Math.round(player.x / 96) * 96 - ((timeSec * 1.6) % 96);
+          m[13] = 92;
+          m[14] = Math.round(player.z / 96) * 96;
+          mulMat4(vp, m, this._mvpMat);
+          gl.uniformMatrix4fv(bp.uMvp, false, this._mvpMat);
+          const cr = Math.min(1.0, 0.35 + sky.skyMult * 0.68);
+          gl.uniform4f(bp.uColor, cr, cr, Math.min(1.0, cr + 0.03), 0.78);
+          gl.drawArrays(gl.TRIANGLES, 0, this.cloudsCount);
+          gl.disable(gl.BLEND);
+        }
+
         gl.depthMask(true);
         gl.disableVertexAttribArray(bp.aPos);
         if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
@@ -1779,7 +2209,7 @@
       // Pass 2 & 3: Cutout plants/leaves + Translucent water/glass/ice/lava/portal (36-byte stride)
       const cLoc = this.cutoutLoc;
       const stride = 36;
-      this._bindChunkProgram(cLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd);
+      this._bindChunkProgram(cLoc, vp, player.x, eyeY, player.z, sky, fogStart, fogEnd, timeSec, 0.0);
 
       gl.disable(gl.CULL_FACE);
       for (let i = 0; i < visible.length; i++) {
@@ -1796,6 +2226,7 @@
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
+      if (cLoc.uShimmer) gl.uniform1f(cLoc.uShimmer, 1.0);
       for (let i = 0; i < visible.length; i++) {
         const gc = visible[i];
         if (gc.transCount === 0) continue;
@@ -1901,6 +2332,45 @@
         }
       }
 
+      // Pooled Rain / Snow Weather Particles (Zero per-frame GC)
+      if (this.weatherFx && world.weather === 'rain' && world.dimension !== 'nether') {
+        const isSnow = (typeof world.getBiome === 'function' && world.getBiome(Math.floor(player.x), Math.floor(player.z)) === 'taiga') || player.y >= 56;
+        const fallSpeed = isSnow ? 3.2 : 16.0;
+        const pw = isSnow ? 0.14 : 0.04;
+        const ph = isSnow ? 0.14 : 0.55;
+        const pts = this._rainPts;
+        for (let i = 0; i < 72; i++) {
+          const idx = i * 3;
+          pts[idx + 1] -= fallSpeed * dtWeather;
+          if (pts[idx + 1] < -2) {
+            pts[idx] = (Math.random() - 0.5) * 20;
+            pts[idx + 1] = 10 + Math.random() * 4;
+            pts[idx + 2] = (Math.random() - 0.5) * 20;
+          }
+          this._drawColorBox(
+            vp, bp,
+            player.x + pts[idx], eyeY + pts[idx + 1] - 2, player.z + pts[idx + 2],
+            pw, ph, pw, 0,
+            isSnow ? 0.95 : 0.55, isSnow ? 0.97 : 0.76, 1.0, 0.85
+          );
+        }
+      }
+
+      // Player Boat hull under feet when riding Oak Boat
+      if (handState?.inBoat) {
+        const by = -((player.yaw || 0) * Math.PI) / 180;
+        this._drawColorBox(vp, bp, player.x, player.y - 0.15, player.z, 0.95, 0.28, 1.45, by, 0.64, 0.44, 0.24, 1.0);
+      }
+
+      // Primed TNT blinking entities
+      if (handState?.primedTnt && handState.primedTnt.length > 0) {
+        for (let i = 0; i < handState.primedTnt.length; i++) {
+          const t = handState.primedTnt[i];
+          const flash = Math.floor(t.fuse * 8) % 2 === 0;
+          this._drawColorBox(vp, bp, t.x + 0.5, t.y, t.z + 0.5, 0.98, 0.98, 0.98, 0, flash ? 1.0 : 0.85, flash ? 0.95 : 0.2, flash ? 0.95 : 0.2, 1.0);
+        }
+      }
+
       gl.enable(gl.CULL_FACE);
 
       if (hit && hit.hit) {
@@ -1967,6 +2437,10 @@
       } else {
         gl.disableVertexAttribArray(bp.aPos);
         if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
+      }
+
+      if (handState) {
+        this._drawHeldViewmodel(w, h, handState, sky.skyMult);
       }
     }
   }

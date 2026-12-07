@@ -1,5 +1,5 @@
 /* Background chunk generation & light worker (offloads CPU from UI thread) */
-importScripts('/world.js');
+importScripts('/world.js?v=20261207v4');
 
 const { VoxelWorld } = self.NarraWorld;
 let world = null;
@@ -9,7 +9,9 @@ self.onmessage = (ev) => {
   if (!msg) return;
 
   if (msg.type === 'init') {
-    world = new VoxelWorld(msg.seed || 0, msg.edits || {}, msg.netherEdits || {}, msg.dimension || 'overworld');
+    world = new VoxelWorld(msg.seed || 0, msg.edits || {}, msg.netherEdits || {}, msg.dimension || 'overworld', {
+      worldType: msg.worldType || 'default'
+    });
     return;
   }
   if (!world) return;

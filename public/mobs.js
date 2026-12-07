@@ -13,7 +13,10 @@
     zombie:   { id: 'zombie',   name: 'Zombie',   hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
     spider:   { id: 'spider',   name: 'Spider',   hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] },
     skeleton: { id: 'skeleton', name: 'Skeleton', hostile: true,  hp: 18, dmg: 3, speed: 2.5, w: 0.60, h: 1.80, color: '#dcdcd2', model: 'human', drops: [135, 139] },
-    creeper:  { id: 'creeper',  name: 'Creeper',  hostile: true,  hp: 18, dmg: 0, speed: 2.4, w: 0.60, h: 1.70, color: '#46b846', model: 'human', drops: [138] }
+    creeper:  { id: 'creeper',  name: 'Creeper',  hostile: true,  hp: 18, dmg: 0, speed: 2.4, w: 0.60, h: 1.70, color: '#46b846', model: 'human', drops: [138] },
+    chicken:  { id: 'chicken',  name: 'Chicken',  hostile: false, hp: 6,  dmg: 0, speed: 2.0, w: 0.50, h: 0.70, color: '#f8fafc', model: 'quad',  drops: [157, 159] },
+    cat:      { id: 'cat',      name: 'Cat',      hostile: false, hp: 12, dmg: 0, speed: 2.8, w: 0.55, h: 0.70, color: '#f59e0b', model: 'quad',  drops: [] },
+    villager: { id: 'villager', name: 'Villager', hostile: false, hp: 20, dmg: 0, speed: 1.6, w: 0.62, h: 1.85, color: '#9a5b3c', model: 'human', drops: [161] }
   };
 
   class MobManager {
@@ -49,14 +52,16 @@
       return false;
     }
 
-    spawnMob(typeKey, x, y, z) {
+    spawnMob(typeKey, x, y, z, baby = false) {
       const def = MOB_TYPES[typeKey];
       if (!def || this.list.length >= MAX_MOBS) return null;
       const yaw = Math.random() * 6.28318;
+      const scale = baby ? 0.58 : 1.0;
       const mob = {
         id: this._nextId++,
         type: typeKey,
-        name: def.name,
+        name: baby ? `Baby ${def.name}` : def.name,
+        baseName: def.name,
         hostile: def.hostile,
         model: def.model,
         color: def.color,
@@ -64,9 +69,11 @@
         maxHp: def.hp,
         dmg: def.dmg,
         speed: def.speed,
-        w: def.w,
-        h: def.h,
-        drops: def.drops,
+        w: def.w * scale,
+        h: def.h * scale,
+        baby: Boolean(baby),
+        growthTimer: baby ? 45 : 0,
+        drops: baby ? [] : def.drops,
         x, y, z,
         vx: 0, vy: 0, vz: 0,
         yaw,
@@ -79,6 +86,8 @@
         hurtTimer: 0,
         fleeTimer: 0,
         fuseTimer: 0,
+        loveTimer: 0,
+        breedCooldown: 0,
         tamed: false,
         sitting: false,
         walkPhase: Math.random() * 6.28,
@@ -88,19 +97,83 @@
       return mob;
     }
 
-    tameOrTogglePet(mob, holdingBone) {
-      if (!mob || mob.type !== 'wolf') return null;
-      if (!mob.tamed) {
-        if (!holdingBone) return 'needs_bone';
-        mob.tamed = true;
-        mob.sitting = false;
-        mob.name = 'Pet Dog';
-        mob.hp = 20;
-        mob.maxHp = 20;
-        return 'tamed';
+    spawnAt(typeKey, world, x, y, z) {
+      const def = MOB_TYPES[typeKey];
+      if (!def) return null;
+      const sx = Math.floor(x), sz = Math.floor(z);
+      const hw = def.w * 0.42;
+      let sy = -1;
+      if (world && typeof world.getBlock === 'function') {
+        const canStandAt = (cy) => {
+          const below = BLOCKS[world.getBlock(sx, cy - 1, sz)];
+          if (!below || !below.solid || below.liquid) return false;
+          return !this._collides(world, x, cy, z, hw, def.h);
+        };
+        const hi = Math.min(CHUNK_H - 3, Math.round(y + 12));
+        const lo = Math.max(2, Math.round(y - 16));
+        for (let cy = hi; cy >= lo; cy--) {
+          if (canStandAt(cy)) { sy = cy; break; }
+        }
+        if (sy < 0) {
+          for (let cy = CHUNK_H - 3; cy >= 2; cy--) {
+            if (canStandAt(cy)) { sy = cy; break; }
+          }
+        }
+        if (sy < 0) {
+          for (let cy = CHUNK_H - 3; cy >= 2; cy--) {
+            const b = BLOCKS[world.getBlock(sx, cy, sz)];
+            if (!b || !b.solid) sy = cy;
+            else break;
+          }
+        }
       }
-      mob.sitting = !mob.sitting;
-      return mob.sitting ? 'sit' : 'follow';
+      return this.spawnMob(typeKey, x, sy > 0 ? sy : Math.round(y), z, false);
+    }
+
+    tameOrTogglePet(mob, heldItemIdOrBool) {
+      if (!mob) return null;
+      if (mob.type === 'wolf') {
+        const hasBone = heldItemIdOrBool === true || heldItemIdOrBool === 139;
+        if (!mob.tamed) {
+          if (!hasBone) return 'needs_bone';
+          mob.tamed = true;
+          mob.sitting = false;
+          mob.name = 'Pet Dog';
+          mob.hp = 20;
+          mob.maxHp = 20;
+          return 'tamed';
+        }
+        mob.sitting = !mob.sitting;
+        return mob.sitting ? 'sit' : 'follow';
+      }
+      if (mob.type === 'cat') {
+        const hasFish = heldItemIdOrBool === true || heldItemIdOrBool === 160;
+        if (!mob.tamed) {
+          if (!hasFish) return 'needs_fish';
+          mob.tamed = true;
+          mob.sitting = false;
+          mob.name = 'Pet Cat';
+          mob.hp = 16;
+          mob.maxHp = 16;
+          return 'tamed';
+        }
+        mob.sitting = !mob.sitting;
+        return mob.sitting ? 'sit' : 'follow';
+      }
+      return null;
+    }
+
+    breedMob(mob, heldId) {
+      if (!mob || mob.baby || mob.hostile || (mob.breedCooldown || 0) > 0 || (mob.loveTimer || 0) > 0) return false;
+      const validFood =
+        ((mob.type === 'cow' || mob.type === 'sheep') && heldId === 131) ||
+        (mob.type === 'chicken' && heldId === 130) ||
+        (mob.type === 'pig' && (heldId === 131 || heldId === 121)) ||
+        (mob.type === 'wolf' && mob.tamed && (heldId === 122 || heldId === 124 || heldId === 157)) ||
+        (mob.type === 'cat' && mob.tamed && heldId === 160);
+      if (!validFood) return false;
+      mob.loveTimer = 14.0;
+      return true;
     }
 
     _trySpawnAround(world, player, gameMode) {
@@ -139,9 +212,14 @@
         this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
       } else {
         const ground = world.getBlock(sx, spawnY - 1, sz);
-        if (ground === 1 || ground === 13 || ground === 2) {
+        if (ground === 1 || ground === 13 || ground === 2 || ground === 4) {
           const r = Math.random();
-          const type = r < 0.28 ? 'pig' : (r < 0.56 ? 'cow' : (r < 0.80 ? 'sheep' : 'wolf'));
+          const type = r < 0.22 ? 'pig'
+            : (r < 0.44 ? 'cow'
+            : (r < 0.64 ? 'sheep'
+            : (r < 0.78 ? 'chicken'
+            : (r < 0.89 ? 'wolf'
+            : (r < 0.96 ? 'cat' : 'villager')))));
           this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
         }
       }
@@ -224,6 +302,37 @@
         if (m.attackCooldown > 0) m.attackCooldown -= dt;
         if (m.fleeTimer > 0) m.fleeTimer -= dt;
         if (m.turnCooldown > 0) m.turnCooldown -= dt;
+        if (m.breedCooldown > 0) m.breedCooldown -= dt;
+        if (m.baby && m.growthTimer > 0) {
+          m.growthTimer -= dt;
+          if (m.growthTimer <= 0) {
+            const def = MOB_TYPES[m.type];
+            m.baby = false;
+            m.w = def.w;
+            m.h = def.h;
+            m.drops = def.drops;
+            m.name = m.tamed ? (m.type === 'cat' ? 'Pet Cat' : 'Pet Dog') : def.name;
+          }
+        }
+        if (m.loveTimer > 0) {
+          m.loveTimer -= dt;
+          if (this.list.length < MAX_MOBS) {
+            for (let j = i - 1; j >= 0; j--) {
+              const mate = this.list[j];
+              if (mate.type === m.type && mate.loveTimer > 0 && !mate.baby) {
+                const md2 = (mate.x - m.x) ** 2 + (mate.z - m.z) ** 2;
+                if (md2 < 7.0) {
+                  m.loveTimer = 0; mate.loveTimer = 0;
+                  m.breedCooldown = 25; mate.breedCooldown = 25;
+                  const child = this.spawnMob(m.type, (m.x + mate.x) * 0.5, Math.max(m.y, mate.y), (m.z + mate.z) * 0.5, true);
+                  if (child && m.tamed) child.tamed = true;
+                  callbacks?.onBreed?.(child || m);
+                  break;
+                }
+              }
+            }
+          }
+        }
 
         // Sunlight burn for zombies & skeletons
         if ((m.type === 'zombie' || m.type === 'skeleton') && isDay) {
@@ -257,7 +366,21 @@
               callbacks?.onMobShoot?.(m, dxp, player.y + 1.0 - (m.y + 1.3), dzp, dist);
             }
           } else if (m.type === 'creeper') {
-            if (dist < 2.9 && Math.abs(player.y - m.y) < 2.4) {
+            let nearCat = null;
+            for (let j = 0; j < this.list.length; j++) {
+              const other = this.list[j];
+              if (other.type === 'cat' && (other.x - m.x) ** 2 + (other.z - m.z) ** 2 < 28) {
+                nearCat = other; break;
+              }
+            }
+            if (nearCat) {
+              const cd = Math.hypot(m.x - nearCat.x, m.z - nearCat.z) || 1;
+              goalX = (m.x - nearCat.x) / cd;
+              goalZ = (m.z - nearCat.z) / cd;
+              m.targetYaw = Math.atan2(goalZ, goalX);
+              spd = m.speed * 1.35;
+              m.fuseTimer = 0;
+            } else if (dist < 2.9 && Math.abs(player.y - m.y) < 2.4) {
               m.fuseTimer += dt;
               m.hurtTimer = (Math.floor(m.fuseTimer * 10) % 2 === 0) ? 0.08 : 0;
               spd = m.speed * 0.45;
@@ -407,6 +530,94 @@
 
         if (spd > 0.1) m.walkPhase += spd * dt * 3.2;
         if (m.y < 1) this.list.splice(i, 1);
+      }
+    }
+
+    exportState() {
+      const out = [];
+      for (let i = 0; i < this.list.length; i++) {
+        const m = this.list[i];
+        out.push({
+          id: m.id,
+          t: m.type,
+          n: m.name,
+          x: Math.round(m.x * 100) / 100,
+          y: Math.round(m.y * 100) / 100,
+          z: Math.round(m.z * 100) / 100,
+          yaw: Math.round(m.yaw * 100) / 100,
+          hp: Math.ceil(m.hp),
+          tm: m.tamed ? 1 : 0,
+          st: m.sitting ? 1 : 0,
+          by: m.baby ? 1 : 0,
+          wp: Math.round((m.walkPhase || 0) * 100) / 100
+        });
+      }
+      return out;
+    }
+
+    applyRemoteSnapshot(arr) {
+      if (!Array.isArray(arr)) return;
+      const keep = new Set();
+      for (let i = 0; i < arr.length; i++) {
+        const s = arr[i];
+        const def = MOB_TYPES[s.t];
+        if (!def) continue;
+        keep.add(s.id);
+        let m = this.list.find((x) => x.id === s.id);
+        const scale = s.by ? 0.58 : 1.0;
+        if (!m) {
+          m = {
+            id: s.id,
+            type: s.t,
+            name: s.n || def.name,
+            hostile: def.hostile,
+            model: def.model,
+            color: def.color,
+            hp: s.hp || def.hp,
+            maxHp: def.hp,
+            dmg: def.dmg,
+            speed: def.speed,
+            w: def.w * scale,
+            h: def.h * scale,
+            baby: Boolean(s.by),
+            drops: [],
+            x: s.x, y: s.y, z: s.z,
+            tx: s.x, ty: s.y, tz: s.z,
+            vx: 0, vy: 0, vz: 0,
+            yaw: s.yaw || 0,
+            targetYaw: s.yaw || 0,
+            hurtTimer: 0,
+            tamed: Boolean(s.tm),
+            sitting: Boolean(s.st),
+            walkPhase: s.wp || 0
+          };
+          this.list.push(m);
+        } else {
+          m.tx = s.x; m.ty = s.y; m.tz = s.z;
+          m.yaw = s.yaw ?? m.yaw;
+          m.hp = s.hp ?? m.hp;
+          m.tamed = Boolean(s.tm);
+          m.sitting = Boolean(s.st);
+          m.walkPhase = s.wp ?? m.walkPhase;
+          m.name = s.n || m.name;
+        }
+      }
+      for (let i = this.list.length - 1; i >= 0; i--) {
+        if (!keep.has(this.list[i].id)) this.list.splice(i, 1);
+      }
+    }
+
+    interpolateRemote(dt) {
+      const k = Math.min(1, dt * 12);
+      for (let i = 0; i < this.list.length; i++) {
+        const m = this.list[i];
+        if (typeof m.tx !== 'number') continue;
+        const dx = m.tx - m.x, dy = m.ty - m.y, dz = m.tz - m.z;
+        if (dx * dx + dy * dy + dz * dz > 144) {
+          m.x = m.tx; m.y = m.ty; m.z = m.tz;
+        } else {
+          m.x += dx * k; m.y += dy * k; m.z += dz * k;
+        }
       }
     }
   }
