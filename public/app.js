@@ -81,6 +81,7 @@
   let pendingCustomAtlasImg = null;
   let pendingCustomSkinImg = null;
   let settingsReturnTarget = 'title';
+  let touchEditMode = false;
   let activeGameResize = null;
   let activeApplyTouchAppearance = null;
   let activeSyncTouchVisibility = null;
@@ -1866,7 +1867,7 @@
     let activeStonecutterOpen = false;
     let activeAdvOpen = false;
     let touchSplitMode = false;
-    let touchEditMode = false;
+    touchEditMode = false;
     let activeServerWin = null;
     let mobSyncClock = 0;
     const tagPool = [];
