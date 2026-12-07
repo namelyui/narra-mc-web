@@ -2471,3 +2471,28 @@ textarea {
   background: #357c3e;
   border-color: #5ee66c;
 }
+
+@media (max-width: 540px) {
+  #hud-banner {
+    display: none;
+  }
+  .boss-bar {
+    top: 40px;
+    width: min(320px, 86vw);
+  }
+  .hud-top {
+    top: 74px;
+    left: 10px;
+    right: 112px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .effects-hud {
+    top: 74px;
+    right: 10px;
+    max-width: 96px;
+    align-items: flex-end;
+  }
+}

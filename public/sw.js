@@ -1,9 +1,9 @@
 /* Offline-capable Service Worker for NarraMC (static shell cache-first) */
-const CACHE_NAME = 'narra-mc-v10';
+const CACHE_NAME = 'narra-mc-v10b';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/style.css',
+  '/style.css?v=20261207v10',
   '/manifest.json',
   '/icon.svg',
   '/config.js?v=20261207v10',

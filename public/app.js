@@ -1923,9 +1923,11 @@
     };
 
     const syncHudVisibility = () => {
-      const hidden = session.hideHud;
+      const hidden = session.hideHud || touchEditMode;
       const modalOpen = isAnyModalOpen();
       $('hud-top').classList.toggle('hidden', hidden);
+      $('boss-bar')?.classList.toggle('hidden', hidden);
+      $('effects-hud')?.classList.toggle('hidden', hidden);
       $('top-right-btns').classList.toggle('hidden', hidden);
       $('hotbar-wrap').classList.toggle('hidden', hidden);
       $('chat-area').classList.toggle('hidden', hidden && !session.chatOpen);
@@ -6940,7 +6942,7 @@
       const boss = session.mobs?.list?.find((m) => m.type === 'ender_dragon' || m.type === 'wither');
       const bossBar = $('boss-bar');
       if (bossBar) {
-        bossBar.classList.toggle('hidden', !boss || session.hideHud);
+        bossBar.classList.toggle('hidden', !boss || session.hideHud || touchEditMode);
         if (boss) {
           if ($('boss-name')) $('boss-name').textContent = boss.name || 'Boss';
           if ($('boss-bar-fill')) {
@@ -7269,6 +7271,8 @@
         $('settings-overlay')?.classList.add('hidden');
         gameSession.paused = false;
         $('pause-overlay')?.classList.add('hidden');
+        touchEditMode = true;
+        activeSyncHudVisibility?.();
         tc.classList.remove('hidden');
         tc.classList.add('touch-editing');
         bar.classList.remove('hidden');
@@ -7279,9 +7283,11 @@
         activeApplyTouchAppearance?.();
       });
       $('touch-edit-done')?.addEventListener('click', () => {
+        touchEditMode = false;
         tc.classList.remove('touch-editing');
         bar.classList.add('hidden');
         saveSettings(settings);
+        activeSyncHudVisibility?.();
         activeSyncTouchVisibility?.();
       });
     };
