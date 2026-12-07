@@ -436,7 +436,7 @@ textarea {
   bottom: 10px;
   transform: translateX(-50%);
   text-align: center;
-  z-index: 16;
+  z-index: 19;
   pointer-events: auto;
 }
 
@@ -1643,6 +1643,14 @@ textarea {
 }
 
 @media (max-height: 460px) {
+  .hud-top {
+    right: 276px;
+  }
+  #hud-banner {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .mc-dpad {
     bottom: max(56px, calc(48px + env(safe-area-inset-bottom)));
   }
@@ -1658,6 +1666,7 @@ textarea {
   }
   .joy-zone {
     bottom: 0;
+    width: 28vw;
     height: 58dvh;
   }
   .joy-base {
