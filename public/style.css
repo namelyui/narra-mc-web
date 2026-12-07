@@ -497,7 +497,7 @@ textarea {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 12;
+  z-index: 18;
   touch-action: none;
 }
 
@@ -1591,8 +1591,11 @@ textarea {
     font-size: 11px;
   }
   .chat-area {
-    bottom: max(138px, calc(128px + env(safe-area-inset-bottom)));
-    width: min(350px, calc(100vw - 20px));
+    bottom: max(246px, calc(238px + env(safe-area-inset-bottom)));
+    width: min(320px, calc(100vw - 20px));
+  }
+  .mc-dpad {
+    bottom: max(116px, calc(108px + env(safe-area-inset-bottom)));
   }
   .dpad-grid {
     grid-template-columns: repeat(3, 44px);
@@ -1602,11 +1605,17 @@ textarea {
     width: 44px;
     height: 44px;
   }
+  .joy-zone {
+    bottom: 114px;
+    height: 42dvh;
+  }
   .joy-base {
+    bottom: max(116px, calc(108px + env(safe-area-inset-bottom)));
     width: 102px;
     height: 102px;
   }
   .touch-actions {
+    bottom: max(116px, calc(108px + env(safe-area-inset-bottom)));
     gap: 6px;
   }
   .touch-row {
@@ -1646,6 +1655,10 @@ textarea {
     width: 38px;
     height: 38px;
     font-size: 13px;
+  }
+  .joy-zone {
+    bottom: 0;
+    height: 58dvh;
   }
   .joy-base {
     bottom: max(56px, calc(48px + env(safe-area-inset-bottom)));
