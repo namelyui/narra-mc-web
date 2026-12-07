@@ -1575,10 +1575,10 @@ textarea {
 
 @media (max-width: 768px) {
   .hud-top {
-    right: 222px;
+    right: 244px;
     font-size: 11px;
   }
-  .hud-banner {
+  #hud-banner {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
