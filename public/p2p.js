@@ -63,7 +63,7 @@
       this.hostToken = null;
       this.pollTimer = null;
       this.closed = false;
-      this.localPos = { x: 8.5, y: 45, z: 8.5, yaw: 0, pitch: 0 };
+      this.localPos = { x: 8.5, y: 45, z: 8.5, yaw: 0, pitch: 0, heldId: 0, armorIds: null, skinId: 'classic' };
     }
 
     async startAutoRoom() {
@@ -142,6 +142,9 @@
         z: this.localPos.z,
         yaw: 0,
         pitch: 0,
+        heldId: 0,
+        armorIds: null,
+        skinId: 'classic',
         ready: false
       };
       this.peers.set(peerId, peer);
@@ -168,14 +171,24 @@
         ];
         for (const [id, p] of this.peers.entries()) {
           if (id !== peer.id && p.ready) {
-            players.push({ id, username: p.username, color: p.color, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch });
+            players.push({
+              id,
+              username: p.username,
+              color: p.color,
+              x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
+              heldId: p.heldId || 0,
+              armorIds: p.armorIds || null,
+              skinId: p.skinId || 'classic'
+            });
           }
         }
         this._sendTo(peer, {
           type: 'init',
           seed: this.world.seed,
           dayTime: this.world.dayTime,
+          weather: this.world.weather || 'clear',
           edits: this.world.allEdits,
+          metaEdits: this.world.allMetaEdits || {},
           players,
           chatHistory: this.chatHistory
         });
@@ -202,28 +215,59 @@
       if (msg.type === 'hello' && typeof msg.username === 'string') {
         peer.username = msg.username.slice(0, 20);
         if (msg.color) peer.color = msg.color;
+        if (typeof msg.skinId === 'string') peer.skinId = msg.skinId;
         return;
       }
       if (msg.type === 'move') {
         peer.x = msg.x; peer.y = msg.y; peer.z = msg.z;
         peer.yaw = msg.yaw; peer.pitch = msg.pitch;
+        peer.heldId = msg.heldId | 0;
+        if (Array.isArray(msg.armorIds)) peer.armorIds = msg.armorIds;
+        if (typeof msg.skinId === 'string') peer.skinId = msg.skinId;
         const out = {
           type: 'player_move',
           id: peer.id,
           username: peer.username,
           color: peer.color,
-          x: peer.x, y: peer.y, z: peer.z, yaw: peer.yaw, pitch: peer.pitch
+          x: peer.x, y: peer.y, z: peer.z, yaw: peer.yaw, pitch: peer.pitch,
+          heldId: peer.heldId,
+          armorIds: peer.armorIds,
+          skinId: peer.skinId
         };
         this._broadcast(out, peer.id);
         this.onMessage?.(out);
       } else if (msg.type === 'block_set') {
         const bx = msg.x | 0, by = msg.y | 0, bz = msg.z | 0, blockId = msg.blockId | 0;
         if (by < 1 || by > 127 || blockId < 0 || blockId >= 128) return;
-        const out = { type: 'block_set', x: bx, y: by, z: bz, blockId, by: peer.username };
+        const out = { type: 'block_set', x: bx, y: by, z: bz, blockId, meta: msg.meta | 0, by: peer.username };
         this._broadcast(out, peer.id);
         this.onMessage?.(out);
       } else if (msg.type === 'mob_hit') {
-        this.onMessage?.({ type: 'mob_hit', id: msg.id | 0, dmg: Math.max(1, Math.min(20, msg.dmg | 0)), kx: Number(msg.kx) || 0, kz: Number(msg.kz) || 0 });
+        this.onMessage?.({
+          type: 'mob_hit',
+          mobId: (msg.mobId ?? msg.id) | 0,
+          dmg: Math.max(1, Math.min(20, msg.dmg | 0)),
+          dx: Number(msg.dx ?? msg.kx) || 0,
+          dz: Number(msg.dz ?? msg.kz) || 0
+        });
+      } else if (msg.type === 'tnt_ignite') {
+        const out = { type: 'tnt_ignite', x: msg.x | 0, y: msg.y | 0, z: msg.z | 0 };
+        this._broadcast(out, peer.id);
+        this.onMessage?.(out);
+      } else if (msg.type === 'projectile_spawn') {
+        const out = {
+          type: 'projectile_spawn',
+          kind: msg.kind || 'arrow',
+          x: Number(msg.x) || 0, y: Number(msg.y) || 0, z: Number(msg.z) || 0,
+          vx: Number(msg.vx) || 0, vy: Number(msg.vy) || 0, vz: Number(msg.vz) || 0,
+          dmg: Math.max(1, Math.min(20, Number(msg.dmg) || 4))
+        };
+        this._broadcast(out, peer.id);
+        this.onMessage?.(out);
+      } else if (msg.type === 'container_set') {
+        const out = { type: 'container_set', kind: msg.kind, key: String(msg.key || ''), data: msg.data };
+        this._broadcast(out, peer.id);
+        this.onMessage?.(out);
       } else if (msg.type === 'chat' && typeof msg.text === 'string') {
         const text = msg.text.trim().slice(0, 180);
         if (!text) return;
@@ -261,24 +305,50 @@
       }
     }
 
-    sendHostMove(x, y, z, yaw, pitch) {
-      this.localPos = { x, y, z, yaw, pitch };
+    sendHostMove(x, y, z, yaw, pitch, heldId = 0, armorIds = null, skinId = 'classic') {
+      this.localPos = { x, y, z, yaw, pitch, heldId, armorIds, skinId };
       this._broadcast({
         type: 'player_move',
         id: 'host',
         username: this.user.username,
         color: this.user.color,
-        x, y, z, yaw, pitch
+        x, y, z, yaw, pitch,
+        heldId, armorIds, skinId
       });
     }
 
-    sendHostBlock(x, y, z, blockId) {
-      this._broadcast({ type: 'block_set', x, y, z, blockId, by: this.user.username });
+    sendHostBlock(x, y, z, blockId, meta = 0) {
+      this._broadcast({ type: 'block_set', x, y, z, blockId, meta: meta | 0, by: this.user.username });
     }
 
     sendHostMobs(mobs) {
       if (this.peers.size === 0) return;
       this._broadcast({ type: 'mobs_sync', mobs });
+    }
+
+    sendWeather(weather) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'weather_set', weather });
+    }
+
+    sendTntIgnite(x, y, z) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'tnt_ignite', x: x | 0, y: y | 0, z: z | 0 });
+    }
+
+    sendProjectile(proj) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'projectile_spawn', ...proj });
+    }
+
+    sendDropsSync(drops) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'drops_sync', drops });
+    }
+
+    sendContainerSet(kind, key, data) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'container_set', kind, key, data });
     }
 
     sendHostChat(text) {
@@ -393,21 +463,39 @@
       };
     }
 
-    sendMove(x, y, z, yaw, pitch) {
+    sendMove(x, y, z, yaw, pitch, heldId = 0, armorIds = null, skinId = 'classic') {
       if (this.dc && this.dc.readyState === 'open') {
-        this.dc.send(JSON.stringify({ type: 'move', x, y, z, yaw, pitch }));
+        this.dc.send(JSON.stringify({ type: 'move', x, y, z, yaw, pitch, heldId, armorIds, skinId }));
       }
     }
 
-    sendBlock(x, y, z, blockId) {
+    sendBlock(x, y, z, blockId, meta = 0) {
       if (this.dc && this.dc.readyState === 'open') {
-        this.dc.send(JSON.stringify({ type: 'block_set', x, y, z, blockId }));
+        this.dc.send(JSON.stringify({ type: 'block_set', x, y, z, blockId, meta: meta | 0 }));
       }
     }
 
     sendMobHit(id, dmg, kx, kz) {
       if (this.dc && this.dc.readyState === 'open') {
-        this.dc.send(JSON.stringify({ type: 'mob_hit', id, dmg, kx, kz }));
+        this.dc.send(JSON.stringify({ type: 'mob_hit', mobId: id, id, dmg, dx: kx, dz: kz, kx, kz }));
+      }
+    }
+
+    sendTntIgnite(x, y, z) {
+      if (this.dc && this.dc.readyState === 'open') {
+        this.dc.send(JSON.stringify({ type: 'tnt_ignite', x: x | 0, y: y | 0, z: z | 0 }));
+      }
+    }
+
+    sendProjectile(proj) {
+      if (this.dc && this.dc.readyState === 'open') {
+        this.dc.send(JSON.stringify({ type: 'projectile_spawn', ...proj }));
+      }
+    }
+
+    sendContainerSet(kind, key, data) {
+      if (this.dc && this.dc.readyState === 'open') {
+        this.dc.send(JSON.stringify({ type: 'container_set', kind, key, data }));
       }
     }
 

@@ -7,16 +7,23 @@
 
   const MOB_TYPES = {
     pig:      { id: 'pig',      name: 'Pig',      hostile: false, hp: 10, dmg: 0, speed: 1.9, w: 0.70, h: 0.85, color: '#f29eb3', model: 'quad',  drops: [122] },
-    cow:      { id: 'cow',      name: 'Cow',      hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124] },
+    cow:      { id: 'cow',      name: 'Cow',      hostile: false, hp: 10, dmg: 0, speed: 1.7, w: 0.80, h: 1.30, color: '#5c4033', model: 'quad',  drops: [124, 171] },
     sheep:    { id: 'sheep',    name: 'Sheep',    hostile: false, hp: 8,  dmg: 0, speed: 1.8, w: 0.75, h: 1.15, color: '#eceef2', model: 'quad',  drops: [30] },
     wolf:     { id: 'wolf',     name: 'Wolf',     hostile: false, hp: 16, dmg: 4, speed: 3.1, w: 0.62, h: 0.82, color: '#d6d9df', model: 'quad',  drops: [] },
+    horse:    { id: 'horse',    name: 'Horse',    hostile: false, hp: 20, dmg: 0, speed: 3.5, w: 0.90, h: 1.50, color: '#9c663b', model: 'quad',  drops: [171] },
     zombie:   { id: 'zombie',   name: 'Zombie',   hostile: true,  hp: 20, dmg: 3, speed: 2.7, w: 0.60, h: 1.80, color: '#3b8c52', model: 'human', drops: [102, 103] },
-    spider:   { id: 'spider',   name: 'Spider',   hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102] },
+    spider:   { id: 'spider',   name: 'Spider',   hostile: true,  hp: 16, dmg: 2, speed: 3.3, w: 0.85, h: 0.70, color: '#2b252c', model: 'quad',  drops: [101, 102, 187] },
     skeleton: { id: 'skeleton', name: 'Skeleton', hostile: true,  hp: 18, dmg: 3, speed: 2.5, w: 0.60, h: 1.80, color: '#dcdcd2', model: 'human', drops: [135, 139] },
     creeper:  { id: 'creeper',  name: 'Creeper',  hostile: true,  hp: 18, dmg: 0, speed: 2.4, w: 0.60, h: 1.70, color: '#46b846', model: 'human', drops: [138] },
     chicken:  { id: 'chicken',  name: 'Chicken',  hostile: false, hp: 6,  dmg: 0, speed: 2.0, w: 0.50, h: 0.70, color: '#f8fafc', model: 'quad',  drops: [157, 159] },
     cat:      { id: 'cat',      name: 'Cat',      hostile: false, hp: 12, dmg: 0, speed: 2.8, w: 0.55, h: 0.70, color: '#f59e0b', model: 'quad',  drops: [] },
-    villager: { id: 'villager', name: 'Villager', hostile: false, hp: 20, dmg: 0, speed: 1.6, w: 0.62, h: 1.85, color: '#9a5b3c', model: 'human', drops: [161] }
+    villager: { id: 'villager', name: 'Villager', hostile: false, hp: 20, dmg: 0, speed: 1.6, w: 0.62, h: 1.85, color: '#9a5b3c', model: 'human', drops: [161] },
+    ghast:    { id: 'ghast',    name: 'Ghast',    hostile: true,  flying: true, hp: 20, dmg: 6, speed: 3.2, w: 2.2, h: 2.2, color: '#f1f5f9', model: 'ghast',  drops: [186, 138] },
+    blaze:    { id: 'blaze',    name: 'Blaze',    hostile: true,  flying: true, hp: 20, dmg: 5, speed: 2.8, w: 0.7, h: 1.8, color: '#f59e0b', model: 'blaze',  drops: [176] },
+    piglin:   { id: 'piglin',   name: 'Piglin',   hostile: false, hp: 16, dmg: 5, speed: 3.0, w: 0.65, h: 1.85, color: '#e19d8d', model: 'human', drops: [172] },
+    wither_skeleton: { id: 'wither_skeleton', name: 'Wither Skeleton', hostile: true, hp: 24, dmg: 6, speed: 2.8, w: 0.65, h: 2.1, color: '#1f2937', model: 'human', drops: [102, 139] },
+    enderman: { id: 'enderman', name: 'Enderman', hostile: false, hp: 36, dmg: 6, speed: 3.6, w: 0.65, h: 2.6, color: '#171722', model: 'human', drops: [178] },
+    ender_dragon: { id: 'ender_dragon', name: 'Ender Dragon', hostile: true, flying: true, boss: true, hp: 200, dmg: 8, speed: 8.5, w: 3.2, h: 2.2, color: '#1e1b29', model: 'dragon', drops: [97] }
   };
 
   class MobManager {
@@ -24,6 +31,7 @@
       this.list = [];
       this._nextId = 1;
       this._spawnClock = 0.25;
+      this.dragonDefeated = false;
     }
 
     clear() {
@@ -52,9 +60,10 @@
       return false;
     }
 
-    spawnMob(typeKey, x, y, z, baby = false) {
+    spawnMob(typeKey, x, y, z, baby = false, force = false) {
       const def = MOB_TYPES[typeKey];
-      if (!def || this.list.length >= MAX_MOBS) return null;
+      const cap = (def && (def.boss || force)) ? MAX_MOBS + 4 : MAX_MOBS;
+      if (!def || this.list.length >= cap) return null;
       const yaw = Math.random() * 6.28318;
       const scale = baby ? 0.58 : 1.0;
       const mob = {
@@ -63,6 +72,8 @@
         name: baby ? `Baby ${def.name}` : def.name,
         baseName: def.name,
         hostile: def.hostile,
+        flying: Boolean(def.flying),
+        boss: Boolean(def.boss),
         model: def.model,
         color: def.color,
         hp: def.hp,
@@ -89,6 +100,7 @@
         loveTimer: 0,
         breedCooldown: 0,
         tamed: false,
+        saddled: false,
         sitting: false,
         walkPhase: Math.random() * 6.28,
         burnTick: 0
@@ -127,7 +139,7 @@
           }
         }
       }
-      return this.spawnMob(typeKey, x, sy > 0 ? sy : Math.round(y), z, false);
+      return this.spawnMob(typeKey, x, sy > 0 ? sy : Math.round(y), z, false, true);
     }
 
     tameOrTogglePet(mob, heldItemIdOrBool) {
@@ -160,6 +172,29 @@
         mob.sitting = !mob.sitting;
         return mob.sitting ? 'sit' : 'follow';
       }
+      if (mob.type === 'horse') {
+        if (!mob.tamed) {
+          const canTame = heldItemIdOrBool === true || heldItemIdOrBool === 0 || heldItemIdOrBool === 121 || heldItemIdOrBool === 131;
+          if (!canTame && heldItemIdOrBool !== 169) return 'needs_apple';
+          mob.tamed = true;
+          mob.name = 'Tamed Horse';
+          mob.hp = 22;
+          mob.maxHp = 22;
+          if (heldItemIdOrBool === 169) {
+            mob.saddled = true;
+            return 'saddled';
+          }
+          return 'tamed';
+        }
+        if (!mob.saddled) {
+          if (heldItemIdOrBool === true || heldItemIdOrBool === 169) {
+            mob.saddled = true;
+            return 'saddled';
+          }
+          return 'needs_saddle';
+        }
+        return 'ride';
+      }
       return null;
     }
 
@@ -177,6 +212,12 @@
     }
 
     _trySpawnAround(world, player, gameMode) {
+      if (world.dimension === 'end') {
+        if (!this.dragonDefeated && !this.list.some((m) => m.type === 'ender_dragon')) {
+          this.spawnMob('ender_dragon', 0.5, 66, 0.5);
+        }
+        if (this.list.length >= MAX_MOBS) return;
+      }
       if (this.list.length >= MAX_MOBS) return;
       const angle = Math.random() * 6.28318;
       const dist = (this.list.length < 4 ? 8 : 14) + Math.random() * 14;
@@ -200,6 +241,27 @@
       }
       if (spawnY < 0) return;
 
+      if (world.dimension === 'nether') {
+        const belowB = world.getBlock(sx, spawnY - 1, sz);
+        const r = Math.random();
+        if (belowB === 91) {
+          this.spawnMob(r < 0.55 ? 'blaze' : 'wither_skeleton', sx + 0.5, spawnY + (r < 0.55 ? 2 : 0), sz + 0.5);
+        } else if (r < 0.25) {
+          this.spawnMob('ghast', sx + 0.5, spawnY + 8, sz + 0.5);
+        } else if (r < 0.65) {
+          this.spawnMob('piglin', sx + 0.5, spawnY, sz + 0.5);
+        } else {
+          this.spawnMob('blaze', sx + 0.5, spawnY + 2, sz + 0.5);
+        }
+        return;
+      }
+      if (world.dimension === 'end') {
+        if (world.getBlock(sx, spawnY - 1, sz) === 93) {
+          this.spawnMob('enderman', sx + 0.5, spawnY, sz + 0.5);
+        }
+        return;
+      }
+
       const lt = world.getLight(sx, spawnY, sz);
       const t = ((world.dayTime % 24000) + 24000) % 24000;
       const isNight = t >= 12800 && t <= 23200;
@@ -208,18 +270,19 @@
 
       if (gameMode === 'survival' && effLight < 7) {
         const r = Math.random();
-        const type = r < 0.42 ? 'zombie' : (r < 0.68 ? 'skeleton' : (r < 0.86 ? 'creeper' : 'spider'));
+        const type = r < 0.38 ? 'zombie' : (r < 0.64 ? 'skeleton' : (r < 0.82 ? 'creeper' : (r < 0.94 ? 'spider' : 'enderman')));
         this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
       } else {
         const ground = world.getBlock(sx, spawnY - 1, sz);
         if (ground === 1 || ground === 13 || ground === 2 || ground === 4) {
           const r = Math.random();
-          const type = r < 0.22 ? 'pig'
-            : (r < 0.44 ? 'cow'
-            : (r < 0.64 ? 'sheep'
-            : (r < 0.78 ? 'chicken'
-            : (r < 0.89 ? 'wolf'
-            : (r < 0.96 ? 'cat' : 'villager')))));
+          const type = r < 0.20 ? 'pig'
+            : (r < 0.40 ? 'cow'
+            : (r < 0.58 ? 'sheep'
+            : (r < 0.72 ? 'chicken'
+            : (r < 0.82 ? 'horse'
+            : (r < 0.91 ? 'wolf'
+            : (r < 0.96 ? 'cat' : 'villager'))))));
           this.spawnMob(type, sx + 0.5, spawnY, sz + 0.5);
         }
       }
@@ -236,6 +299,7 @@
       if (!mob.hostile) mob.fleeTimer = 3.5;
 
       if (mob.hp <= 0) {
+        if (mob.type === 'ender_dragon') this.dragonDefeated = true;
         const idx = this.list.indexOf(mob);
         if (idx >= 0) this.list.splice(idx, 1);
         onKill?.(mob);
@@ -286,7 +350,7 @@
         const dxp = player.x - m.x;
         const dzp = player.z - m.z;
         const d2 = dxp * dxp + dzp * dzp;
-        if (d2 > 2400) { // > ~49 blocks
+        if (d2 > 2400 && !m.boss) { // > ~49 blocks
           if (m.tamed && !m.sitting) {
             m.x = player.x + 1.5;
             m.y = player.y + 0.5;
@@ -352,13 +416,55 @@
         let goalZ = Math.sin(m.yaw);
         let spd = m.speed * 0.55;
 
-        if (m.hostile && gameMode === 'survival' && d2 < 256) {
+        if ((m.type === 'ender_dragon' || (m.hostile && gameMode === 'survival' && d2 < 256))) {
           const dist = Math.sqrt(d2) || 1;
           goalX = dxp / dist;
           goalZ = dzp / dist;
           m.targetYaw = Math.atan2(goalZ, goalX);
           spd = m.speed;
 
+          if (m.type === 'ender_dragon') {
+            m.walkPhase += dt * 5.0;
+            const orbit = (m.aiTimer = (m.aiTimer || 0) + dt * 0.65);
+            const tx = Math.cos(orbit) * 18;
+            const tz = Math.sin(orbit) * 18;
+            const ty = 62 + Math.sin(orbit * 2.1) * 7;
+            const dxo = tx - m.x, dzo = tz - m.z;
+            const dlo = Math.hypot(dxo, dzo) || 1;
+            goalX = dxo / dlo; goalZ = dzo / dlo;
+            m.targetYaw = Math.atan2(goalZ, goalX);
+            spd = m.speed;
+            m.x += goalX * spd * dt;
+            m.z += goalZ * spd * dt;
+            m.y += (ty - m.y) * Math.min(1, dt * 2.2);
+            if (gameMode === 'survival' && d2 < 784 && m.attackCooldown <= 0) {
+              m.attackCooldown = 2.6;
+              callbacks?.onMobShoot?.(m, player.x - m.x, (player.y + 1) - m.y, player.z - m.z, Math.sqrt(d2));
+            }
+            if (m.hurtTimer <= 0 && m.hp < m.maxHp) {
+              m.burnTick = (m.burnTick || 0) + dt;
+              if (m.burnTick >= 1.2) {
+                m.burnTick = 0;
+                for (let p = 0; p < 6; p++) {
+                  const ang = (p / 6) * Math.PI * 2;
+                  const px = Math.round(Math.cos(ang) * 22), pz = Math.round(Math.sin(ang) * 22);
+                  const pyTop = 64 + (p % 3) * 4;
+                  if (world.getBlock(px, pyTop + 1, pz) === 96) { m.hp = Math.min(m.maxHp, m.hp + 2); break; }
+                }
+              }
+            }
+            continue;
+          }
+          if (m.type === 'ghast' || m.type === 'blaze') {
+            const hoverY = m.type === 'ghast' ? 9 : 4;
+            const desiredY = Math.max(player.y + (m.type === 'ghast' ? 6 : 2), 28 + hoverY);
+            m.y += Math.max(-3, Math.min(3, (desiredY - m.y))) * dt;
+            if (dist < (m.type === 'ghast' ? 12 : 8)) spd = 0;
+            if (dist <= 22 && m.attackCooldown <= 0) {
+              m.attackCooldown = m.type === 'ghast' ? 3.2 : 2.1;
+              callbacks?.onMobShoot?.(m, dxp, player.y + 1.0 - (m.y + 0.8), dzp, dist);
+            }
+          }
           if (m.type === 'skeleton') {
             if (dist < 7.5) spd = 0;
             if (dist <= 15 && m.attackCooldown <= 0) {
@@ -381,6 +487,7 @@
               spd = m.speed * 1.35;
               m.fuseTimer = 0;
             } else if (dist < 2.9 && Math.abs(player.y - m.y) < 2.4) {
+              if (m.fuseTimer === 0) callbacks?.onCreeperHiss?.(m);
               m.fuseTimer += dt;
               m.hurtTimer = (Math.floor(m.fuseTimer * 10) % 2 === 0) ? 0.08 : 0;
               spd = m.speed * 0.45;
@@ -392,7 +499,7 @@
             } else {
               m.fuseTimer = Math.max(0, m.fuseTimer - dt * 1.5);
             }
-          } else if (dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
+          } else if (!m.flying && dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
             m.attackCooldown = 1.05;
             callbacks?.onPlayerHit?.(m.dmg, m.name, dxp, dzp);
           }
@@ -472,7 +579,11 @@
         // Friction decay on knockback
         m.vx *= Math.max(0, 1 - 6 * dt);
         m.vz *= Math.max(0, 1 - 6 * dt);
-        m.vy = Math.max(-32, m.vy - 26 * dt);
+        if (m.flying) {
+          m.vy *= Math.max(0, 1 - 4 * dt);
+        } else {
+          m.vy = Math.max(-32, m.vy - 26 * dt);
+        }
 
         const moveX = (goalX * spd + m.vx) * dt;
         const moveZ = (goalZ * spd + m.vz) * dt;

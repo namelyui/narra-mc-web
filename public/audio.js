@@ -9,9 +9,12 @@
   let musicActive = false;
   let musicFilter = null;
 
-  // Original calm pentatonic notes (C4..E5)
+  // Original calm pentatonic notes (C4..E5) + Nether & End palettes
   const MUSIC_NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+  const NETHER_NOTES = [110.00, 123.47, 130.81, 146.83, 164.81, 196.00];
+  const END_NOTES = [146.83, 174.61, 207.65, 220.00, 261.63, 311.13];
   let musicIdx = 0;
+  let musicDim = 'overworld';
 
   function ensureCtx() {
     if (!enabled) return null;
@@ -124,17 +127,29 @@
   function scheduleNextMusic() {
     if (!musicActive) return;
     if (enabled && musicEnabled && ctx && ctx.state === 'running') {
-      musicIdx = (musicIdx + 1 + Math.floor(Math.random() * 3)) % MUSIC_NOTES.length;
-      const note = MUSIC_NOTES[musicIdx];
-      playPianoNote(note, 2.6, 0.030);
+      const pool = musicDim === 'nether' ? NETHER_NOTES : (musicDim === 'end' ? END_NOTES : MUSIC_NOTES);
+      musicIdx = (musicIdx + 1 + Math.floor(Math.random() * 3)) % pool.length;
+      const note = pool[musicIdx];
+      playPianoNote(note, musicDim === 'nether' ? 3.2 : 2.6, musicDim === 'end' ? 0.026 : 0.030);
       if (Math.random() < 0.35) {
-        const fifth = MUSIC_NOTES[(musicIdx + 2) % MUSIC_NOTES.length];
+        const fifth = pool[(musicIdx + 2) % pool.length];
         setTimeout(() => playPianoNote(fifth * 0.5, 2.8, 0.020), 220);
       }
     }
     const pauseLong = Math.random() < 0.16;
     const delayMs = pauseLong ? (6000 + Math.random() * 4000) : (1800 + Math.random() * 2000);
     musicTimer = setTimeout(scheduleNextMusic, delayMs);
+  }
+
+  function setMusicDimension(dim) {
+    musicDim = (dim === 'nether' || dim === 'end') ? dim : 'overworld';
+    if (musicFilter && ctx) {
+      const targetFreq = musicDim === 'nether' ? 520 : (musicDim === 'end' ? 760 : 950);
+      try {
+        musicFilter.frequency.setTargetAtTime(targetFreq, ctx.currentTime, 0.4);
+      } catch {
+      }
+    }
   }
 
   function startMusic() {
@@ -276,11 +291,135 @@
     playBurst({ freq: 240, dur: 0.07, vol: 0.05, type: 'triangle', useNoise: true, jitter: 0.04 });
   }
 
+  function playCreeperHiss() {
+    const ac = ensureCtx();
+    if (!ac || !noiseBuf) return;
+    try {
+      const now = ac.currentTime;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(900, now);
+      bp.frequency.exponentialRampToValueAtTime(2400, now + 0.36);
+      bp.Q.setValueAtTime(2.5, now);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.14, now + 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ac.destination);
+      src.start(now);
+      src.stop(now + 0.39);
+    } catch {
+    }
+  }
+
+  function playVillager() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(235, now);
+      osc.frequency.linearRampToValueAtTime(205, now + 0.24);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(750, now);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.08, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.27);
+    } catch {
+    }
+  }
+
+  function playGhast() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(780, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.42);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.09, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.45);
+    } catch {
+    }
+  }
+
+  function playDragon() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(56, now + 0.44);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(420, now);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.16, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.47);
+      if (noiseBuf) {
+        const ns = ac.createBufferSource();
+        ns.buffer = noiseBuf;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.07, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        ns.connect(lp);
+        ns.start(now);
+        ns.stop(now + 0.36);
+      }
+    } catch {
+    }
+  }
+
+  function playPotion() {
+    const notes = [523.25, 783.99, 1046.5];
+    notes.forEach((f, idx) => {
+      setTimeout(() => playBurst({ freq: f, dur: 0.11, vol: 0.07, type: 'sine', useNoise: false, jitter: 0.01 }), idx * 55);
+    });
+  }
+
+  function playFishingSplash() {
+    playBurst({ freq: 420, dur: 0.10, vol: 0.10, type: 'sine', useNoise: true, jitter: 0.12 });
+    setTimeout(() => playBurst({ freq: 660, dur: 0.07, vol: 0.07, type: 'sine', useNoise: false, jitter: 0.04 }), 45);
+  }
+
+  function playPiston() {
+    playBurst({ freq: 135, dur: 0.09, vol: 0.12, type: 'triangle', useNoise: true, jitter: 0.05 });
+  }
+
   global.NarraAudio = {
     setEnabled,
     isEnabled,
     setMusicEnabled,
     isMusicEnabled,
+    setMusicDimension,
     startMusic,
     stopMusic,
     playHit,
@@ -302,6 +441,13 @@
     playClick,
     playLevelUp,
     playAnvil,
-    playBowDraw
+    playBowDraw,
+    playCreeperHiss,
+    playVillager,
+    playGhast,
+    playDragon,
+    playPotion,
+    playFishingSplash,
+    playPiston
   };
 })(typeof window !== 'undefined' ? window : globalThis);

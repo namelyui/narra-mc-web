@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
   <title>NarraMC Web — 3D Voxel Game (Phone &amp; PC)</title>
-  <link rel="stylesheet" href="/style.css?v=20261207v6" />
+  <link rel="stylesheet" href="/style.css?v=20261207v7" />
 </head>
 <body>
   <canvas id="menu-bg-canvas" class="menu-bg-canvas"></canvas>
@@ -350,14 +350,20 @@
     <div id="held-item-view" class="held-item-view hidden"><div id="held-arm" class="held-arm"></div><img id="held-item-img" alt="" class="hidden" /></div>
 
     <div id="crosshair" class="crosshair">+</div>
+    <div id="bow-charge-bar" class="bow-charge-bar hidden"><div id="bow-charge-fill"></div></div>
     <div id="mine-bar" class="mine-bar hidden"><div id="mine-bar-fill"></div></div>
+    <div id="adv-toast" class="adv-toast hidden"><div class="adv-icon" id="adv-icon">🏆</div><div class="adv-body"><div class="adv-kicker">Advancement Made!</div><div class="adv-title" id="adv-title">Getting Wood</div></div></div>
+    <div id="boss-bar" class="boss-bar hidden"><div id="boss-name" class="boss-name">Ender Dragon</div><div class="boss-track"><div id="boss-bar-fill"></div></div></div>
+    <div id="effects-hud" class="effects-hud"></div>
 
     <div id="hud-top" class="hud-top">
       <div id="hud-banner">NarraMC | Click to look | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint</div>
+      <div id="coords-hud" class="coords-hud hidden">Pos: 0, 0, 0</div>
       <div id="debug-panel" class="debug-panel hidden"></div>
     </div>
 
     <div id="top-right-btns" class="top-right-btns">
+      <button id="cam-mode-btn" class="hud-btn" type="button" title="Camera View (F5)">🎥</button>
       <button id="fullscreen-btn" class="hud-btn" type="button" title="Fullscreen">⛶</button>
       <button id="mobile-inv-btn" class="hud-btn" type="button">Blocks</button>
       <button id="mobile-chat-btn" class="hud-btn" type="button">Chat</button>
@@ -480,6 +486,7 @@
             <div class="surv-equip-col">
               <div class="surv-sec-label">Armor &amp; Shield (<span id="surv-armor-total">0</span>)</div>
               <div class="surv-equip-row">
+                <canvas id="surv-paperdoll" width="52" height="72" class="surv-paperdoll" title="Player Preview"></canvas>
                 <div id="surv-armor-grid" class="surv-grid surv-armor-grid"></div>
                 <div class="surv-offhand-wrap">
                   <small class="muted" style="font-size:10px;margin:0;">Offhand</small>
@@ -587,6 +594,28 @@
       </div>
     </div>
 
+    <div id="sign-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(380px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Edit Sign</h2>
+          <button id="sign-close-btn" class="mc-btn mc-btn-sm" type="button">Close</button>
+        </div>
+        <input id="sign-text-input" type="text" maxlength="48" placeholder="Write sign message..." style="width:100%;margin:8px 0 12px;" />
+        <button id="sign-save-btn" class="mc-btn mc-green" type="button">Save Sign Text</button>
+      </div>
+    </div>
+
+    <div id="brewing-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(460px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Brewing Stand</h2>
+          <button id="brew-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="brew-mats" class="badge" style="margin-bottom:10px;">Water Bottles: 0 | Nether Wart: 0</div>
+        <div id="brew-list" class="trade-list"></div>
+      </div>
+    </div>
+
     <div id="server-window-overlay" class="pause-overlay hidden">
       <div class="inv-box inv-box-wide">
         <div class="card-head">
@@ -672,11 +701,28 @@
               </select>
             </div>
             <div class="mc-setting-row">
-              <span>Show Coordinates (Debug F3)</span>
+              <span>Show Coordinates (XYZ)</span>
               <select id="pause-show-coords">
                 <option value="off">OFF</option>
                 <option value="on">ON</option>
               </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Player Skin</span>
+              <div class="pack-row">
+                <select id="pause-skin">
+                  <option value="classic">Classic Explorer</option>
+                  <option value="knight">Iron Knight</option>
+                  <option value="ranger">Forest Ranger</option>
+                  <option value="cyber">Neon Cyber</option>
+                  <option value="mage">Arcane Mage</option>
+                  <option value="nomad">Desert Nomad</option>
+                  <option value="custom">Custom PNG</option>
+                </select>
+                <label class="mc-btn mc-btn-sm">Upload PNG
+                  <input id="pause-skin-file" type="file" accept="image/png" hidden />
+                </label>
+              </div>
             </div>
             <div class="mc-setting-row">
               <span>Hide HUD</span>
@@ -729,6 +775,15 @@
                 <option value="auto">Auto-Detect Device</option>
                 <option value="on">Always ON</option>
                 <option value="off">Always OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>HUD Layout Preset</span>
+              <select id="pause-touch-preset">
+                <option value="default">Balanced (Default)</option>
+                <option value="compact">Compact Bottom</option>
+                <option value="wide">Wide Thumb</option>
+                <option value="high">Raised Controls</option>
               </select>
             </div>
             <div class="mc-setting-row">
@@ -787,6 +842,13 @@
               </select>
             </div>
             <div class="mc-setting-row">
+              <span>Entity Shadows</span>
+              <select id="pause-blob-shadows">
+                <option value="on">ON (Ground Soft)</option>
+                <option value="off">OFF (FPS Boost)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
               <span>Auto-FPS Scaler</span>
               <select id="pause-auto-fps">
                 <option value="off">OFF (Crisp Native)</option>
@@ -839,6 +901,7 @@
               <div><b>Middle-Click</b> Pick • <b>G / Q</b> Drop</div>
               <div><b>E / B</b> Inventory &amp; Craft • <b>1-9</b> Slot</div>
               <div><b>T / /</b> Chat • <b>Tab</b> Players • <b>F1 / F3</b> HUD</div>
+              <div><b>F5</b> Camera (1st/3rd) • <b>Gamepad</b> Plug &amp; Play</div>
               <div><b>Push Stick Outer Rim</b> Auto-Sprint (Phone)</div>
               <div><b>2× Jump Button</b> Toggle Fly (Phone)</div>
             </div>
@@ -848,14 +911,14 @@
     </div>
   </div>
 
-  <script src="/config.js?v=20261207v6"></script>
-  <script src="/world.js?v=20261207v6"></script>
-  <script src="/mobs.js?v=20261207v6"></script>
-  <script src="/engine.js?v=20261207v6"></script>
-  <script src="/audio.js?v=20261207v6"></script>
-  <script src="/storage.js?v=20261207v6"></script>
-  <script src="/supabase-client.js?v=20261207v6"></script>
-  <script src="/p2p.js?v=20261207v6"></script>
-  <script src="/app.js?v=20261207v6"></script>
+  <script src="/config.js?v=20261207v7"></script>
+  <script src="/world.js?v=20261207v7"></script>
+  <script src="/mobs.js?v=20261207v7"></script>
+  <script src="/engine.js?v=20261207v7"></script>
+  <script src="/audio.js?v=20261207v7"></script>
+  <script src="/storage.js?v=20261207v7"></script>
+  <script src="/supabase-client.js?v=20261207v7"></script>
+  <script src="/p2p.js?v=20261207v7"></script>
+  <script src="/app.js?v=20261207v7"></script>
 </body>
 </html>

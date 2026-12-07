@@ -1575,13 +1575,20 @@ textarea {
 
 @media (max-width: 768px) {
   .hud-top {
-    right: 244px;
+    right: 276px;
     font-size: 11px;
   }
   #hud-banner {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .top-right-btns {
+    gap: 4px;
+  }
+  .top-right-btns .hud-btn {
+    padding: 5px 7px;
+    font-size: 11px;
   }
   .chat-area {
     bottom: max(138px, calc(128px + env(safe-area-inset-bottom)));
@@ -2147,4 +2154,158 @@ textarea {
 .trade-cost {
   color: #4ade80;
   font-size: 0.85rem;
+}
+
+/* Boss Bar & Status Effects HUD */
+.boss-bar {
+  position: fixed;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, 68vw);
+  z-index: 17;
+  pointer-events: none;
+  text-align: center;
+}
+
+.boss-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f5d0fe;
+  text-shadow: 1px 1px 2px #000;
+  margin-bottom: 3px;
+}
+
+.boss-track {
+  height: 9px;
+  background: rgba(15, 10, 25, 0.8);
+  border: 2px solid #2e1065;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+#boss-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #c026d3, #e879f9);
+}
+
+.effects-hud {
+  position: fixed;
+  top: 46px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.effect-pill {
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.coords-hud {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 7px;
+  background: rgba(12, 16, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.adv-toast {
+  position: fixed;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: rgba(24, 28, 38, 0.94);
+  border: 2px solid #eab308;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+  z-index: 24;
+  pointer-events: none;
+}
+
+.adv-icon {
+  font-size: 20px;
+}
+
+.adv-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  color: #facc15;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.adv-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.bow-charge-bar {
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 18px);
+  transform: translateX(-50%);
+  width: 44px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 15;
+}
+
+#bow-charge-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #facc15, #ef4444);
+}
+
+.surv-paperdoll {
+  background: #1a1f2b;
+  border: 2px solid #0f131a;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.touch-controls.touch-preset-compact .mc-dpad,
+.touch-controls.touch-preset-compact .joy-zone,
+.touch-controls.touch-preset-compact .touch-actions {
+  transform: scale(0.9);
+  transform-origin: bottom center;
+}
+
+.touch-controls.touch-preset-wide .mc-dpad,
+.touch-controls.touch-preset-wide .joy-base {
+  left: 6px;
+}
+
+.touch-controls.touch-preset-wide .touch-actions {
+  right: 6px;
+}
+
+.touch-controls.touch-preset-high .mc-dpad,
+.touch-controls.touch-preset-high .joy-zone,
+.touch-controls.touch-preset-high .touch-actions {
+  margin-bottom: 24px;
 }

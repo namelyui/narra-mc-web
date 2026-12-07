@@ -2,8 +2,8 @@
   'use strict';
 
   const {
-    BLOCKS, ITEMS, HOTBAR_BLOCKS, INVENTORY_BLOCKS, RECIPES, SMELT_RECIPES, FUEL_VALUES,
-    getItemDef, computeBreakInfo, matchCraftingGrid, VoxelWorld, PlayerPhysics
+    BLOCKS, ITEMS, HOTBAR_BLOCKS, INVENTORY_BLOCKS, RECIPES, SMELT_RECIPES, BREW_RECIPES, FUEL_VALUES,
+    getItemDef, computeBreakInfo, matchCraftingGrid, yawToDir, dirToOffset, VoxelWorld, PlayerPhysics
   } = window.NarraWorld;
   const { MobManager } = window.NarraMobs || {};
   const { VoxelRenderer } = window.NarraEngine;
@@ -22,7 +22,11 @@
     smoothAo: true,
     clouds: true,
     weatherFx: true,
+    blobShadows: true,
     autoFps: false,
+    showCoords: false,
+    skinId: 'classic',
+    touchPreset: 'default',
     touchStyle: 'joy_crosshair',
     floatingJoy: true,
     autoJump: true,
@@ -71,6 +75,7 @@
   let gameSession = null;
   let touchMode = settings.touchVis || 'auto'; // 'auto' | 'on' | 'off'
   let pendingCustomAtlasImg = null;
+  let pendingCustomSkinImg = null;
   let settingsReturnTarget = 'title';
   let activeGameResize = null;
   let activeApplyTouchAppearance = null;
@@ -673,6 +678,10 @@
       onInit: (msg) => {
         const world = new VoxelWorld(msg.seed, msg.edits || {});
         world.dayTime = msg.dayTime || 6000;
+        world.weather = msg.weather || 'clear';
+        if (msg.metaEdits && typeof msg.metaEdits === 'object') {
+          Object.assign(world.allMetaEdits, msg.metaEdits);
+        }
         const player = new PlayerPhysics();
         const sp = world.findSafeSpawn();
         player.x = sp.x; player.y = sp.y; player.z = sp.z;
@@ -763,6 +772,11 @@
       onInit: (msg) => {
         $('manual-modal').classList.add('hidden');
         const world = new VoxelWorld(msg.seed, msg.edits || {});
+        world.dayTime = msg.dayTime || 6000;
+        world.weather = msg.weather || 'clear';
+        if (msg.metaEdits && typeof msg.metaEdits === 'object') {
+          Object.assign(world.allMetaEdits, msg.metaEdits);
+        }
         const player = new PlayerPhysics();
         const sp = world.findSafeSpawn();
         player.x = sp.x; player.y = sp.y; player.z = sp.z;
@@ -800,13 +814,41 @@
         rp.tz = msg.z;
         rp.yaw = msg.yaw ?? rp.yaw;
         rp.pitch = msg.pitch ?? rp.pitch;
+        if (msg.heldId !== undefined) rp.heldId = msg.heldId | 0;
+        if (msg.armorIds !== undefined) rp.armorIds = msg.armorIds;
+        if (msg.skinId) rp.skinId = msg.skinId;
       } else {
         session.remotePlayers.set(msg.id, { ...msg, tx: msg.x, ty: msg.y, tz: msg.z });
       }
     } else if (msg.type === 'block_set') {
       session.world.setBlock(msg.x, msg.y, msg.z, msg.blockId, true);
+      if (msg.meta !== undefined) session.world.setMeta(msg.x, msg.y, msg.z, msg.meta | 0, true);
     } else if (msg.type === 'time_set') {
       session.world.dayTime = msg.dayTime;
+    } else if (msg.type === 'weather_set') {
+      session.world.weather = msg.weather === 'rain' ? 'rain' : 'clear';
+    } else if (msg.type === 'tnt_ignite') {
+      session.world.setBlock(msg.x, msg.y, msg.z, 0, true);
+      session.primedTnt.push({ x: msg.x, y: msg.y, z: msg.z, fuse: 3.0 });
+      SoundFX?.playPlace('sand');
+    } else if (msg.type === 'projectile_spawn') {
+      if (session.projectiles.length >= 32) session.projectiles.shift();
+      session.projectiles.push({
+        x: msg.x, y: msg.y, z: msg.z, vx: msg.vx, vy: msg.vy, vz: msg.vz,
+        dmg: msg.dmg || 4, kind: msg.kind || 'arrow', fromMob: false, life: 4.0
+      });
+      SoundFX?.playShoot?.();
+    } else if (msg.type === 'drops_sync') {
+      if (session.mode === 'p2p-client' && Array.isArray(msg.drops)) {
+        session.drops.length = 0;
+        for (let i = 0; i < msg.drops.length; i++) {
+          const d = msg.drops[i];
+          session.drops.push({ id: d.id, itemId: d.itemId, count: d.count || 1, x: d.x, y: d.y, z: d.z, vx: 0, vy: 0, vz: 0, age: 0, pickupDelay: 0.25 });
+        }
+      }
+    } else if (msg.type === 'container_set' && msg.key) {
+      session.containers[msg.key] = msg.data;
+      session.refreshOpenContainerUi?.(msg.key);
     } else if (msg.type === 'chat') {
       session.addChat(msg.username, msg.text, msg.color);
     } else if (msg.type === 'mobs_sync') {
@@ -886,8 +928,14 @@
     const worldType = saved.player?.worldType === 'superflat' ? 'superflat' : 'default';
     const difficulty = saved.player?.difficulty || 'normal';
     const netherEdits = (saved.player?.netherEdits && typeof saved.player.netherEdits === 'object') ? saved.player.netherEdits : {};
-    const dimension = saved.player?.dimension === 'nether' ? 'nether' : 'overworld';
-    const world = new VoxelWorld(saved.seed, saved.edits || {}, netherEdits, dimension, { worldType });
+    const endEdits = (saved.player?.endEdits && typeof saved.player.endEdits === 'object') ? saved.player.endEdits : {};
+    const metaEdits = (saved.player?.metaEdits && typeof saved.player.metaEdits === 'object') ? saved.player.metaEdits : {};
+    const netherMetaEdits = (saved.player?.netherMetaEdits && typeof saved.player.netherMetaEdits === 'object') ? saved.player.netherMetaEdits : {};
+    const endMetaEdits = (saved.player?.endMetaEdits && typeof saved.player.endMetaEdits === 'object') ? saved.player.endMetaEdits : {};
+    const dimension = saved.player?.dimension === 'nether' ? 'nether' : (saved.player?.dimension === 'end' ? 'end' : 'overworld');
+    const world = new VoxelWorld(saved.seed, saved.edits || {}, netherEdits, dimension, {
+      worldType, endEdits, metaEdits, netherMetaEdits, endMetaEdits
+    });
     world.dayTime = typeof saved.dayTime === 'number' ? saved.dayTime : 6000;
     const player = new PlayerPhysics();
     if (saved.player && saved.player.spawnedInWorld !== false && typeof saved.player.x === 'number') {
@@ -908,6 +956,10 @@
     const xpLevel = Number(saved.player?.xpLevel) || 0;
     const spawnPoint = saved.player?.spawnPoint || null;
     const containers = (saved.player?.containers && typeof saved.player.containers === 'object') ? saved.player.containers : {};
+    const signs = (saved.player?.signs && typeof saved.player.signs === 'object') ? saved.player.signs : {};
+    const effects = (saved.player?.effects && typeof saved.player.effects === 'object') ? saved.player.effects : {};
+    const dragonDefeated = Boolean(saved.player?.dragonDefeated);
+    const advancements = Array.isArray(saved.player?.advancements) ? saved.player.advancements : [];
     const inventory = normalizeSavedInventory(saved.player?.inventory);
     const armor = normalizeSavedArmor(saved.player?.armor);
     const offhand = normalizeSavedOffhand(saved.player?.offhand);
@@ -948,6 +1000,10 @@
       dimension,
       spawnPoint,
       containers,
+      signs,
+      effects,
+      dragonDefeated,
+      advancements,
       inventory,
       worldId,
       label: `World: ${saved.name}`,
@@ -1393,7 +1449,10 @@
             tz: msg.z,
             username: msg.name,
             name: msg.name,
-            color: msg.color || '#38bdf8'
+            color: msg.color || '#38bdf8',
+            heldId: msg.heldId || 0,
+            offhandId: msg.offhandId || 0,
+            armorIds: msg.armorIds || null
           });
         }
       } else if (msg.type === 'mc_entity_remove') {
@@ -1475,6 +1534,18 @@
       exhaustion: 0,
       spawnPoint: cfg.spawnPoint || null,
       containers: (cfg.containers && typeof cfg.containers === 'object') ? cfg.containers : {},
+      signs: (cfg.signs && typeof cfg.signs === 'object') ? cfg.signs : {},
+      effects: (cfg.effects && typeof cfg.effects === 'object') ? { ...cfg.effects } : {},
+      dragonDefeated: Boolean(cfg.dragonDefeated),
+      advancements: new Set(Array.isArray(cfg.advancements) ? cfg.advancements : []),
+      cameraMode: 0,
+      bowCharge: 0,
+      bowCharging: false,
+      shieldCooldown: 0,
+      _armorIdsTmp: [0, 0, 0, 0],
+      _gpPrevButtons: new Uint8Array(16),
+      buttonTimers: [],
+      fishing: null,
       inventory: Array.isArray(cfg.inventory) ? cfg.inventory : new Array(36).fill(null),
       hotbar: HOTBAR_BLOCKS.slice(),
       remotePlayers: cfg.remotePlayers || new Map(),
@@ -1515,13 +1586,80 @@
     if (pendingCustomAtlasImg && typeof renderer.applyCustomAtlasImage === 'function') {
       renderer.applyCustomAtlasImage(pendingCustomAtlasImg);
     }
+    if (pendingCustomSkinImg && typeof renderer.setCustomSkinImage === 'function') {
+      renderer.setCustomSkinImage(pendingCustomSkinImg);
+    }
     renderer.setOptions({
       fov: settings.fov,
       fastLeaves: settings.fastLeaves,
       smoothAo: settings.smoothAo !== false,
       clouds: settings.clouds !== false,
-      weatherFx: settings.weatherFx !== false
+      weatherFx: settings.weatherFx !== false,
+      blobShadows: settings.blobShadows !== false
     }, session.world);
+    SoundFX?.setMusicDimension?.(session.dimension);
+
+    const ADVANCEMENTS = {
+      getting_wood:  { icon: '🪵', title: 'Getting Wood' },
+      bench:         { icon: '🧰', title: 'Benchmarking' },
+      time_to_mine:  { icon: '⛏', title: 'Time to Mine!' },
+      stone_age:     { icon: '🪨', title: 'Stone Age' },
+      iron_age:      { icon: '⛓', title: 'Acquire Hardware' },
+      diamonds:      { icon: '💎', title: 'Diamonds!' },
+      nether:        { icon: '🔥', title: 'We Need to Go Deeper' },
+      into_fire:     { icon: '🔥', title: 'Into Fire' },
+      local_brewery: { icon: '🧪', title: 'Local Brewery' },
+      eye_spy:       { icon: '👁', title: 'Eye Spy' },
+      free_the_end:  { icon: '🐉', title: 'Free The End' }
+    };
+    let advToastTimer = null;
+    function unlockAdvancement(id) {
+      const adv = ADVANCEMENTS[id];
+      if (!adv || session.advancements.has(id)) return;
+      session.advancements.add(id);
+      if ($('adv-icon')) $('adv-icon').textContent = adv.icon;
+      if ($('adv-title')) $('adv-title').textContent = adv.title;
+      $('adv-toast')?.classList.remove('hidden');
+      if (advToastTimer) clearTimeout(advToastTimer);
+      advToastTimer = setTimeout(() => $('adv-toast')?.classList.add('hidden'), 3600);
+      SoundFX?.playLevelUp?.();
+      session.addChat('Advancement', `Unlocked: ${adv.title}`, '#facc15');
+    }
+
+    function drawPaperdoll() {
+      const cvs = $('surv-paperdoll');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, cvs.width, cvs.height);
+      const presets = window.NARRA_SKIN_PRESETS || {};
+      const customPal = renderer?._customSkinPalette;
+      const pal = (settings.skinId === 'custom' && customPal) ? customPal : (presets[settings.skinId] || presets.classic);
+      const toCss = (rgb, fb) => rgb ? `rgb(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)})` : fb;
+      const skinCss = toCss(pal?.skin, '#e8bc99');
+      const hairCss = toCss(pal?.hair, '#452e1e');
+      const shirtCss = toCss(pal?.shirt, '#29adb9');
+      const pantsCss = toCss(pal?.pants, '#3d47a3');
+      const armorCss = (id) => (!id ? null : ((id === 140 || id === 147) ? '#945933' : ((id === 144 || id === 150 || id === 151) ? '#47dbd6' : '#c2c7d1')));
+
+      ctx.fillStyle = skinCss; ctx.fillRect(18, 8, 16, 16);
+      ctx.fillStyle = hairCss; ctx.fillRect(18, 8, 16, 5);
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(21, 15, 3, 3); ctx.fillRect(28, 15, 3, 3);
+      const hCol = armorCss(session.armor?.[0]?.id);
+      if (hCol) { ctx.fillStyle = hCol; ctx.fillRect(17, 7, 18, 8); }
+      ctx.fillStyle = shirtCss; ctx.fillRect(18, 25, 16, 20);
+      ctx.fillStyle = skinCss; ctx.fillRect(11, 25, 6, 18); ctx.fillRect(35, 25, 6, 18);
+      const cCol = armorCss(session.armor?.[1]?.id);
+      if (cCol) { ctx.fillStyle = cCol; ctx.fillRect(17, 25, 18, 18); }
+      ctx.fillStyle = pantsCss; ctx.fillRect(18, 45, 7, 18); ctx.fillRect(27, 45, 7, 18);
+      const lCol = armorCss(session.armor?.[2]?.id);
+      if (lCol) { ctx.fillStyle = lCol; ctx.fillRect(18, 45, 7, 11); ctx.fillRect(27, 45, 7, 11); }
+      const fCol = armorCss(session.armor?.[3]?.id);
+      if (fCol) { ctx.fillStyle = fCol; ctx.fillRect(18, 57, 7, 7); ctx.fillRect(27, 57, 7, 7); }
+      if (session.offhand?.id === 152) {
+        ctx.fillStyle = '#9e6b38'; ctx.fillRect(6, 30, 7, 16);
+        ctx.fillStyle = '#d9dfe9'; ctx.fillRect(8, 33, 3, 5);
+      }
+    }
 
     let invHoveredBlockId = null;
     let selectedSurvSlot = null;
@@ -1529,6 +1667,7 @@
     let craftGridSize = 2;
     let recipeBookOpen = true;
     let furnaceUiUpdater = null;
+    let chestUiUpdater = null;
     let mineState = null;
     let touchMining = false;
     let touchSneak = false;
@@ -1548,6 +1687,8 @@
     let activeEnchantOpen = false;
     let activeAnvilOpen = false;
     let activeTradeOpen = false;
+    let activeSignKey = null;
+    let activeBrewOpen = false;
     let activeServerWin = null;
     let mobSyncClock = 0;
     const tagPool = [];
@@ -1556,7 +1697,9 @@
     const isAnyModalOpen = () =>
       session.paused || session.invOpen || session.chatOpen || session.dead || touchPickerOpen ||
       !$('settings-overlay')?.classList.contains('hidden') ||
-      Boolean(activeChestKey || activeFurnaceKey || activeEnchantOpen || activeAnvilOpen || activeTradeOpen || activeServerWin);
+      Boolean(activeChestKey || activeFurnaceKey || activeEnchantOpen || activeAnvilOpen || activeTradeOpen || activeSignKey || activeBrewOpen || activeServerWin);
+
+    if (session.mobs && session.dragonDefeated) session.mobs.dragonDefeated = true;
 
     const triggerSwing = () => {
       handSwing = 1.0;
@@ -1620,6 +1763,8 @@
       const op = Math.max(0.4, Math.min(1.0, (Number(settings.btnOpacity) || 85) / 100));
       tc.style.setProperty('--touch-scale', String(sc));
       tc.style.setProperty('--touch-opacity', String(op));
+      tc.classList.remove('touch-preset-default', 'touch-preset-compact', 'touch-preset-wide', 'touch-preset-high');
+      tc.classList.add(`touch-preset-${settings.touchPreset || 'default'}`);
       $('touch-row-bottom')?.classList.toggle('swapped', Boolean(settings.swapJumpSneak));
     };
 
@@ -1773,8 +1918,9 @@
       if (hitImmunity > 0) return;
       hitImmunity = 0.45;
       let dmgLeft = amount;
-      if (session.blocking && session.offhand?.id === 152) {
+      if (session.blocking && session.offhand?.id === 152 && session.shieldCooldown <= 0) {
         dmgLeft = amount <= 4 ? 0 : Math.max(1, Math.floor(amount * 0.25));
+        if (amount >= 6) session.shieldCooldown = 0.6;
         const sDef = getItemDef(152);
         if (typeof session.offhand.dur !== 'number') session.offhand.dur = sDef?.maxDurability || 336;
         session.offhand.dur -= 1;
@@ -1821,10 +1967,16 @@
       }
     }
 
-    const _handState = { heldId: 0, offhandId: 0, swing: 0, walkBob: 0, moveSpeed: 0, blocking: false, inBoat: false, primedTnt: null };
+    const _handState = {
+      heldId: 0, offhandId: 0, swing: 0, walkBob: 0, moveSpeed: 0,
+      blocking: false, inBoat: false, inMinecart: false, ridingHorse: false,
+      nightVision: false, bobber: null, primedTnt: null,
+      cameraMode: 0, skinId: 'classic', armorIds: null, bowCharge: 0, shieldCooldown: 0
+    };
 
     function updateHeldItemVisual(dt) {
       if (handSwing > 0) handSwing = Math.max(0, handSwing - dt * 5.2);
+      if (session.shieldCooldown > 0) session.shieldCooldown = Math.max(0, session.shieldCooldown - dt);
       _handState.heldId = getHeldItemId();
       _handState.offhandId = session.gameMode === 'survival' ? (session.offhand?.id || 0) : 0;
       _handState.swing = handSwing;
@@ -1832,7 +1984,18 @@
       _handState.moveSpeed = session.player.moveSpeedNow || 0;
       _handState.blocking = Boolean(session.blocking);
       _handState.inBoat = Boolean(session.player.inBoat);
+      _handState.inMinecart = Boolean(session.player.inMinecart);
+      _handState.ridingHorse = Boolean(session.player.ridingHorse);
+      _handState.nightVision = Boolean((session.effects?.night_vision || 0) > 0);
+      _handState.bobber = session.fishing;
       _handState.primedTnt = session.primedTnt;
+      _handState.cameraMode = session.cameraMode | 0;
+      _handState.skinId = settings.skinId || 'classic';
+      const arr = session._armorIdsTmp;
+      for (let i = 0; i < 4; i++) arr[i] = session.gameMode === 'survival' ? (session.armor?.[i]?.id || 0) : 0;
+      _handState.armorIds = arr;
+      _handState.bowCharge = session.bowCharge || 0;
+      _handState.shieldCooldown = session.shieldCooldown || 0;
     }
 
     function spawnParticles(wx, wy, wz, colorHex = '#888a8f') {
@@ -2097,6 +2260,14 @@
       }
       refreshHotbarUi();
       if (session.invOpen && session.gameMode === 'survival') renderSurvivalInventory();
+      if (itemId === 4 || itemId === 46 || itemId === 87) unlockAdvancement('getting_wood');
+      else if (itemId === 36) unlockAdvancement('bench');
+      else if (itemId === 3) unlockAdvancement('stone_age');
+      else if (itemId === 103) unlockAdvancement('iron_age');
+      else if (itemId === 104) unlockAdvancement('diamonds');
+      else if (itemId === 176) unlockAdvancement('into_fire');
+      else if (itemId >= 180 && itemId <= 184) unlockAdvancement('local_brewery');
+      else if (itemId === 114 || itemId === 115 || itemId === 116 || itemId === 117) unlockAdvancement('time_to_mine');
       return rem < qty;
     }
 
@@ -2305,6 +2476,7 @@
 
     function renderSurvivalInventory() {
       const icons = renderer.getHotbarIcons();
+      drawPaperdoll();
       const armTotal = $('surv-armor-total');
       if (armTotal) armTotal.textContent = String(getTotalArmor());
 
@@ -2514,7 +2686,10 @@
       activeEnchantOpen = false;
       activeAnvilOpen = false;
       activeTradeOpen = false;
+      activeSignKey = null;
+      activeBrewOpen = false;
       furnaceUiUpdater = null;
+      chestUiUpdater = null;
       if (activeServerWin) {
         if (session.javaWs && session.javaWs.readyState === 1) {
           session.javaWs.send(JSON.stringify({ type: 'window_close', windowId: activeServerWin.windowId }));
@@ -2526,6 +2701,8 @@
       $('enchant-overlay')?.classList.add('hidden');
       $('anvil-overlay')?.classList.add('hidden');
       $('trade-overlay')?.classList.add('hidden');
+      $('sign-overlay')?.classList.add('hidden');
+      $('brewing-overlay')?.classList.add('hidden');
       $('server-window-overlay').classList.add('hidden');
       syncHudVisibility();
       syncTouchVisibility();
@@ -2611,6 +2788,8 @@
           if (addToInventory(item.id, item.count)) {
             chestArr[i] = null;
             SoundFX?.playPickup();
+            if (session.p2pHost) session.p2pHost.sendContainerSet('chest', key, chestArr);
+            else if (session.p2pClient) session.p2pClient.sendContainerSet('chest', key, chestArr);
             renderChestUi();
           }
         });
@@ -2623,6 +2802,8 @@
               cur.count += item.count;
               session.inventory[i] = null;
               refreshHotbarUi();
+              if (session.p2pHost) session.p2pHost.sendContainerSet('chest', key, chestArr);
+              else if (session.p2pClient) session.p2pClient.sendContainerSet('chest', key, chestArr);
               renderChestUi();
               return;
             }
@@ -2632,9 +2813,16 @@
             chestArr[empty] = item;
             session.inventory[i] = null;
             refreshHotbarUi();
+            if (session.p2pHost) session.p2pHost.sendContainerSet('chest', key, chestArr);
+            else if (session.p2pClient) session.p2pClient.sendContainerSet('chest', key, chestArr);
             renderChestUi();
           }
         });
+      };
+      chestUiUpdater = renderChestUi;
+      session.refreshOpenContainerUi = (ck) => {
+        if (activeChestKey === ck) chestUiUpdater?.();
+        if (activeFurnaceKey === ck) furnaceUiUpdater?.();
       };
       renderChestUi();
     }
@@ -2717,6 +2905,8 @@
                 session.inventory[i] = null;
               }
               refreshHotbarUi();
+              if (session.p2pHost) session.p2pHost.sendContainerSet('furnace', key, st);
+              else if (session.p2pClient) session.p2pClient.sendContainerSet('furnace', key, st);
               renderFurnaceUi();
             };
           }
@@ -2725,13 +2915,28 @@
       };
 
       $('furnace-in-btn').onclick = () => {
-        if (st.input && addToInventory(st.input.id, st.input.count)) { st.input = null; st.cookTime = 0; renderFurnaceUi(); }
+        if (st.input && addToInventory(st.input.id, st.input.count)) {
+          st.input = null; st.cookTime = 0;
+          if (session.p2pHost) session.p2pHost.sendContainerSet('furnace', key, st);
+          else if (session.p2pClient) session.p2pClient.sendContainerSet('furnace', key, st);
+          renderFurnaceUi();
+        }
       };
       $('furnace-fuel-btn').onclick = () => {
-        if (st.fuel && addToInventory(st.fuel.id, st.fuel.count)) { st.fuel = null; renderFurnaceUi(); }
+        if (st.fuel && addToInventory(st.fuel.id, st.fuel.count)) {
+          st.fuel = null;
+          if (session.p2pHost) session.p2pHost.sendContainerSet('furnace', key, st);
+          else if (session.p2pClient) session.p2pClient.sendContainerSet('furnace', key, st);
+          renderFurnaceUi();
+        }
       };
       $('furnace-out-btn').onclick = () => {
-        if (st.output && addToInventory(st.output.id, st.output.count)) { st.output = null; SoundFX?.playPickup(); renderFurnaceUi(); }
+        if (st.output && addToInventory(st.output.id, st.output.count)) {
+          st.output = null; SoundFX?.playPickup();
+          if (session.p2pHost) session.p2pHost.sendContainerSet('furnace', key, st);
+          else if (session.p2pClient) session.p2pClient.sendContainerSet('furnace', key, st);
+          renderFurnaceUi();
+        }
       };
       furnaceUiUpdater = renderFurnaceUi;
       renderFurnaceUi();
@@ -2742,7 +2947,84 @@
     $('enchant-close-btn')?.addEventListener('click', () => closeAuxiliaryWindows(true));
     $('anvil-close-btn')?.addEventListener('click', () => closeAuxiliaryWindows(true));
     $('trade-close-btn')?.addEventListener('click', () => closeAuxiliaryWindows(true));
+    $('sign-close-btn')?.addEventListener('click', () => closeAuxiliaryWindows(true));
+    $('brew-close-btn')?.addEventListener('click', () => closeAuxiliaryWindows(true));
     $('sw-close-btn').onclick = () => closeAuxiliaryWindows(true);
+
+    function openBrewModal() {
+      activeBrewOpen = true;
+      clearInputs();
+      $('brewing-overlay')?.classList.remove('hidden');
+      syncHudVisibility();
+      syncTouchVisibility();
+      if (document.pointerLockElement === canvas) document.exitPointerLock?.();
+
+      const formulas = [
+        { ing: 167, out: 180, label: 'Speed Potion (60s)' },
+        { ing: 186, out: 181, label: 'Regen Potion (30s)' },
+        { ing: 188, out: 182, label: 'Fire Resistance Potion (90s)' },
+        { ing: 189, out: 183, label: 'Night Vision Potion (90s)' },
+        { ing: 187, out: 184, label: 'Poison Potion (15s)' }
+      ];
+      const renderBrew = () => {
+        const bottles = countInventoryItem(174);
+        const warts = countInventoryItem(175);
+        $('brew-mats').textContent = `Water Bottles: ${bottles} | Nether Wart: ${warts}`;
+        const list = $('brew-list');
+        list.innerHTML = '';
+        for (const f of formulas) {
+          const ingDef = getItemDef(f.ing);
+          const haveIng = countInventoryItem(f.ing);
+          const can = session.gameMode !== 'survival' || (bottles >= 1 && haveIng >= 1);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'trade-row';
+          row.disabled = !can;
+          const l = document.createElement('span');
+          l.textContent = `Water Bottle + ${ingDef?.name || 'Ingredient'} ➡ ${f.label}`;
+          const r = document.createElement('span');
+          r.className = 'trade-cost';
+          r.textContent = session.gameMode !== 'survival' ? 'Brew' : `Have ${haveIng}`;
+          row.append(l, r);
+          row.onclick = () => {
+            if (session.gameMode === 'survival') {
+              if (countInventoryItem(174) < 1 || countInventoryItem(f.ing) < 1) return;
+              takeOneItem(174);
+              takeOneItem(f.ing);
+              if (countInventoryItem(175) > 0) takeOneItem(175);
+            }
+            addToInventory(f.out, 1);
+            SoundFX?.playPotion?.();
+            renderBrew();
+          };
+          list.appendChild(row);
+        }
+      };
+      renderBrew();
+    }
+
+    function openSignModal(key) {
+      activeSignKey = key;
+      clearInputs();
+      const inp = $('sign-text-input');
+      if (inp) inp.value = session.signs[key] || '';
+      $('sign-overlay')?.classList.remove('hidden');
+      syncHudVisibility();
+      syncTouchVisibility();
+      if (document.pointerLockElement === canvas) document.exitPointerLock?.();
+      inp?.focus();
+    }
+    if ($('sign-save-btn')) {
+      $('sign-save-btn').onclick = () => {
+        if (activeSignKey) {
+          const txt = ($('sign-text-input')?.value || '').trim().slice(0, 48);
+          if (txt) session.signs[activeSignKey] = txt;
+          else delete session.signs[activeSignKey];
+          session.addChat('Sign', txt ? `Saved sign: "${txt}"` : 'Cleared sign text.', '#fde047');
+        }
+        closeAuxiliaryWindows(true);
+      };
+    }
 
     function openEnchantModal(wx, wy, wz) {
       let books = 0;
@@ -2855,6 +3137,7 @@
 
     function openTradeModal() {
       activeTradeOpen = true;
+      SoundFX?.playVillager?.();
       clearInputs();
       $('trade-overlay')?.classList.remove('hidden');
       syncHudVisibility();
@@ -2895,7 +3178,7 @@
               for (let k = 0; k < tr.inQty; k++) takeOneItem(tr.inId);
             }
             addToInventory(tr.outId, tr.outQty);
-            SoundFX?.playCraft?.();
+            SoundFX?.playVillager?.();
             renderTrades();
           };
           list.appendChild(row);
@@ -3248,7 +3531,8 @@
       if (session.world.getBlock(tx, ty, tz) !== 67) return;
       session.world.setBlock(tx, ty, tz, 0, true);
       if (session.mode === 'private') session.pendingEdits[`${tx},${ty},${tz}`] = 0;
-      else if (session.p2pHost) session.p2pHost.sendHostBlock(tx, ty, tz, 0);
+      else if (session.p2pHost) session.p2pHost.sendTntIgnite(tx, ty, tz);
+      else if (session.p2pClient) session.p2pClient.sendTntIgnite(tx, ty, tz);
       session.primedTnt.push({ x: tx, y: ty, z: tz, fuse: 3.0 });
       SoundFX?.playPlace('sand');
     }
@@ -3302,6 +3586,20 @@
     function tryAttackEntity() {
       const dir = session.player.getLookDir();
       const ox = session.player.x, oy = session.player.y + session.player.eyeHeight, oz = session.player.z;
+      // Deflect Ghast Fireballs if nearby in front of player
+      for (let i = 0; i < session.projectiles.length; i++) {
+        const pr = session.projectiles[i];
+        if (!pr.fromMob || pr.kind !== 'fireball') continue;
+        const dist = Math.hypot(pr.x - ox, pr.y - oy, pr.z - oz);
+        if (dist < 4.5) {
+          pr.vx = dir.x * 22; pr.vy = dir.y * 22; pr.vz = dir.z * 22;
+          pr.fromMob = false;
+          triggerSwing();
+          SoundFX?.playAttack();
+          session.addChat('Combat', 'Deflected Ghast Fireball!', '#fde047');
+          return true;
+        }
+      }
       if (session.mobs) {
         const hitMob = session.mobs.hitTest(ox, oy, oz, dir.x, dir.y, dir.z, 4.2);
         if (hitMob) {
@@ -3340,7 +3638,7 @@
     }
 
     function isRedstoneBlockId(id) {
-      return id === 55 || id === 56 || id === 57 || id === 58 || id === 59 || id === 60 || id === 61 || id === 42 || id === 43;
+      return id === 55 || id === 56 || id === 57 || id === 58 || id === 59 || id === 60 || id === 61 || id === 42 || id === 43 || id === 74 || id === 75 || id === 84 || id === 85;
     }
 
     function handleSpecialBlockDropsAndXp(blockId, dropId, x, y, z) {
@@ -3348,14 +3646,18 @@
         if (Math.random() < 0.35) spawnDrop(130, 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.2, 0, 0.2);
         return;
       }
-      if (blockId === 7 || blockId === 47) {
-        if (Math.random() < 0.12) spawnDrop(54, 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.2, 0, 0.2);
-        if (blockId === 7 && Math.random() < 0.06) spawnDrop(121, 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.2, 0, 0.2);
+      if (blockId === 7 || blockId === 47 || blockId === 88) {
+        if (Math.random() < 0.12) spawnDrop(blockId === 47 ? 82 : (Math.random() < 0.3 ? 81 : 54), 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.2, 0, 0.2);
+        if ((blockId === 7 || blockId === 88) && Math.random() < 0.06) spawnDrop(121, 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.2, 0, 0.2);
         return;
       }
       if (blockId === 53) {
         spawnDrop(131, 1, x + 0.5, y + 0.35, z + 0.5, 0, 2.4, 0, 0.2);
         spawnDrop(130, Math.random() < 0.5 ? 2 : 1, x + 0.5, y + 0.35, z + 0.5, 0.6, 2.4, 0.4, 0.2);
+        return;
+      }
+      if (blockId === 77 || blockId === 78) {
+        spawnDrop(blockId === 77 ? 163 : 164, 2 + ((Math.random() * 2) | 0), x + 0.5, y + 0.35, z + 0.5, 0, 2.4, 0, 0.2);
         return;
       }
       if (dropId > 0) {
@@ -3376,6 +3678,15 @@
       );
       if (!hit.hit || hit.y <= 0) return;
       const b = BLOCKS[hit.blockId];
+      if (hit.blockId === 96) {
+        session.world.setBlock(hit.x, hit.y, hit.z, 0, true);
+        if (session.mode === 'private') session.pendingEdits[`${hit.x},${hit.y},${hit.z}`] = 0;
+        SoundFX?.playExplode?.();
+        spawnParticles(hit.x, hit.y, hit.z, '#e879f9');
+        const dr = session.mobs?.list?.find((m) => m.type === 'ender_dragon');
+        if (dr) session.mobs.damageMob(dr, 12, 0, 0, mobCallbacks.onMobKilled);
+        return;
+      }
       session.world.setBlock(hit.x, hit.y, hit.z, 0, true);
       spawnParticles(hit.x, hit.y, hit.z, b?.color);
       SoundFX?.playBreak(b?.mat);
@@ -3386,7 +3697,9 @@
         if (hit.blockId === 37 || hit.blockId === 38) {
           delete session.containers[`${hit.x},${hit.y},${hit.z}`];
         }
-        session.world.flowWaterFrom(hit.x, hit.y, hit.z, 12, session.pendingEdits);
+        if (hit.blockId === 76) delete session.signs[`${hit.x},${hit.y},${hit.z}`];
+        session.world.settleGravityFrom(hit.x, hit.y + 1, hit.z, session.pendingEdits);
+        session.world.flowWaterFrom(hit.x, hit.y, hit.z, 14, session.pendingEdits);
         if (isRedstoneBlockId(hit.blockId)) {
           const tntOut = [];
           session.world.updateRedstoneFrom(hit.x, hit.y, hit.z, session.pendingEdits, 14, tntOut);
@@ -3417,23 +3730,31 @@
       return false;
     }
 
-    function shootPlayerArrow() {
+    function shootPlayerArrow(charge = 0.65) {
       if (session.gameMode === 'survival' && !takeOneItem(135)) {
         session.addChat('Bow', 'Need Arrows in your bag to shoot!', '#facc15');
         return false;
       }
+      const c = Math.max(0.15, Math.min(1, charge));
+      const spd = 16 + c * 18;
+      const dmg = 3 + Math.round(c * 6);
       const dir = session.player.getLookDir();
       if (session.projectiles.length >= 32) session.projectiles.shift();
-      session.projectiles.push({
+      const proj = {
         x: session.player.x + dir.x * 0.65,
         y: session.player.y + session.player.eyeHeight - 0.1 + dir.y * 0.4,
         z: session.player.z + dir.z * 0.65,
-        vx: dir.x * 26,
-        vy: dir.y * 26 + 1.8,
-        vz: dir.z * 26,
+        vx: dir.x * spd,
+        vy: dir.y * spd + 1.8,
+        vz: dir.z * spd,
+        dmg,
+        kind: 'arrow',
         fromMob: false,
         life: 4.0
-      });
+      };
+      session.projectiles.push(proj);
+      if (session.p2pHost) session.p2pHost.sendProjectile(proj);
+      else if (session.p2pClient) session.p2pClient.sendProjectile(proj);
       SoundFX?.playShoot?.();
       triggerSwing();
       damageHeldTool(1);
@@ -3444,9 +3765,11 @@
     }
 
     function placeTargetBlock() {
-      // 1. Check Boat Dismount, Bow Shooting, & Eating Food
-      if (session.player.inBoat) {
+      // 1. Check Mount Dismount, Fishing Rod, Bow Shooting, Boat & Food
+      if (session.player.inBoat || session.player.inMinecart || session.player.ridingHorse) {
         session.player.inBoat = false;
+        session.player.inMinecart = false;
+        session.player.ridingHorse = false;
         triggerSwing();
         return;
       }
@@ -3455,6 +3778,81 @@
       if (heldId === 134 && shootPlayerArrow()) return;
 
       const dir = session.player.getLookDir();
+      // Throw Ender Pearl (178) or Eye of Ender (179) (unless looking at End Portal Frame for 179)
+      if (heldId === 178 || heldId === 179) {
+        const frameHit = heldId === 179 ? session.world.raycast(session.player.x, session.player.y + session.player.eyeHeight, session.player.z, dir.x, dir.y, dir.z, 5.0) : null;
+        if (heldId === 179 && frameHit?.hit && frameHit.blockId === 94 && session.mode === 'private') {
+          if (session.gameMode === 'survival') takeOneItem(179);
+          const lit = session.world.tryActivateEndPortal(frameHit.x, frameHit.y, frameHit.z, session.pendingEdits);
+          triggerSwing();
+          SoundFX?.playPortal?.();
+          unlockAdvancement('eye_spy');
+          session.addChat('Portal', lit ? 'The End Portal is OPEN! Step inside!' : 'Placed Eye of Ender into End Portal Frame.', '#a855f7');
+          return;
+        }
+        if (session.gameMode === 'survival') takeOneItem(heldId);
+        let vx = dir.x * 20, vy = dir.y * 20 + 2.2, vz = dir.z * 20;
+        if (heldId === 179) {
+          const sh = session.world.getStrongholdCoords?.() || { x: 104, y: 17, z: 104 };
+          const sdx = sh.x - session.player.x, sdz = sh.z - session.player.z;
+          const sl = Math.hypot(sdx, sdz) || 1;
+          vx = (sdx / sl) * 9; vy = 4.5; vz = (sdz / sl) * 9;
+          session.addChat('Eye of Ender', `Floating toward Stronghold (~${Math.round(sl)} blocks away)...`, '#a3e635');
+        }
+        session.projectiles.push({
+          x: session.player.x + dir.x * 0.7, y: session.player.y + session.player.eyeHeight - 0.1, z: session.player.z + dir.z * 0.7,
+          vx, vy, vz, fromMob: false, kind: heldId === 178 ? 'pearl' : 'eye', life: heldId === 178 ? 5.0 : 3.2
+        });
+        SoundFX?.playShoot?.();
+        triggerSwing();
+        return;
+      }
+
+      // Potions (180..184) & Food (including Golden Apple 185)
+      if (heldId >= 180 && heldId <= 184 && heldDef?.effect) {
+        if (session.gameMode === 'survival') {
+          session.inventory[session.player.selectedSlot] = { id: 173, count: 1 };
+          refreshHotbarUi();
+        }
+        session.effects[heldDef.effect] = Math.max(session.effects[heldDef.effect] || 0, heldDef.duration || 45);
+        SoundFX?.playPotion?.();
+        triggerSwing();
+        session.addChat('Potion', `Active effect: ${heldDef.name} (${heldDef.duration}s)`, '#c084fc');
+        return;
+      }
+      if (heldId === 162) {
+        triggerSwing();
+        if (session.fishing) {
+          const f = session.fishing;
+          session.fishing = null;
+          if (f.bite) {
+            const catchId = Math.random() < 0.14 ? (Math.random() < 0.5 ? 169 : 161) : 160;
+            addToInventory(catchId, 1);
+            addXp(2);
+            SoundFX?.playFishingSplash?.();
+            session.addChat('Fishing', `Caught ${getItemDef(catchId)?.name || 'Fish'}!`, '#38bdf8');
+          } else {
+            SoundFX?.playSwing?.();
+          }
+          damageHeldTool(1);
+        } else {
+          session.fishing = {
+            x: session.player.x + dir.x * 0.7,
+            y: session.player.y + session.player.eyeHeight - 0.1,
+            z: session.player.z + dir.z * 0.7,
+            vx: dir.x * 11,
+            vy: dir.y * 11 + 2.4,
+            vz: dir.z * 11,
+            inWater: false,
+            timer: 2.2 + Math.random() * 2.4,
+            bite: false,
+            life: 25
+          };
+          SoundFX?.playAttack?.();
+        }
+        return;
+      }
+
       if (heldId === 156) {
         const liqHit = session.world.raycast(
           session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
@@ -3482,6 +3880,7 @@
           if (slot.count <= 0) session.inventory[session.player.selectedSlot] = null;
           session.hunger = Math.min(20, session.hunger + heldDef.food);
           session.saturation = Math.min(20, (session.saturation || 0) + heldDef.food * 0.8);
+          if (heldDef.effect) session.effects[heldDef.effect] = Math.max(session.effects[heldDef.effect] || 0, heldDef.duration || 15);
           SoundFX?.playEat();
           triggerSwing();
           renderStatusBars();
@@ -3501,6 +3900,47 @@
         );
         if (hitMob) {
           const mob = hitMob.mob;
+          if (mob.type === 'horse') {
+            const res = session.mobs.tameOrTogglePet(mob, session.gameMode !== 'survival' ? true : heldId);
+            if (res === 'tamed') {
+              if (session.gameMode === 'survival' && (heldId === 121 || heldId === 131)) takeOneItem(heldId);
+              spawnParticles(Math.floor(mob.x), Math.floor(mob.y + 1), Math.floor(mob.z), '#ef4444');
+              SoundFX?.playCraft?.();
+              triggerSwing();
+              session.addChat('Horse', 'Tamed Horse! Right-click with a Saddle to ride.', '#fde047');
+              return;
+            }
+            if (res === 'saddled') {
+              if (session.gameMode === 'survival' && heldId === 169) takeOneItem(169);
+              SoundFX?.playCraft?.();
+              triggerSwing();
+              session.addChat('Horse', 'Saddled Horse! Right-click to mount.', '#fde047');
+              return;
+            }
+            if (res === 'ride') {
+              session.player.x = mob.x; session.player.y = mob.y + 0.6; session.player.z = mob.z;
+              session.player.ridingHorse = true;
+              triggerSwing();
+              session.addChat('Horse', 'Riding Horse! Press Sneak or Right-click to dismount.', '#38bdf8');
+              return;
+            }
+            session.addChat('Horse', res === 'needs_saddle' ? 'Hold a Saddle (#169) to ride this Horse!' : 'Hold an Apple/Wheat or empty hand to tame Horse!', '#facc15');
+            return;
+          }
+          if (mob.type === 'piglin') {
+            if (heldId === 172) {
+              if (session.gameMode === 'survival') takeOneItem(172);
+              const barters = [178, 182, 23, 135, 173];
+              const reward = barters[(Math.random() * barters.length) | 0];
+              spawnDrop(reward, reward === 135 ? 6 : 1, mob.x, mob.y + 1.0, mob.z, (Math.random() - 0.5) * 2, 2.5, (Math.random() - 0.5) * 2, 0.15);
+              SoundFX?.playCraft?.();
+              triggerSwing();
+              session.addChat('Piglin', `Piglin bartered ${getItemDef(reward)?.name || 'item'}!`, '#facc15');
+            } else {
+              session.addChat('Piglin', 'Hold a Gold Ingot (#172) to barter with Piglin.', '#fde047');
+            }
+            return;
+          }
           if (mob.type === 'villager') {
             triggerSwing();
             openTradeModal();
@@ -3545,13 +3985,22 @@
         }
       }
 
-      // 2b. Empty Bucket scoop on Water (11) / Lava (49)
-      if (heldId === 153 && session.mode !== 'java-bridge') {
+      // 2b. Empty Bucket (153) & Glass Bottle (173) scoop on Water (11) / Lava (49)
+      if ((heldId === 153 || heldId === 173) && session.mode !== 'java-bridge') {
         const liqHit = session.world.raycast(
           session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
           dir.x, dir.y, dir.z, 5.0, true
         );
-        if (liqHit.hit && (liqHit.blockId === 11 || liqHit.blockId === 49)) {
+        if (heldId === 173 && liqHit.hit && liqHit.blockId === 11) {
+          if (session.gameMode === 'survival') {
+            takeOneItem(173);
+            addToInventory(174, 1);
+          }
+          SoundFX?.playSplash?.();
+          triggerSwing();
+          return;
+        }
+        if (heldId === 153 && liqHit.hit && (liqHit.blockId === 11 || liqHit.blockId === 49)) {
           const scooped = liqHit.blockId;
           session.world.setBlock(liqHit.x, liqHit.y, liqHit.z, 0, true);
           if (session.mode === 'private') session.pendingEdits[`${liqHit.x},${liqHit.y},${liqHit.z}`] = 0;
@@ -3594,10 +4043,40 @@
         const k = `${hit.x},${hit.y},${hit.z}`;
         if (hitBlock.interactive === 'door') {
           const nextDoor = hit.blockId === 42 ? 43 : 42;
+          const dm = session.world.getMeta(hit.x, hit.y, hit.z);
           session.world.setBlock(hit.x, hit.y, hit.z, nextDoor, true);
+          if (dm) session.world.setMeta(hit.x, hit.y, hit.z, dm, true);
           if (session.mode === 'private') session.pendingEdits[k] = nextDoor;
           SoundFX?.playDoor();
           triggerSwing();
+          return;
+        }
+        if (hitBlock.interactive === 'trapdoor') {
+          const m = session.world.getMeta(hit.x, hit.y, hit.z);
+          session.world.setMeta(hit.x, hit.y, hit.z, m ^ 4, true);
+          if (session.mode === 'private') {
+            const tntOut = [];
+            session.world.updateRedstoneFrom(hit.x, hit.y, hit.z, session.pendingEdits, 14, tntOut);
+          }
+          SoundFX?.playDoor();
+          triggerSwing();
+          return;
+        }
+        if (hitBlock.interactive === 'button') {
+          const m = session.world.getMeta(hit.x, hit.y, hit.z);
+          session.world.setMeta(hit.x, hit.y, hit.z, m | 4, true);
+          session.buttonTimers.push({ x: hit.x, y: hit.y, z: hit.z, t: 1.2 });
+          if (session.mode === 'private') {
+            const tntOut = [];
+            session.world.updateRedstoneFrom(hit.x, hit.y, hit.z, session.pendingEdits, 14, tntOut);
+            for (let i = 0; i < tntOut.length; i++) igniteTntAt(tntOut[i][0], tntOut[i][1], tntOut[i][2]);
+          }
+          SoundFX?.playClick?.();
+          triggerSwing();
+          return;
+        }
+        if (hitBlock.interactive === 'sign' && session.mode === 'private') {
+          openSignModal(k);
           return;
         }
         if (hitBlock.interactive === 'lever') {
@@ -3617,11 +4096,11 @@
           setInventoryOpen(true, 3);
           return;
         }
-        if (hitBlock.interactive === 'chest' && session.mode === 'private') {
+        if (hitBlock.interactive === 'chest') {
           openChest(k);
           return;
         }
-        if (hitBlock.interactive === 'furnace' && session.mode === 'private') {
+        if (hitBlock.interactive === 'furnace') {
           openFurnace(k);
           return;
         }
@@ -3631,6 +4110,10 @@
         }
         if (hitBlock.interactive === 'anvil' && session.mode === 'private') {
           openAnvilModal();
+          return;
+        }
+        if (hitBlock.interactive === 'brewing' && session.mode === 'private') {
+          openBrewModal();
           return;
         }
         if (hitBlock.interactive === 'bed' && session.mode === 'private') {
@@ -3678,15 +4161,15 @@
             return;
           }
         }
-        if (heldId === 139 && (hit.blockId === 51 || hit.blockId === 52 || hit.blockId === 54)) {
+        if (heldId === 139 && (hit.blockId === 51 || hit.blockId === 52 || hit.blockId === 54 || hit.blockId === 81 || hit.blockId === 82)) {
           let grew = false;
           if (hit.blockId === 51 || hit.blockId === 52) {
             const nextCrop = hit.blockId === 51 ? 52 : 53;
             session.world.setBlock(hit.x, hit.y, hit.z, nextCrop, true);
             session.pendingEdits[`${hit.x},${hit.y},${hit.z}`] = nextCrop;
             grew = true;
-          } else if (hit.blockId === 54) {
-            grew = session.world.growOakTreeAt(hit.x, hit.y, hit.z, session.pendingEdits);
+          } else {
+            grew = session.world.growTreeAt(hit.x, hit.y, hit.z, hit.blockId, session.pendingEdits);
             if (grew) session.crops.delete(`${hit.x},${hit.y},${hit.z}`);
           }
           if (grew) {
@@ -3695,6 +4178,17 @@
             triggerSwing();
             return;
           }
+        }
+        if (heldId === 170 && hit.blockId === 83) {
+          session.player.x = hit.x + 0.5;
+          session.player.y = hit.y + 0.15;
+          session.player.z = hit.z + 0.5;
+          session.player.inMinecart = true;
+          session.player.vy = 0;
+          triggerSwing();
+          SoundFX?.playPlace('stone');
+          session.addChat('Minecart', 'Riding Minecart! Sneak or Right-click to dismount.', '#38bdf8');
+          return;
         }
         if (heldId === 154 || heldId === 155) {
           const lx = hit.x + hit.nx, ly = hit.y + hit.ny, lz = hit.z + hit.nz;
@@ -3732,6 +4226,8 @@
       }
 
       if (placeId === 130 && hit.blockId === 50 && hit.ny === 1) placeId = 51;
+      else if (placeId === 163 && hit.blockId === 50 && hit.ny === 1) placeId = 77;
+      else if (placeId === 164 && hit.blockId === 50 && hit.ny === 1) placeId = 78;
       else if (placeId === 137) placeId = 55;
       else if (placeId >= 100) {
         if (session.javaWs && session.javaWs.readyState === 1) {
@@ -3753,7 +4249,20 @@
       if (existing !== 0 && !(BLOCKS[existing] && BLOCKS[existing].liquid)) return;
 
       triggerSwing();
+      let placeMeta = 0;
+      if (placeId === 66 || placeId === 75) {
+        if (hit.nz > 0) placeMeta = 0;
+        else if (hit.nx < 0) placeMeta = 1;
+        else if (hit.nz < 0) placeMeta = 2;
+        else if (hit.nx > 0) placeMeta = 3;
+        else placeMeta = yawToDir(session.player.yaw, true);
+      } else if (placeBlock.directional || placeId === 76) {
+        placeMeta = yawToDir(session.player.yaw, true);
+      } else if (placeId === 41 || placeId === 42 || placeId === 39 || placeId === 74) {
+        placeMeta = yawToDir(session.player.yaw, false);
+      }
       session.world.setBlock(tx, ty, tz, placeId, true);
+      if (placeMeta) session.world.setMeta(tx, ty, tz, placeMeta, true);
       SoundFX?.playPlace(placeBlock.mat);
       if (session.gameMode === 'survival' && survSlot) {
         survSlot.count--;
@@ -3765,23 +4274,28 @@
         if (placeId === 38 && !session.containers[`${tx},${ty},${tz}`]) {
           session.containers[`${tx},${ty},${tz}`] = new Array(27).fill(null);
         }
-        if (placeId === 51 || placeId === 52 || placeId === 54) {
+        if (placeId === 51 || placeId === 52 || placeId === 54 || placeId === 79 || placeId === 81 || placeId === 82) {
           session.crops.add(`${tx},${ty},${tz}`);
         }
-        if (placeId === 11) session.world.flowWaterFrom(tx, ty, tz, 12, session.pendingEdits);
+        if (placeId === 10 || placeId === 20) {
+          session.world.settleGravityFrom(tx, ty, tz, session.pendingEdits);
+        }
+        if (placeId === 11) session.world.flowWaterFrom(tx, ty, tz, 14, session.pendingEdits);
         if (isRedstoneBlockId(placeId)) {
           const tntOut = [];
           session.world.updateRedstoneFrom(tx, ty, tz, session.pendingEdits, 14, tntOut);
           for (let i = 0; i < tntOut.length; i++) igniteTntAt(tntOut[i][0], tntOut[i][1], tntOut[i][2]);
+          if (placeId === 85) SoundFX?.playPiston?.();
         }
+        if (placeId === 76) openSignModal(`${tx},${ty},${tz}`);
       } else if (session.javaWs && session.javaWs.readyState === 1) {
         session.javaWs.send(JSON.stringify({ type: 'place', x: hit.x, y: hit.y, z: hit.z, face: normalToFace(hit.nx, hit.ny, hit.nz) }));
       } else if (session.ws && session.ws.readyState === 1) {
         session.ws.send(JSON.stringify({ type: 'block_set', x: tx, y: ty, z: tz, blockId: placeId }));
       } else if (session.p2pHost) {
-        session.p2pHost.sendHostBlock(tx, ty, tz, placeId);
+        session.p2pHost.sendHostBlock(tx, ty, tz, placeId, placeMeta);
       } else if (session.p2pClient) {
-        session.p2pClient.sendBlock(tx, ty, tz, placeId);
+        session.p2pClient.sendBlock(tx, ty, tz, placeId, placeMeta);
       }
     }
 
@@ -3808,8 +4322,16 @@
           offhand: session.offhand,
           dimension: session.dimension,
           netherEdits: session.world.allNetherEdits || {},
+          endEdits: session.world.allEndEdits || {},
+          metaEdits: session.world.allMetaEdits || {},
+          netherMetaEdits: session.world.allNetherMetaEdits || {},
+          endMetaEdits: session.world.allEndMetaEdits || {},
           spawnPoint: session.spawnPoint,
           containers: session.containers,
+          signs: session.signs,
+          effects: session.effects,
+          dragonDefeated: Boolean(session.dragonDefeated || session.mobs?.dragonDefeated),
+          advancements: Array.from(session.advancements || []),
           inventory: session.inventory
         },
         edits: session.dimension === 'overworld' ? edits : {}
@@ -4117,7 +4639,32 @@
       },
       () => { touchMining = false; }
     );
-    bindHoldBtn($('btn-place'), placeTargetBlock);
+    bindHoldBtn(
+      $('btn-place'),
+      () => {
+        if (getHeldItemId() === 134 && !isAnyModalOpen()) {
+          session.bowCharging = true;
+          session.bowCharge = 0.1;
+          SoundFX?.playBowDraw?.();
+        } else {
+          placeTargetBlock();
+        }
+      },
+      () => {
+        if (session.bowCharging) {
+          const c = session.bowCharge;
+          session.bowCharging = false;
+          session.bowCharge = 0;
+          shootPlayerArrow(c);
+        }
+      }
+    );
+    const toggleCameraMode = () => {
+      session.cameraMode = ((session.cameraMode | 0) + 1) % 3;
+      const lbl = session.cameraMode === 0 ? '1st Person' : (session.cameraMode === 1 ? '3rd Person Back' : '3rd Person Front');
+      session.addChat('Camera', `View: ${lbl}`, '#38bdf8');
+    };
+    if ($('cam-mode-btn')) $('cam-mode-btn').onclick = toggleCameraMode;
     $('btn-drop').onclick = () => dropActiveItem(false);
     const toggleTouchSneak = (e) => {
       e?.preventDefault?.();
@@ -4198,6 +4745,7 @@
       '/gamemode creative', '/gamemode survival', '/gm c', '/gm s',
       '/time day', '/time night', '/time sunset',
       '/weather clear', '/weather rain',
+      '/dim overworld', '/dim nether', '/dim end',
       '/tp ', '/give ', '/summon ',
       '/fly', '/heal', '/spawn', '/seed', '/kill', '/help'
     ];
@@ -4308,12 +4856,24 @@
         mouseHeld = 0;
         mouseHoldTimer = 0.18;
       } else if (e.button === 2) {
-        placeTargetBlock();
+        if (getHeldItemId() === 134) {
+          session.bowCharging = true;
+          session.bowCharge = 0.1;
+          SoundFX?.playBowDraw?.();
+        } else {
+          placeTargetBlock();
+        }
         mouseHeld = 2;
         mouseHoldTimer = 0.18;
       }
     };
     const onMouseUp = (e) => {
+      if (e.button === 2 && session.bowCharging) {
+        const c = session.bowCharge;
+        session.bowCharging = false;
+        session.bowCharge = 0;
+        shootPlayerArrow(c);
+      }
       if (e.button === mouseHeld) {
         mouseHeld = null;
         mouseHoldTimer = 0;
@@ -4350,7 +4910,7 @@
         return;
       }
 
-      if (activeChestKey || activeFurnaceKey || activeEnchantOpen || activeAnvilOpen || activeTradeOpen || activeServerWin) {
+      if (activeChestKey || activeFurnaceKey || activeEnchantOpen || activeAnvilOpen || activeTradeOpen || activeSignKey || activeBrewOpen || activeServerWin) {
         if (e.code === 'Escape' || e.code === 'KeyE') {
           e.preventDefault();
           closeAuxiliaryWindows(true);
@@ -4454,6 +5014,9 @@
         e.preventDefault();
         session.showDebug = !session.showDebug;
         $('debug-panel').classList.toggle('hidden', !session.showDebug);
+      } else if (e.code === 'F5') {
+        e.preventDefault();
+        toggleCameraMode();
       } else if (e.code === 'KeyT' || e.code === 'Slash') {
         e.preventDefault();
         openChat(e.code === 'Slash' ? '/' : '');
@@ -4528,10 +5091,15 @@
           const arg = lower.slice(9).trim();
           if (arg === 'clear' || arg === 'rain') {
             session.world.weather = arg;
+            session.p2pHost?.sendWeather?.(arg);
             session.addChat('World', `Weather set to ${arg}`, '#38bdf8');
           } else {
             session.addChat('World', 'Usage: /weather <clear|rain>', '#f87171');
           }
+        } else if (lower.startsWith('/dim ')) {
+          const d = lower.slice(5).trim();
+          if (d === 'overworld' || d === 'nether' || d === 'end') switchDimension(d);
+          else session.addChat('World', 'Usage: /dim <overworld|nether|end>', '#f87171');
         } else if (lower === '/fly') {
           if (session.gameMode === 'survival') {
             session.addChat('Survival', 'Fly is disabled in Survival. Use /gamemode creative first.', '#f87171');
@@ -4587,7 +5155,7 @@
             session.player.z + Math.cos(session.player.yaw * Math.PI / 180) * -2.2
           );
           if (mob) session.addChat('World', `Summoned ${mob.name}!`, '#4ade80');
-          else session.addChat('World', 'Types: pig, cow, sheep, chicken, wolf, cat, villager, zombie, skeleton, creeper, spider', '#f87171');
+          else session.addChat('World', 'Types: pig, cow, sheep, chicken, horse, wolf, cat, villager, zombie, skeleton, creeper, spider, ghast, blaze, piglin, wither_skeleton, enderman, ender_dragon', '#f87171');
         } else if (lower === '/kill') {
           session.dead = false;
           hitImmunity = 0;
@@ -4625,6 +5193,7 @@
         session.world.detachWorker();
       }
 
+      $('cam-mode-btn') && ($('cam-mode-btn').onclick = null);
       window.removeEventListener('resize', resize);
       document.removeEventListener('fullscreenchange', syncFullscreenUi);
       document.removeEventListener('webkitfullscreenchange', syncFullscreenUi);
@@ -4714,24 +5283,32 @@
     let autoFpsFrames = 0, autoFpsClock = 0, autoFpsCooldown = 6.0, lowFpsStreak = 0;
     let cropClock = 0, plateClock = 0, furnaceClock = 0, ctxLblClock = 0, lastPlaceLbl = '🧱';
     let lastBlocking = false;
-    let stepDist = 0, swimClock = 0, wasInWater = false, mobAudioClock = 5;
+    let stepDist = 0, swimClock = 0, wasInWater = false, mobAudioClock = 5, dropsSyncClock = 0, coordsClock = 0;
     let curFov = settings.fov || 75;
 
-    function switchDimension() {
-      const nextDim = session.dimension === 'nether' ? 'overworld' : 'nether';
+    function switchDimension(explicitDim = null) {
+      const nextDim = explicitDim || (session.dimension === 'nether' || session.dimension === 'end' ? 'overworld' : 'nether');
       const oldKeys = Array.from(renderer.gpuChunks.keys());
+      const prevDim = session.dimension;
       session.dimension = nextDim;
       session.world.setDimension(nextDim);
-      const scale = nextDim === 'nether' ? 0.125 : 8;
-      const nx = Math.round(session.player.x * scale);
-      const nz = Math.round(session.player.z * scale);
-      const ny = nextDim === 'nether' ? 40 : 48;
+      let nx = 0, ny = 55, nz = 4;
+      if (nextDim === 'end') {
+        nx = 0; ny = 55; nz = 4;
+      } else {
+        const scale = nextDim === 'nether' ? 0.125 : (prevDim === 'end' ? 1 : 8);
+        nx = prevDim === 'end' ? 8 : Math.round(session.player.x * scale);
+        nz = prevDim === 'end' ? 8 : Math.round(session.player.z * scale);
+        ny = nextDim === 'nether' ? 40 : Math.max(48, session.world.getSurfaceHeight(nx, nz) + 2);
+      }
       session.world.pregenerateAround(nx, nz, 1);
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dz = -1; dz <= 1; dz++) {
-          session.world.setBlock(nx + dx, ny - 1, nz + dz, 23, true);
-          session.world.setBlock(nx + dx, ny, nz + dz, 0, true);
-          session.world.setBlock(nx + dx, ny + 1, nz + dz, 0, true);
+      if (nextDim !== 'end') {
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            session.world.setBlock(nx + dx, ny - 1, nz + dz, 23, true);
+            session.world.setBlock(nx + dx, ny, nz + dz, 0, true);
+            session.world.setBlock(nx + dx, ny + 1, nz + dz, 0, true);
+          }
         }
       }
       session.player.x = nx + 0.5;
@@ -4742,10 +5319,13 @@
       session.portalTimer = 0;
       renderer.syncChunks(session.world, oldKeys, Math.floor(nx / 16), Math.floor(nz / 16), 16);
       SoundFX?.playPortal?.();
-      session.addChat('Portal', `Entered ${nextDim === 'nether' ? 'The Nether' : 'The Overworld'}!`, '#c084fc');
+      SoundFX?.setMusicDimension?.(nextDim);
+      if (nextDim === 'nether') unlockAdvancement('nether');
+      session.addChat('Portal', `Entered ${nextDim === 'end' ? 'The End' : (nextDim === 'nether' ? 'The Nether' : 'The Overworld')}!`, '#c084fc');
     }
 
     const mobCallbacks = {
+      onCreeperHiss: () => SoundFX?.playCreeperHiss?.(),
       onPlayerHit: (dmg, mobName, dxp, dzp) => {
         if (session.difficulty === 'peaceful') return;
         const scaled = session.difficulty === 'easy' ? Math.max(1, Math.round(dmg * 0.7)) : dmg;
@@ -4762,20 +5342,43 @@
         for (const dropId of killed.drops || []) {
           spawnDrop(dropId, 1, killed.x, killed.y + 0.4, killed.z, 0, 2.8, 0, 0.25);
         }
-        addXp(killed.hostile ? 5 : 3);
+        if (killed.type === 'ender_dragon') {
+          session.dragonDefeated = true;
+          unlockAdvancement('free_the_end');
+          addXp(50);
+          SoundFX?.playDragon?.();
+          SoundFX?.playLevelUp?.();
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dz = -1; dz <= 1; dz++) {
+              if (dx !== 0 || dz !== 0) {
+                session.world.setBlock(dx, 51, dz, 95, true);
+                session.pendingEdits[`${dx},51,${dz}`] = 95;
+              }
+            }
+          }
+          session.world.setBlock(0, 55, 0, 97, true);
+          session.addChat('End', 'Free the End! Ender Dragon defeated! Return Portal & Dragon Egg spawned at (0, 51, 0)!', '#f472b6');
+        } else {
+          addXp(killed.hostile ? 5 : 3);
+        }
       },
       onMobShoot: (m, dx, dy, dz) => {
         if (session.projectiles.length >= 32) session.projectiles.shift();
         const len = Math.hypot(dx, dy, dz) || 1;
+        const isFireball = m.type === 'ghast' || m.type === 'blaze' || m.type === 'ender_dragon';
+        const spd = m.type === 'ghast' ? 14 : (isFireball ? 19 : 18);
         session.projectiles.push({
-          x: m.x, y: m.y + 1.35, z: m.z,
-          vx: (dx / len) * 18,
-          vy: (dy / len) * 18 + 1.6,
-          vz: (dz / len) * 18,
+          x: m.x, y: m.y + (m.type === 'ghast' ? 0.5 : 1.35), z: m.z,
+          vx: (dx / len) * spd,
+          vy: (dy / len) * spd + (isFireball ? 0 : 1.6),
+          vz: (dz / len) * spd,
           fromMob: true,
-          life: 4.0
+          kind: m.type === 'ghast' ? 'fireball' : (m.type === 'blaze' ? 'firebolt' : (m.type === 'ender_dragon' ? 'dragon_breath' : 'arrow')),
+          life: 4.5
         });
         SoundFX?.playShoot?.();
+        if (m.type === 'ghast') SoundFX?.playGhast?.();
+        else if (m.type === 'ender_dragon') SoundFX?.playDragon?.();
       },
       onExplode: (ex, ey, ez, radius = 2.6, dmg = 8) => {
         SoundFX?.playExplode?.();
@@ -4817,13 +5420,26 @@
         const pr = list[i];
         pr.life -= dt;
         if (pr.life <= 0) { list.splice(i, 1); continue; }
-        pr.vy -= 16 * dt;
+        if (pr.kind !== 'fireball' && pr.kind !== 'eye') pr.vy -= 16 * dt;
+        else if (pr.kind === 'eye') pr.vy *= 0.96;
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
         pr.z += pr.vz * dt;
         const hitB = BLOCKS[session.world.getBlock(Math.floor(pr.x), Math.floor(pr.y), Math.floor(pr.z))];
-        if (hitB && hitB.solid) {
-          spawnParticles(Math.floor(pr.x), Math.floor(pr.y), Math.floor(pr.z), '#cbd5e1');
+        if (hitB && hitB.solid && pr.kind !== 'eye') {
+          if (pr.kind === 'pearl') {
+            session.player.x = pr.x - pr.vx * dt * 2;
+            session.player.y = Math.max(2, pr.y + 0.25);
+            session.player.z = pr.z - pr.vz * dt * 2;
+            session.player.vy = 0;
+            hurtPlayer(2, 'Telefrag impact.');
+            SoundFX?.playPortal?.();
+            spawnParticles(Math.floor(session.player.x), Math.floor(session.player.y), Math.floor(session.player.z), '#14b8a6');
+          } else if (pr.kind === 'fireball') {
+            mobCallbacks.onExplode(pr.x, pr.y, pr.z, 1.8, 6);
+          } else {
+            spawnParticles(Math.floor(pr.x), Math.floor(pr.y), Math.floor(pr.z), '#cbd5e1');
+          }
           list.splice(i, 1);
           continue;
         }
@@ -4831,8 +5447,10 @@
           const dx = pr.x - session.player.x;
           const dy = pr.y - (session.player.y + 0.9);
           const dz = pr.z - session.player.z;
-          if (dx * dx + dy * dy + dz * dz < 0.65) {
-            hurtPlayer(3, 'Shot by Skeleton.');
+          if (dx * dx + dy * dy + dz * dz < 0.72) {
+            if (!((pr.kind === 'fireball' || pr.kind === 'firebolt') && (session.effects?.fire_res || 0) > 0)) {
+              hurtPlayer(pr.kind === 'fireball' ? 6 : 3, pr.kind === 'dragon_breath' ? 'Burned by Dragon Breath.' : 'Hit by Nether projectile.');
+            }
             list.splice(i, 1);
           }
         } else if (session.mobs) {
@@ -4842,9 +5460,9 @@
             const dx = pr.x - m.x;
             const dy = pr.y - (m.y + m.h * 0.5);
             const dz = pr.z - m.z;
-            if (dx * dx + dy * dy + dz * dz < (m.w + 0.35) * (m.w + 0.35)) {
+            if (dx * dx + dy * dy + dz * dz < (m.w + 0.45) * (m.w + 0.45)) {
               SoundFX?.playAttack();
-              session.mobs.damageMob(m, 5, pr.vx, pr.vz, mobCallbacks.onMobKilled);
+              session.mobs.damageMob(m, pr.kind === 'fireball' ? 20 : (pr.dmg || 5), pr.vx, pr.vz, mobCallbacks.onMobKilled);
               hit = true;
               break;
             }
@@ -4899,10 +5517,19 @@
           session.world.setBlock(x, y, z, next, true);
           session.pendingEdits[k] = next;
           if (next === 53) session.crops.delete(k);
-        } else if (id === 54) {
-          if (session.world.growOakTreeAt(x, y, z, session.pendingEdits)) {
+        } else if (id === 54 || id === 81 || id === 82) {
+          if (session.world.growTreeAt(x, y, z, id, session.pendingEdits)) {
             session.crops.delete(k);
           }
+        } else if (id === 79) {
+          let h = 1;
+          while (h < 3 && session.world.getBlock(x, y - h, z) === 79) h++;
+          if (h < 3 && session.world.getBlock(x, y + 1, z) === 0) {
+            session.world.setBlock(x, y + 1, z, 79, true);
+            session.pendingEdits[`${x},${y + 1},${z}`] = 79;
+            session.crops.add(`${x},${y + 1},${z}`);
+          }
+          session.crops.delete(k);
         } else {
           session.crops.delete(k);
         }
@@ -4910,11 +5537,12 @@
     }
 
     function tickFurnaces(stepDt) {
-      if (session.mode !== 'private') return;
-      for (const st of Object.values(session.containers)) {
+      if (session.mode !== 'private' && session.mode !== 'p2p-host') return;
+      for (const [fKey, st] of Object.entries(session.containers)) {
         if (!st || Array.isArray(st) || typeof st !== 'object') continue;
         if (typeof st.burnTime !== 'number') continue;
         const rec = st.input ? SMELT_RECIPES[st.input.id] : null;
+        let dirty = false;
         const outOk = rec && (!st.output || (st.output.id === rec.out && st.output.count + rec.count <= 64));
         if (st.burnTime > 0) {
           st.burnTime = Math.max(0, st.burnTime - stepDt);
@@ -4925,6 +5553,7 @@
           st.burnTime = st.burnMax;
           st.fuel.count--;
           if (st.fuel.count <= 0) st.fuel = null;
+          dirty = true;
           if (activeFurnaceKey && session.containers[activeFurnaceKey] === st) furnaceUiUpdater?.();
         }
         if (st.burnTime > 0 && outOk) {
@@ -4935,12 +5564,14 @@
             if (st.input.count <= 0) st.input = null;
             if (!st.output) st.output = { id: rec.out, count: rec.count };
             else st.output.count += rec.count;
+            dirty = true;
             SoundFX?.playCraft();
             if (activeFurnaceKey && session.containers[activeFurnaceKey] === st) furnaceUiUpdater?.();
           }
         } else {
           st.cookTime = Math.max(0, (st.cookTime || 0) - stepDt * 2);
         }
+        if (dirty && session.p2pHost) session.p2pHost.sendContainerSet('furnace', fKey, st);
       }
       if (activeFurnaceKey) {
         const st = session.containers[activeFurnaceKey];
@@ -4957,6 +5588,56 @@
           }
         }
       }
+    }
+
+    function pollGamepad(dt) {
+      const pads = navigator.getGamepads?.();
+      if (!pads) return;
+      let pad = null;
+      for (let i = 0; i < pads.length; i++) {
+        if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+      }
+      if (!pad) return;
+      const prev = session._gpPrevButtons;
+      const btnPressed = (idx) => Boolean(pad.buttons?.[idx]?.pressed);
+      const justPressed = (idx) => btnPressed(idx) && !prev[idx];
+      if (!isAnyModalOpen()) {
+        const ax0 = pad.axes?.[0] || 0;
+        const ax1 = pad.axes?.[1] || 0;
+        const ax2 = pad.axes?.[2] || 0;
+        const ax3 = pad.axes?.[3] || 0;
+        if (Math.abs(ax0) > 0.2 || Math.abs(ax1) > 0.2) {
+          keys.forward = ax1 < -0.2;
+          keys.back = ax1 > 0.2;
+          keys.left = ax0 < -0.2;
+          keys.right = ax0 > 0.2;
+        }
+        if (Math.abs(ax2) > 0.18 || Math.abs(ax3) > 0.18) {
+          session.player.yaw += ax2 * dt * 165;
+          session.player.pitch = Math.max(-1.52, Math.min(1.52, session.player.pitch - ax3 * dt * 2.4));
+        }
+        keys.jump = btnPressed(0);
+        keys.sneak = btnPressed(1) || btnPressed(10);
+        if (justPressed(4)) updateHotbarDom((session.player.selectedSlot + 8) % 9);
+        if (justPressed(5)) updateHotbarDom((session.player.selectedSlot + 1) % 9);
+        if (justPressed(6)) {
+          if (getHeldItemId() === 134) { session.bowCharging = true; session.bowCharge = 0.1; SoundFX?.playBowDraw?.(); }
+          else placeTargetBlock();
+        } else if (!btnPressed(6) && prev[6] && session.bowCharging) {
+          const c = session.bowCharge; session.bowCharging = false; session.bowCharge = 0; shootPlayerArrow(c);
+        }
+        if (justPressed(7)) {
+          if (!tryAttackEntity() && session.gameMode !== 'survival') breakTargetBlock();
+        }
+        if (btnPressed(7) && session.gameMode === 'survival') touchMining = true;
+        else if (!btnPressed(7) && prev[7]) touchMining = false;
+        if (justPressed(12)) toggleCameraMode();
+        if (justPressed(2)) dropActiveItem(false);
+      }
+      if (justPressed(3)) toggleInventory();
+      if (justPressed(9)) setPaused(!session.paused);
+      const bLen = Math.min(16, pad.buttons?.length || 0);
+      for (let i = 0; i < bLen; i++) prev[i] = pad.buttons[i].pressed ? 1 : 0;
     }
 
     function frame(now) {
@@ -5045,10 +5726,12 @@
 
         $('underwater-tint').classList.toggle('hidden', !session.player.headInWater);
 
-        // Nether Portal travel check
+        // Nether / End Portal travel check
         if (session.mode === 'private' && session.portalCooldown <= 0) {
-          const inPortal = session.world.getBlock(Math.floor(session.player.x), Math.floor(session.player.y + 0.6), Math.floor(session.player.z)) === 63;
-          if (inPortal) {
+          const pBlock = session.world.getBlock(Math.floor(session.player.x), Math.floor(session.player.y + 0.6), Math.floor(session.player.z));
+          if (pBlock === 95) {
+            switchDimension(session.dimension === 'end' ? 'overworld' : 'end');
+          } else if (pBlock === 63) {
             session.portalTimer += dt;
             if (session.portalTimer >= 1.6) switchDimension();
           } else {
@@ -5101,9 +5784,30 @@
               barDirty = true;
             }
             if (session.player.inLava) {
-              hurtPlayer(4, 'You tried to swim in lava.');
+              if ((session.effects?.fire_res || 0) <= 0) hurtPlayer(4, 'You tried to swim in lava.');
             } else if (session.player.touchingCactus) {
               hurtPlayer(1, 'Pricked by a cactus.');
+            }
+            // Tick status effects every 0.5s
+            if (session.effects) {
+              session.player.statusSpeed = (session.effects.speed || 0) > 0 ? 1.42 : 1.0;
+              if ((session.effects.regen || 0) > 0 && session.health < 20 && Math.floor(session.effects.regen * 2) % 3 === 0) {
+                session.health = Math.min(20, session.health + 1);
+                barDirty = true;
+              }
+              if ((session.effects.poison || 0) > 0 && session.health > 2 && Math.floor(session.effects.poison * 2) % 3 === 0) {
+                session.health = Math.max(1, session.health - 1);
+                barDirty = true;
+              }
+              const effHud = $('effects-hud');
+              let effHtml = '';
+              for (const k of ['speed', 'regen', 'fire_res', 'night_vision', 'poison']) {
+                if ((session.effects[k] || 0) > 0) {
+                  session.effects[k] = Math.max(0, session.effects[k] - 0.5);
+                  if (session.effects[k] > 0) effHtml += `<div class="effect-pill">${k.replace('_', ' ')}: ${Math.ceil(session.effects[k])}s</div>`;
+                }
+              }
+              if (effHud && effHud.innerHTML !== effHtml) effHud.innerHTML = effHtml;
             }
             if (session.hunger >= 18 && session.health < 20 && session.health > 0) {
               session.health = Math.min(20, session.health + 1);
@@ -5155,6 +5859,48 @@
             }
           }
         }
+        if (session.buttonTimers.length > 0) {
+          for (let i = session.buttonTimers.length - 1; i >= 0; i--) {
+            const bt = session.buttonTimers[i];
+            bt.t -= dt;
+            if (bt.t <= 0) {
+              session.buttonTimers.splice(i, 1);
+              if (session.world.getBlock(bt.x, bt.y, bt.z) === 75) {
+                const m = session.world.getMeta(bt.x, bt.y, bt.z);
+                session.world.setMeta(bt.x, bt.y, bt.z, m & 3, true);
+                const tntOut = [];
+                session.world.updateRedstoneFrom(bt.x, bt.y, bt.z, session.pendingEdits, 14, tntOut);
+                for (let j = 0; j < tntOut.length; j++) igniteTntAt(tntOut[j][0], tntOut[j][1], tntOut[j][2]);
+              }
+            }
+          }
+        }
+        if (session.fishing) {
+          const f = session.fishing;
+          f.life -= dt;
+          if (f.life <= 0 || Math.hypot(f.x - session.player.x, f.z - session.player.z) > 26) {
+            session.fishing = null;
+          } else {
+            const fb = session.world.getBlock(Math.floor(f.x), Math.floor(f.y), Math.floor(f.z));
+            if (fb === 11) {
+              f.inWater = true;
+              f.vx *= 0.8; f.vz *= 0.8;
+              f.vy = (Math.floor(f.y) + 0.92 - f.y) * 4;
+              f.timer -= dt;
+              if (f.timer <= 0 && !f.bite) {
+                f.bite = true;
+                SoundFX?.playFishingSplash?.();
+                spawnParticles(Math.floor(f.x), Math.floor(f.y), Math.floor(f.z), '#60a5fa');
+                session.addChat('Fishing', 'Fish biting! Right-click / Use to reel in!', '#38bdf8');
+              }
+            } else if (!BLOCKS[fb]?.solid) {
+              f.vy -= 14 * dt;
+              f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+            } else {
+              f.vx = f.vy = f.vz = 0;
+            }
+          }
+        }
         if (session.projectiles.length > 0) updateProjectiles(dt);
 
         if (session.player.inWater && !wasInWater) {
@@ -5177,18 +5923,48 @@
           }
         }
 
+        pollGamepad(dt);
+        if (session.bowCharging) {
+          if (getHeldItemId() !== 134 || isAnyModalOpen()) {
+            session.bowCharging = false;
+            session.bowCharge = 0;
+          } else {
+            session.bowCharge = Math.min(1, session.bowCharge + dt / 0.85);
+          }
+        }
+        const bowBar = $('bow-charge-bar');
+        if (bowBar) {
+          bowBar.classList.toggle('hidden', !session.bowCharging);
+          if (session.bowCharging && $('bow-charge-fill')) {
+            $('bow-charge-fill').style.width = `${Math.round(session.bowCharge * 100)}%`;
+          }
+        }
+
         if (mouseHeld !== null && document.pointerLockElement === canvas) {
           mouseHoldTimer -= dt;
           if (mouseHoldTimer <= 0) {
             mouseHoldTimer = 0.18;
             if (mouseHeld === 0 && session.gameMode !== 'survival') breakTargetBlock();
-            else if (mouseHeld === 2) placeTargetBlock();
+            else if (mouseHeld === 2 && !session.bowCharging) placeTargetBlock();
           }
         }
       }
 
       updateDropsAndParticles(dt);
       updateHeldItemVisual(dt);
+
+      if (session.p2pHost) {
+        dropsSyncClock += dt;
+        if (dropsSyncClock >= 0.25) {
+          dropsSyncClock = 0;
+          const compact = [];
+          for (let i = 0; i < session.drops.length; i++) {
+            const d = session.drops[i];
+            compact.push({ id: d.id, itemId: d.itemId, count: d.count || 1, x: d.x, y: d.y, z: d.z });
+          }
+          session.p2pHost.sendDropsSync(compact);
+        }
+      }
 
       netClock += dt;
       if (netClock >= 0.05) {
@@ -5210,9 +5986,17 @@
             yaw: session.player.yaw, pitch: session.player.pitch
           }));
         } else if (session.p2pHost) {
-          session.p2pHost.sendHostMove(session.player.x, session.player.y, session.player.z, session.player.yaw, session.player.pitch);
+          session.p2pHost.sendHostMove(
+            session.player.x, session.player.y, session.player.z,
+            session.player.yaw, session.player.pitch,
+            getHeldItemId(), session._armorIdsTmp, settings.skinId || 'classic'
+          );
         } else if (session.p2pClient) {
-          session.p2pClient.sendMove(session.player.x, session.player.y, session.player.z, session.player.yaw, session.player.pitch);
+          session.p2pClient.sendMove(
+            session.player.x, session.player.y, session.player.z,
+            session.player.yaw, session.player.pitch,
+            getHeldItemId(), session._armorIdsTmp, settings.skinId || 'classic'
+          );
         }
       }
 
@@ -5299,7 +6083,9 @@
                 if (mineState.blockId === 37 || mineState.blockId === 38) {
                   delete session.containers[`${mineState.x},${mineState.y},${mineState.z}`];
                 }
-                session.world.flowWaterFrom(mineState.x, mineState.y, mineState.z, 12, session.pendingEdits);
+                if (mineState.blockId === 76) delete session.signs[`${mineState.x},${mineState.y},${mineState.z}`];
+                session.world.settleGravityFrom(mineState.x, mineState.y + 1, mineState.z, session.pendingEdits);
+                session.world.flowWaterFrom(mineState.x, mineState.y, mineState.z, 14, session.pendingEdits);
                 if (isRedstoneBlockId(mineState.blockId)) {
                   const tntOut = [];
                   session.world.updateRedstoneFrom(mineState.x, mineState.y, mineState.z, session.pendingEdits, 14, tntOut);
@@ -5310,6 +6096,13 @@
                 } else {
                   session.addChat('Survival', `Need a Pickaxe to harvest ${bDef?.name || 'this block'}!`, '#facc15');
                 }
+                damageHeldTool(1);
+              } else if (session.p2pHost) {
+                session.p2pHost.sendHostBlock(mineState.x, mineState.y, mineState.z, 0);
+                if (mineState.canHarvest) handleSpecialBlockDropsAndXp(mineState.blockId, mineState.dropId, mineState.x, mineState.y, mineState.z);
+                damageHeldTool(1);
+              } else if (session.p2pClient) {
+                session.p2pClient.sendBlock(mineState.x, mineState.y, mineState.z, 0);
                 damageHeldTool(1);
               } else if (session.javaWs && session.javaWs.readyState === 1) {
                 session.javaWs.send(JSON.stringify({
@@ -5347,7 +6140,28 @@
         session.projectiles,
         (session.hideHud || isAnyModalOpen()) ? null : _handState
       );
+      const dragon = session.mobs?.list?.find((m) => m.type === 'ender_dragon');
+      const bossBar = $('boss-bar');
+      if (bossBar) {
+        bossBar.classList.toggle('hidden', !dragon || session.hideHud);
+        if (dragon && $('boss-bar-fill')) {
+          $('boss-bar-fill').style.width = `${Math.max(0, Math.min(100, Math.round((dragon.hp / dragon.maxHp) * 100)))}%`;
+        }
+      }
       updateNametags();
+
+      coordsClock += dt;
+      if (coordsClock >= 0.15) {
+        coordsClock = 0;
+        const chud = $('coords-hud');
+        if (chud) {
+          const showC = Boolean(settings.showCoords && !session.hideHud);
+          chud.classList.toggle('hidden', !showC);
+          if (showC) {
+            chud.textContent = `Pos: ${Math.floor(session.player.x)}, ${Math.floor(session.player.y)}, ${Math.floor(session.player.z)}`;
+          }
+        }
+      }
 
       if (session.showDebug) {
         const targetName = hit.hit && BLOCKS[hit.blockId] ? BLOCKS[hit.blockId].name : 'None';
@@ -5440,9 +6254,11 @@
     $('pause-gamemode-wrap')?.classList.toggle('hidden', !gameSession || gameSession.mode !== 'private');
     if ($('pause-gamemode') && gameSession) $('pause-gamemode').value = gameSession.gameMode;
     if ($('pause-auto-jump')) $('pause-auto-jump').value = settings.autoJump === false ? 'off' : 'on';
-    if ($('pause-show-coords')) $('pause-show-coords').value = gameSession?.showDebug ? 'on' : 'off';
+    if ($('pause-show-coords')) $('pause-show-coords').value = settings.showCoords === true ? 'on' : 'off';
+    if ($('pause-skin')) $('pause-skin').value = settings.skinId || 'classic';
     if ($('pause-hide-hud')) $('pause-hide-hud').value = gameSession?.hideHud ? 'on' : 'off';
     if ($('pause-touch-style')) $('pause-touch-style').value = settings.touchStyle || 'joy_crosshair';
+    if ($('pause-touch-preset')) $('pause-touch-preset').value = settings.touchPreset || 'default';
     if ($('pause-floating-joy')) $('pause-floating-joy').value = settings.floatingJoy === false ? 'off' : 'on';
     if ($('pause-btn-size')) $('pause-btn-size').value = settings.btnSize || 'md';
     if ($('pause-btn-opacity')) $('pause-btn-opacity').value = String(settings.btnOpacity || 85);
@@ -5457,6 +6273,7 @@
     if ($('pause-smooth-ao')) $('pause-smooth-ao').value = settings.smoothAo === false ? 'off' : 'on';
     if ($('pause-clouds')) $('pause-clouds').value = settings.clouds === false ? 'off' : 'on';
     if ($('pause-weather')) $('pause-weather').value = settings.weatherFx === false ? 'off' : 'on';
+    if ($('pause-blob-shadows')) $('pause-blob-shadows').value = settings.blobShadows === false ? 'off' : 'on';
     if ($('pause-auto-fps')) $('pause-auto-fps').value = settings.autoFps === true ? 'on' : 'off';
     if ($('pause-sens')) $('pause-sens').value = String(Math.round((settings.sensitivity || 0.16) * 100));
     if ($('pause-sens-val')) $('pause-sens-val').textContent = `${Math.round(((settings.sensitivity || 0.16) / 0.16) * 100)}%`;
@@ -5527,6 +6344,40 @@
       saveSettings(settings);
       if (renderer) renderer.setOptions({ weatherFx: settings.weatherFx });
     });
+    $('pause-blob-shadows')?.addEventListener('change', (e) => {
+      settings.blobShadows = e.target.value !== 'off';
+      saveSettings(settings);
+      if (renderer) renderer.setOptions({ blobShadows: settings.blobShadows });
+    });
+    $('pause-touch-preset')?.addEventListener('change', (e) => {
+      settings.touchPreset = e.target.value || 'default';
+      saveSettings(settings);
+      activeApplyTouchAppearance?.();
+    });
+    $('pause-skin')?.addEventListener('change', (e) => {
+      settings.skinId = e.target.value || 'classic';
+      saveSettings(settings);
+      if (gameSession?.invOpen && gameSession.gameMode === 'survival') activeRenderSurvInv?.();
+    });
+    $('pause-skin-file')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          pendingCustomSkinImg = img;
+          settings.skinId = 'custom';
+          if ($('pause-skin')) $('pause-skin').value = 'custom';
+          saveSettings(settings);
+          renderer?.setCustomSkinImage?.(img);
+          if (gameSession?.invOpen && gameSession.gameMode === 'survival') activeRenderSurvInv?.();
+          gameSession?.addChat?.('Skin', `Loaded local PNG skin "${file.name}" in browser memory.`, '#38bdf8');
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
     $('pause-auto-fps')?.addEventListener('change', (e) => {
       settings.autoFps = e.target.value === 'on';
       saveSettings(settings);
@@ -5542,9 +6393,9 @@
       saveSettings(settings);
     });
     $('pause-show-coords')?.addEventListener('change', (e) => {
-      if (!gameSession) return;
-      gameSession.showDebug = e.target.value === 'on';
-      $('debug-panel')?.classList.toggle('hidden', !gameSession.showDebug);
+      settings.showCoords = e.target.value === 'on';
+      saveSettings(settings);
+      $('coords-hud')?.classList.toggle('hidden', !settings.showCoords);
     });
     $('pause-hide-hud')?.addEventListener('change', (e) => {
       if (!gameSession) return;

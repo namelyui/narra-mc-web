@@ -43,8 +43,8 @@
     { id: 34, name: 'Diamond Ore',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'diamond_ore',  side: 'diamond_ore',  bottom: 'diamond_ore',  color: '#4cd8d2', hardness: 4.5,  tool: 'pickaxe', requiresPickaxe: true,  dropId: 104, mat: 'stone', maxStack: 64 },
     { id: 35, name: 'Crafting Table', solid: true,  transparent: false, liquid: false, cross: false, translucent: false, interactive: 'crafting', top: 'crafting_top', side: 'crafting_side',bottom: 'planks',       color: '#a87b48', hardness: 2.0,  tool: 'axe',     requiresPickaxe: false, dropId: 35,  mat: 'wood',  maxStack: 64 },
     { id: 36, name: 'Torch',          solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'torch', emissive: true, light: 14, top: 'torch', side: 'torch', bottom: 'torch', color: '#ffcf5c', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 36, mat: 'wood', maxStack: 64 },
-    { id: 37, name: 'Furnace',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, interactive: 'furnace', top: 'furnace_top', side: 'furnace_front', bottom: 'furnace_top', color: '#787b82', hardness: 3.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 37, mat: 'stone', maxStack: 64 },
-    { id: 38, name: 'Chest',          solid: true,  transparent: false, liquid: false, cross: false, translucent: false, interactive: 'chest',   top: 'chest_top',   side: 'chest_front',   bottom: 'chest_top',   color: '#9e703b', hardness: 2.0, tool: 'axe',     requiresPickaxe: false, dropId: 38, mat: 'wood',  maxStack: 64 },
+    { id: 37, name: 'Furnace',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, interactive: 'furnace', top: 'furnace_top', front: 'furnace_front', side: 'furnace_side', bottom: 'furnace_top', color: '#787b82', hardness: 3.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 37, mat: 'stone', maxStack: 64 },
+    { id: 38, name: 'Chest',          solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, interactive: 'chest',   top: 'chest_top',   front: 'chest_front',   side: 'chest_side',   bottom: 'chest_top',   color: '#9e703b', hardness: 2.0, tool: 'axe',     requiresPickaxe: false, dropId: 38, mat: 'wood',  maxStack: 64 },
     { id: 39, name: 'Bed',            solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'slab', interactive: 'bed', top: 'bed_top', side: 'bed_side', bottom: 'planks', color: '#c43e3e', hardness: 0.5, tool: null, requiresPickaxe: false, dropId: 39, mat: 'wood', maxStack: 1 },
     { id: 40, name: 'Oak Slab',       solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'slab',  top: 'planks', side: 'planks', bottom: 'planks', color: '#ad8452', hardness: 1.5, tool: 'axe',     requiresPickaxe: false, dropId: 40, mat: 'wood',  maxStack: 64 },
     { id: 41, name: 'Cobble Stairs',  solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'stairs',top: 'cobble', side: 'cobble', bottom: 'cobble', color: '#6e7075', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true,  dropId: 41, mat: 'stone', maxStack: 64 },
@@ -79,7 +79,33 @@
     { id: 70, name: 'Bookshelf',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'planks', side: 'bookshelf', bottom: 'planks', color: '#8a5a32', hardness: 1.5, tool: 'axe', requiresPickaxe: false, dropId: 70, mat: 'wood', maxStack: 64 },
     { id: 71, name: 'Yellow Wool',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_yellow', side: 'wool_yellow', bottom: 'wool_yellow', color: '#eab308', hardness: 0.8, tool: null, requiresPickaxe: false, dropId: 71, mat: 'wood', maxStack: 64 },
     { id: 72, name: 'Black Wool',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'wool_black', side: 'wool_black', bottom: 'wool_black', color: '#1e2028', hardness: 0.8, tool: null, requiresPickaxe: false, dropId: 72, mat: 'wood', maxStack: 64 },
-    { id: 73, name: 'Mossy Cobble',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'mossy_cobble', side: 'mossy_cobble', bottom: 'mossy_cobble', color: '#4f6e49', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 73, mat: 'stone', maxStack: 64 }
+    { id: 73, name: 'Mossy Cobble',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'mossy_cobble', side: 'mossy_cobble', bottom: 'mossy_cobble', color: '#4f6e49', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 73, mat: 'stone', maxStack: 64 },
+    { id: 74, name: 'Oak Trapdoor',   solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'trapdoor', interactive: 'trapdoor', top: 'trapdoor', side: 'trapdoor', bottom: 'trapdoor', color: '#9c7140', hardness: 1.5, tool: 'axe', requiresPickaxe: false, dropId: 74, mat: 'wood', maxStack: 64 },
+    { id: 75, name: 'Stone Button',   solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'button', interactive: 'button', top: 'stone', side: 'stone', bottom: 'stone', color: '#888a8f', hardness: 0.4, tool: null, requiresPickaxe: false, dropId: 75, mat: 'stone', maxStack: 64 },
+    { id: 76, name: 'Oak Sign',       solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'sign', interactive: 'sign', top: 'planks', side: 'planks', bottom: 'planks', color: '#ad8452', hardness: 0.8, tool: 'axe', requiresPickaxe: false, dropId: 76, mat: 'wood', maxStack: 16 },
+    { id: 77, name: 'Carrot Crop',    solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, stage: 2, top: 'carrot_crop', side: 'carrot_crop', bottom: 'carrot_crop', color: '#f97316', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 163, mat: 'grass', maxStack: 64 },
+    { id: 78, name: 'Potato Crop',    solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, stage: 2, top: 'potato_crop', side: 'potato_crop', bottom: 'potato_crop', color: '#eab308', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 164, mat: 'grass', maxStack: 64 },
+    { id: 79, name: 'Sugar Cane',     solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, top: 'sugar_cane', side: 'sugar_cane', bottom: 'sugar_cane', color: '#84cc16', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 79, mat: 'grass', maxStack: 64 },
+    { id: 80, name: 'Pumpkin',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, top: 'pumpkin_top', front: 'pumpkin_front', side: 'pumpkin_side', bottom: 'pumpkin_top', color: '#ea580c', hardness: 1.0, tool: 'axe', requiresPickaxe: false, dropId: 80, mat: 'wood', maxStack: 64 },
+    { id: 81, name: 'Birch Sapling',  solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, sapling: true, top: 'sapling_birch', side: 'sapling_birch', bottom: 'sapling_birch', color: '#a3e635', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 81, mat: 'grass', maxStack: 64 },
+    { id: 82, name: 'Spruce Sapling', solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, sapling: true, top: 'sapling_spruce', side: 'sapling_spruce', bottom: 'sapling_spruce', color: '#365314', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 82, mat: 'grass', maxStack: 64 },
+    { id: 83, name: 'Rail',           solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'carpet', rail: true, top: 'rail', side: 'rail', bottom: 'rail', color: '#94a3b8', hardness: 0.7, tool: 'pickaxe', requiresPickaxe: false, dropId: 83, mat: 'stone', maxStack: 64 },
+    { id: 84, name: 'Redstone Torch', solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'torch', emissive: true, light: 7, powerSource: true, top: 'redstone_torch', side: 'redstone_torch', bottom: 'redstone_torch', color: '#ef4444', hardness: 0.1, tool: null, requiresPickaxe: false, dropId: 84, mat: 'wood', maxStack: 64 },
+    { id: 85, name: 'Piston',         solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, top: 'piston_side', front: 'piston_front', side: 'piston_side', bottom: 'piston_side', color: '#9ca3af', hardness: 1.5, tool: 'pickaxe', requiresPickaxe: false, dropId: 85, mat: 'stone', maxStack: 64 },
+    { id: 86, name: 'Piston Head',    solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'slab', top: 'piston_front', side: 'piston_side', bottom: 'piston_side', color: '#c29b61', hardness: 1.5, tool: null, requiresPickaxe: false, dropId: 0, mat: 'wood', maxStack: 64 },
+    { id: 87, name: 'Jungle Log',     solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'jungle_log_top', side: 'jungle_log_side', bottom: 'jungle_log_top', color: '#5c4b2c', hardness: 2.0, tool: 'axe', requiresPickaxe: false, dropId: 87, mat: 'wood', maxStack: 64 },
+    { id: 88, name: 'Jungle Leaves',  solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, top: 'jungle_leaves', side: 'jungle_leaves', bottom: 'jungle_leaves', color: '#399628', hardness: 0.2, tool: null, requiresPickaxe: false, dropId: 0, mat: 'grass', maxStack: 64 },
+    { id: 89, name: 'Brewing Stand',  solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'torch', interactive: 'brewing', light: 4, top: 'brewing', side: 'brewing', bottom: 'cobble', color: '#f59e0b', hardness: 1.0, tool: 'pickaxe', requiresPickaxe: false, dropId: 89, mat: 'stone', maxStack: 64 },
+    { id: 90, name: 'Nether Wart',    solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, crop: true, top: 'nether_wart', side: 'nether_wart', bottom: 'nether_wart', color: '#991b1b', hardness: 0.05, tool: null, requiresPickaxe: false, dropId: 175, mat: 'grass', maxStack: 64 },
+    { id: 91, name: 'Nether Brick',   solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'nether_brick', side: 'nether_brick', bottom: 'nether_brick', color: '#3b191e', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 91, mat: 'stone', maxStack: 64 },
+    { id: 92, name: 'Nether Fence',   solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'fence', top: 'nether_brick', side: 'nether_brick', bottom: 'nether_brick', color: '#3b191e', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 92, mat: 'stone', maxStack: 64 },
+    { id: 93, name: 'End Stone',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'end_stone', side: 'end_stone', bottom: 'end_stone', color: '#dfd9a6', hardness: 3.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 93, mat: 'stone', maxStack: 64 },
+    { id: 94, name: 'End Portal Frame',solid: true, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'slab', light: 4, interactive: 'end_frame', top: 'end_frame', side: 'end_stone', bottom: 'end_stone', color: '#2b5856', hardness: -1, tool: null, requiresPickaxe: false, dropId: 0, mat: 'stone', maxStack: 64 },
+    { id: 95, name: 'End Portal',     solid: false, transparent: true,  liquid: false, cross: false, translucent: true,  emissive: true, light: 15, portal: true, top: 'end_portal', side: 'end_portal', bottom: 'end_portal', color: '#0f172a', hardness: -1, tool: null, requiresPickaxe: false, dropId: 0, mat: 'glass', maxStack: 1 },
+    { id: 96, name: 'End Crystal',    solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 12, shape: 'torch', crystal: true, top: 'end_crystal', side: 'end_crystal', bottom: 'end_crystal', color: '#e879f9', hardness: 0.2, tool: null, requiresPickaxe: false, dropId: 0, mat: 'glass', maxStack: 1 },
+    { id: 97, name: 'Dragon Egg',     solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 8, shape: 'anvil', top: 'dragon_egg', side: 'dragon_egg', bottom: 'dragon_egg', color: '#1e1b2e', hardness: 2.0, tool: null, requiresPickaxe: false, dropId: 97, mat: 'stone', maxStack: 1 },
+    { id: 98, name: 'Deepslate',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'deepslate', side: 'deepslate', bottom: 'deepslate', color: '#474952', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 98, mat: 'stone', maxStack: 64 },
+    { id: 99, name: 'Gold Ore',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'gold_ore', side: 'gold_ore', bottom: 'gold_ore', color: '#d4af37', hardness: 3.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 172, mat: 'stone', maxStack: 64 }
   ];
 
   const ITEMS = {
@@ -138,24 +164,64 @@
     158: { id: 158, name: 'Cooked Chicken',  maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 6 },
     159: { id: 159, name: 'Feather',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     160: { id: 160, name: 'Raw Fish',        maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 2 },
-    161: { id: 161, name: 'Emerald',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 }
+    161: { id: 161, name: 'Emerald',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    162: { id: 162, name: 'Fishing Rod',     maxStack: 1,  tool: 'rod',     speed: 1.0, tier: 1, maxDurability: 64 },
+    163: { id: 163, name: 'Carrot',          maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 3, plantable: 77 },
+    164: { id: 164, name: 'Potato',          maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 1, plantable: 78 },
+    165: { id: 165, name: 'Baked Potato',    maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 5 },
+    166: { id: 166, name: 'Cooked Fish',     maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 5 },
+    167: { id: 167, name: 'Sugar',           maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    168: { id: 168, name: 'Pumpkin Pie',     maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 8 },
+    169: { id: 169, name: 'Saddle',          maxStack: 1,  tool: null,      speed: 1.0, tier: 2 },
+    170: { id: 170, name: 'Minecart',        maxStack: 1,  tool: null,      speed: 1.0, tier: 2 },
+    171: { id: 171, name: 'Leather',         maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    172: { id: 172, name: 'Gold Ingot',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    173: { id: 173, name: 'Glass Bottle',    maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    174: { id: 174, name: 'Water Bottle',    maxStack: 16, tool: null,      speed: 1.0, tier: 0 },
+    175: { id: 175, name: 'Nether Wart',     maxStack: 64, tool: null,      speed: 1.0, tier: 0, plantable: 90 },
+    176: { id: 176, name: 'Blaze Rod',       maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    177: { id: 177, name: 'Blaze Powder',    maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    178: { id: 178, name: 'Ender Pearl',     maxStack: 16, tool: null,      speed: 1.0, tier: 0 },
+    179: { id: 179, name: 'Eye of Ender',    maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    180: { id: 180, name: 'Speed Potion',    maxStack: 1,  tool: null,      speed: 1.0, tier: 2, effect: 'speed', duration: 60 },
+    181: { id: 181, name: 'Regen Potion',    maxStack: 1,  tool: null,      speed: 1.0, tier: 2, effect: 'regen', duration: 30 },
+    182: { id: 182, name: 'Fire Res Potion', maxStack: 1,  tool: null,      speed: 1.0, tier: 2, effect: 'fire_res', duration: 90 },
+    183: { id: 183, name: 'Night Vision Pot',maxStack: 1,  tool: null,      speed: 1.0, tier: 2, effect: 'night_vision', duration: 90 },
+    184: { id: 184, name: 'Poison Potion',   maxStack: 1,  tool: null,      speed: 1.0, tier: 1, effect: 'poison', duration: 15 },
+    185: { id: 185, name: 'Golden Apple',    maxStack: 64, tool: null,      speed: 1.0, tier: 3, food: 6, effect: 'regen', duration: 15 },
+    186: { id: 186, name: 'Ghast Tear',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    187: { id: 187, name: 'Spider Eye',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    188: { id: 188, name: 'Magma Cream',     maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    189: { id: 189, name: 'Golden Carrot',   maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 6 }
+  };
+
+  const BREW_RECIPES = {
+    167: 180, // Sugar -> Speed Potion
+    186: 181, // Ghast Tear -> Regen Potion
+    188: 182, // Magma Cream -> Fire Res Potion
+    189: 183, // Golden Carrot -> Night Vision Potion
+    187: 184  // Spider Eye -> Poison Potion
   };
 
   const SMELT_RECIPES = {
     122: { out: 123, count: 1 },
     124: { out: 125, count: 1 },
     157: { out: 158, count: 1 },
+    160: { out: 166, count: 1 },
+    164: { out: 165, count: 1 },
     33:  { out: 103, count: 1 },
+    99:  { out: 172, count: 1 },
     10:  { out: 9,   count: 1 },
     4:   { out: 3,   count: 1 },
     6:   { out: 102, count: 1 },
     19:  { out: 102, count: 1 },
     46:  { out: 102, count: 1 },
+    87:  { out: 102, count: 1 },
     21:  { out: 8,   count: 1 }
   };
 
   const FUEL_VALUES = {
-    102: 8, 5: 2, 17: 2, 18: 2, 6: 3, 19: 3, 46: 3, 101: 1, 35: 2, 38: 2, 40: 1, 42: 2, 44: 2, 155: 40
+    102: 8, 5: 2, 17: 2, 18: 2, 6: 3, 19: 3, 46: 3, 87: 3, 101: 1, 35: 2, 38: 2, 40: 1, 42: 2, 44: 2, 155: 40, 176: 12
   };
 
   function getItemDef(id) {
@@ -241,7 +307,27 @@
     { out: 69,  count: 1, in: [[103, 7]] },
     { out: 70,  count: 1, in: [[5, 6], [101, 3]] },
     { out: 153, count: 1, in: [[103, 3]] },
-    { out: 156, count: 1, in: [[5, 5]] }
+    { out: 156, count: 1, in: [[5, 5]] },
+    { out: 74,  count: 2, in: [[5, 6]] },
+    { out: 75,  count: 1, in: [[3, 1]] },
+    { out: 76,  count: 3, in: [[5, 6], [101, 1]] },
+    { out: 83,  count: 16,in: [[103, 6], [101, 1]] },
+    { out: 84,  count: 1, in: [[137, 1], [101, 1]] },
+    { out: 85,  count: 1, in: [[5, 3], [4, 4], [103, 1], [137, 1]] },
+    { out: 162, count: 1, in: [[101, 3], [30, 2]] },
+    { out: 167, count: 1, in: [[79, 1]] },
+    { out: 168, count: 1, in: [[80, 1], [167, 1]] },
+    { out: 169, count: 1, in: [[171, 3], [103, 2]] },
+    { out: 170, count: 1, in: [[103, 5]] },
+    { out: 89,  count: 1, in: [[176, 1], [4, 3]] },
+    { out: 91,  count: 4, in: [[62, 4]] },
+    { out: 92,  count: 3, in: [[91, 6]] },
+    { out: 173, count: 3, in: [[9, 3]] },
+    { out: 177, count: 2, in: [[176, 1]] },
+    { out: 179, count: 1, in: [[178, 1], [177, 1]] },
+    { out: 185, count: 1, in: [[121, 1], [172, 8]] },
+    { out: 188, count: 1, in: [[177, 1], [167, 1]] },
+    { out: 189, count: 1, in: [[163, 1], [172, 8]] }
   ];
 
   // Canonical shaped patterns [w, h, cells] (row-major, 0 = empty) for real 2x2 / 3x3 crafting grid
@@ -309,7 +395,14 @@
     { out: 69,  count: 1, w: 3, h: 3, p: [103,103,103, 0,103,0, 103,103,103] },
     { out: 70,  count: 1, w: 3, h: 3, p: [5,5,5, 101,101,101, 5,5,5] },
     { out: 153, count: 1, w: 3, h: 2, p: [103,0,103, 0,103,0] },
-    { out: 156, count: 1, w: 3, h: 2, p: [5,0,5, 5,5,5] }
+    { out: 156, count: 1, w: 3, h: 2, p: [5,0,5, 5,5,5] },
+    { out: 74,  count: 2, w: 3, h: 2, p: [5,5,5, 5,5,5] },
+    { out: 76,  count: 3, w: 3, h: 3, p: [5,5,5, 5,5,5, 0,101,0] },
+    { out: 83,  count: 16,w: 3, h: 3, p: [103,0,103, 103,101,103, 103,0,103] },
+    { out: 84,  count: 1, w: 1, h: 2, p: [137, 101] },
+    { out: 85,  count: 1, w: 3, h: 3, p: [5,5,5, 4,103,4, 4,137,4] },
+    { out: 162, count: 1, w: 3, h: 3, p: [0,0,101, 0,101,30, 101,0,30], mirror: true },
+    { out: 170, count: 1, w: 3, h: 2, p: [103,0,103, 103,103,103] }
   ];
 
   function matchCraftingGrid(cells, gridSize = 2) {
@@ -334,11 +427,18 @@
       if (items[0] === 6)  return { out: 5, count: 4 };
       if (items[0] === 19) return { out: 17, count: 4 };
       if (items[0] === 46) return { out: 18, count: 4 };
+      if (items[0] === 87) return { out: 5, count: 4 };
+      if (items[0] === 176) return { out: 177, count: 2 };
+      if (items[0] === 3)  return { out: 75, count: 1 };
+      if (items[0] === 79) return { out: 167, count: 1 };
     }
     if (items.length === 2) {
       const a = items[0], b = items[1];
       if ((a === 10 && b === 102) || (a === 102 && b === 10)) return { out: 9, count: 2 };
       if ((a === 103 && b === 20) || (a === 20 && b === 103)) return { out: 136, count: 1 };
+      if ((a === 80 && b === 167) || (a === 167 && b === 80)) return { out: 168, count: 1 };
+      if ((a === 178 && b === 177) || (a === 177 && b === 178)) return { out: 179, count: 1 };
+      if ((a === 177 && b === 167) || (a === 167 && b === 177)) return { out: 188, count: 1 };
     }
 
     // 2. Shaped bounding-box exact match (supports mirror for tools)
@@ -377,7 +477,8 @@
     32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
     42, 44, 45, 46, 47, 48, 49, 50, 54, 55,
     57, 59, 60, 62, 63, 64, 65, 66, 67, 68,
-    69, 70, 71, 72, 73
+    69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 87,
+    88, 89, 91, 92, 93, 97, 98, 99
   ];
 
   function hash2(x, z, seed) {
@@ -446,14 +547,20 @@
   class VoxelWorld {
     constructor(seed, initialEdits = {}, netherEdits = {}, dimension = 'overworld', opts = {}) {
       this.seed = seed | 0;
-      this.dimension = dimension === 'nether' ? 'nether' : 'overworld';
+      this.dimension = dimension === 'nether' ? 'nether' : (dimension === 'end' ? 'end' : 'overworld');
       this.worldType = opts && opts.worldType === 'superflat' ? 'superflat' : 'default';
       this.weather = opts && opts.weather === 'rain' ? 'rain' : 'clear';
       this.chunks = new Map();
-      this.editsByDim = { overworld: new Map(), nether: new Map() };
+      this.editsByDim = { overworld: new Map(), nether: new Map(), end: new Map() };
+      this.metaEditsByDim = { overworld: new Map(), nether: new Map(), end: new Map() };
       this.chunkEdits = this.editsByDim[this.dimension];
+      this.chunkMetaEdits = this.metaEditsByDim[this.dimension];
       this.allEdits = {};
       this.allNetherEdits = {};
+      this.allEndEdits = {};
+      this.allMetaEdits = {};
+      this.allNetherMetaEdits = {};
+      this.allEndMetaEdits = {};
       this.pendingDirty = new Set();
       this.dayTime = 6000;
       this.remoteOnly = false;
@@ -477,6 +584,22 @@
           this.recordEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'nether');
         }
       }
+      for (const [k, v] of Object.entries(opts?.endEdits || {})) {
+        const parts = k.split(',');
+        if (parts.length === 3) this.recordEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'end');
+      }
+      for (const [k, v] of Object.entries(opts?.metaEdits || {})) {
+        const parts = k.split(',');
+        if (parts.length === 3) this.recordMetaEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'overworld');
+      }
+      for (const [k, v] of Object.entries(opts?.netherMetaEdits || {})) {
+        const parts = k.split(',');
+        if (parts.length === 3) this.recordMetaEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'nether');
+      }
+      for (const [k, v] of Object.entries(opts?.endMetaEdits || {})) {
+        const parts = k.split(',');
+        if (parts.length === 3) this.recordMetaEdit(parts[0] | 0, parts[1] | 0, parts[2] | 0, v | 0, 'end');
+      }
     }
 
     static chunkKey(cx, cz) {
@@ -493,7 +616,7 @@
           const ck = VoxelWorld.chunkKey(msg.cx, msg.cz);
           this._inFlight.delete(ck);
           if (msg.dim && msg.dim !== this.dimension) return;
-          this.acceptWorkerChunk(msg.cx, msg.cz, msg.data, msg.light, msg.maxY);
+          this.acceptWorkerChunk(msg.cx, msg.cz, msg.data, msg.light, msg.maxY, msg.meta);
         };
         w.onerror = () => {
           this.detachWorker();
@@ -505,7 +628,11 @@
           dimension: this.dimension,
           worldType: this.worldType,
           edits: this.allEdits,
-          netherEdits: this.allNetherEdits
+          netherEdits: this.allNetherEdits,
+          endEdits: this.allEndEdits,
+          metaEdits: this.allMetaEdits,
+          netherMetaEdits: this.allNetherMetaEdits,
+          endMetaEdits: this.allEndMetaEdits
         });
       } catch {
         this._worker = null;
@@ -520,10 +647,11 @@
       this._inFlight.clear();
     }
 
-    acceptWorkerChunk(cx, cz, dataBuf, lightBuf, maxY) {
+    acceptWorkerChunk(cx, cz, dataBuf, lightBuf, maxY, metaBuf = null) {
       const ck = VoxelWorld.chunkKey(cx, cz);
       const data = dataBuf instanceof Uint8Array ? dataBuf : new Uint8Array(dataBuf);
       const light = lightBuf instanceof Uint8Array ? lightBuf : new Uint8Array(lightBuf);
+      const meta = metaBuf ? (metaBuf instanceof Uint8Array ? metaBuf : new Uint8Array(metaBuf)) : new Uint8Array((CHUNK_W * CHUNK_H * CHUNK_W) >> 1);
       const edits = this.chunkEdits.get(ck);
       let topY = maxY | 0;
       if (edits) {
@@ -533,7 +661,14 @@
           if (blockId !== 0 && ey > topY) topY = ey;
         }
       }
-      const chunk = { cx, cz, data, maxY: Math.max(1, topY), light };
+      const mEdits = this.chunkMetaEdits.get(ck);
+      if (mEdits) {
+        for (const [idx, mv] of mEdits.entries()) {
+          const byteIdx = idx >> 1;
+          meta[byteIdx] = (idx & 1) ? ((meta[byteIdx] & 0x0f) | ((mv & 0xf) << 4)) : ((meta[byteIdx] & 0xf0) | (mv & 0xf));
+        }
+      }
+      const chunk = { cx, cz, data, meta, maxY: Math.max(1, topY), light };
       this.chunks.set(ck, chunk);
       if (edits) this.computeChunkLight(chunk);
       this.markDirtyWithNeighbors(cx, cz);
@@ -541,10 +676,11 @@
     }
 
     setDimension(dim) {
-      const next = dim === 'nether' ? 'nether' : 'overworld';
+      const next = dim === 'nether' ? 'nether' : (dim === 'end' ? 'end' : 'overworld');
       if (next === this.dimension) return;
       this.dimension = next;
       this.chunkEdits = this.editsByDim[next];
+      this.chunkMetaEdits = this.metaEditsByDim[next];
       this.chunks.clear();
       this.pendingDirty.clear();
       this._inFlight.clear();
@@ -558,18 +694,23 @@
 
     getBiome(wx, wz) {
       if (this.dimension === 'nether') return 'nether';
+      if (this.dimension === 'end') return 'end';
       if (this.worldType === 'superflat') return 'plains';
       const temp = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 1011);
       const humid = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 2029);
       const ridge = valueNoise2d(wx * 0.0065, wz * 0.0065, this.seed + 3037);
       if (ridge > 0.42) return 'mountains';
-      if (temp > 0.25 && humid < 0.08) return 'desert';
+      if (temp > 0.22 && humid > 0.24) return 'jungle';
+      if (temp <= 0.22 && temp > -0.10 && humid > 0.24) return 'swamp';
+      if (temp > 0.28 && humid >= -0.16 && humid <= 0.08) return 'savanna';
+      if (temp > 0.20 && humid < 0.08) return 'desert';
       if (temp < -0.25) return 'taiga';
-      if (humid > 0.18) return 'forest';
+      if (humid > 0.14) return 'forest';
       return 'plains';
     }
 
     getSurfaceHeight(wx, wz, biome) {
+      if (this.dimension === 'end') return 50;
       if (this.dimension === 'nether') {
         const c = fbm2d(wx * 0.018, wz * 0.018, this.seed + 666, 2);
         return Math.max(26, Math.min(58, Math.round(36 + c * 16)));
@@ -580,13 +721,22 @@
       const h = fbm2d(wx * 0.036, wz * 0.036, this.seed + 131, 3);
       const d = valueNoise2d(wx * 0.09, wz * 0.09, this.seed + 313);
       let base = 32 + c * 18 + h * 9 + d * 2.5;
-      if (bio === 'desert') base = 31 + c * 7 + h * 3.5 + d * 1.2;
+      if (bio === 'desert' || bio === 'savanna') base = 31 + c * 7 + h * 3.5 + d * 1.2;
+      else if (bio === 'swamp') base = 28 + c * 3.5 + h * 2.5;
+      else if (bio === 'jungle') base = 33 + c * 14 + h * 8 + d * 2;
       else if (bio === 'mountains') base = 44 + Math.abs(c) * 24 + h * 12 + d * 3;
       else if (bio === 'taiga') base = 34 + c * 16 + h * 8 + d * 2;
       return Math.max(6, Math.min(88, Math.round(base)));
     }
 
+    getStrongholdCoords() {
+      return { x: 104, y: 17, z: 104 };
+    }
+
     findSafeSpawn() {
+      if (this.dimension === 'end') {
+        return { x: 0.5, y: 55.5, z: 4.5 };
+      }
       if (this.dimension === 'nether') {
         const h = Math.max(28, this.getSurfaceHeight(8, 8, 'nether'));
         return { x: 8.5, y: h + 1.2, z: 8.5 };
@@ -611,7 +761,7 @@
     }
 
     recordEdit(wx, wy, wz, blockId, dim = this.dimension) {
-      const targetDim = dim === 'nether' ? 'nether' : 'overworld';
+      const targetDim = dim === 'nether' ? 'nether' : (dim === 'end' ? 'end' : 'overworld');
       const cx = Math.floor(wx / CHUNK_W);
       const cz = Math.floor(wz / CHUNK_W);
       const ck = VoxelWorld.chunkKey(cx, cz);
@@ -624,11 +774,30 @@
       const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
       const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
       map.set((wy << 8) | (lz << 4) | lx, blockId);
-      if (targetDim === 'nether') {
-        this.allNetherEdits[`${wx},${wy},${wz}`] = blockId;
-      } else {
-        this.allEdits[`${wx},${wy},${wz}`] = blockId;
+      if (targetDim === 'nether') this.allNetherEdits[`${wx},${wy},${wz}`] = blockId;
+      else if (targetDim === 'end') this.allEndEdits[`${wx},${wy},${wz}`] = blockId;
+      else this.allEdits[`${wx},${wy},${wz}`] = blockId;
+    }
+
+    recordMetaEdit(wx, wy, wz, val, dim = this.dimension) {
+      const targetDim = dim === 'nether' ? 'nether' : (dim === 'end' ? 'end' : 'overworld');
+      const cx = Math.floor(wx / CHUNK_W);
+      const cz = Math.floor(wz / CHUNK_W);
+      const ck = VoxelWorld.chunkKey(cx, cz);
+      const dimMetas = this.metaEditsByDim[targetDim];
+      let map = dimMetas.get(ck);
+      if (!map) {
+        map = new Map();
+        dimMetas.set(ck, map);
       }
+      const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const mv = val & 0xf;
+      map.set((wy << 8) | (lz << 4) | lx, mv);
+      const store = targetDim === 'nether' ? this.allNetherMetaEdits : (targetDim === 'end' ? this.allEndMetaEdits : this.allMetaEdits);
+      const k = `${wx},${wy},${wz}`;
+      if (mv === 0) delete store[k];
+      else store[k] = mv;
     }
 
     computeChunkLight(chunk) {
@@ -660,7 +829,7 @@
               if (b && b.solid && !b.transparent) {
                 sky = 0;
                 hitRoof = true;
-              } else if (b && (id === 7 || id === 47 || b.liquid || id === 9 || id === 31)) {
+              } else if (b && (id === 7 || id === 47 || id === 88 || b.liquid || id === 9 || id === 31)) {
                 sky = sky > 2 ? sky - 2 : 0;
               }
               if (b && b.light > 0) {
@@ -704,7 +873,7 @@
           if (nid !== 0) {
             const nb = BLOCKS[nid];
             if (nb && nb.solid && !nb.transparent) continue;
-            if (nb && (nid === 7 || nid === 47 || nb.liquid || nid === 9 || nid === 31)) drop = 2;
+            if (nb && (nid === 7 || nid === 47 || nid === 88 || nb.liquid || nid === 9 || nid === 31)) drop = 2;
           }
           const nextSky = sky - drop;
           if (nextSky > (light[nIdx] >>> 4)) {
@@ -768,7 +937,7 @@
           if (nid !== 0) {
             const nb = BLOCKS[nid];
             if (nb && nb.solid && !nb.transparent) continue;
-            if (nb && (nid === 7 || nid === 47 || nb.liquid || nid === 9 || nid === 31)) drop = 2;
+            if (nb && (nid === 7 || nid === 47 || nid === 88 || nb.liquid || nid === 9 || nid === 31)) drop = 2;
           }
           const nextBl = bl - drop;
           if (nextBl > (light[nIdx] & 0xf)) {
@@ -794,6 +963,7 @@
 
     generateChunk(cx, cz) {
       const data = new Uint8Array(CHUNK_W * CHUNK_H * CHUNK_W);
+      const meta = new Uint8Array((CHUNK_W * CHUNK_H * CHUNK_W) >> 1);
       const baseX = cx * CHUNK_W;
       const baseZ = cz * CHUNK_W;
       const surface = new Int16Array(16 * 16);
@@ -805,10 +975,88 @@
         data[(y << 8) | (lz << 4) | lx] = id;
         if (id !== 0 && y > maxY) maxY = y;
       };
+      const setLocalMeta = (lx, y, lz, mv) => {
+        if (y < 0 || y >= CHUNK_H) return;
+        const idx = (y << 8) | (lz << 4) | lx;
+        const bi = idx >> 1;
+        meta[bi] = (idx & 1) ? ((meta[bi] & 0x0f) | ((mv & 0xf) << 4)) : ((meta[bi] & 0xf0) | (mv & 0xf));
+      };
+      const applyChunkEditsAndMeta = (ck) => {
+        const edits = this.chunkEdits.get(ck);
+        if (edits) {
+          for (const [idx, blockId] of edits.entries()) {
+            data[idx] = blockId;
+            const ey = idx >>> 8;
+            if (blockId !== 0 && ey > maxY) maxY = ey;
+          }
+        }
+        const mEdits = this.chunkMetaEdits.get(ck);
+        if (mEdits) {
+          for (const [idx, mv] of mEdits.entries()) {
+            const bi = idx >> 1;
+            meta[bi] = (idx & 1) ? ((meta[bi] & 0x0f) | ((mv & 0xf) << 4)) : ((meta[bi] & 0xf0) | (mv & 0xf));
+          }
+        }
+      };
       const getLocal = (lx, y, lz) => {
         if (y < 0 || y >= CHUNK_H) return 0;
         return data[(y << 8) | (lz << 4) | lx];
       };
+
+      if (this.dimension === 'end') {
+        for (let lx = 0; lx < 16; lx++) {
+          const wx = baseX + lx;
+          for (let lz = 0; lz < 16; lz++) {
+            const wz = baseZ + lz;
+            const dist = Math.hypot(wx, wz);
+            if (dist <= 36) {
+              const botY = Math.round(38 + dist * 0.24);
+              const topY = Math.round(50 + valueNoise2d(wx * 0.06, wz * 0.06, this.seed + 71) * 2.5);
+              for (let y = botY; y <= topY; y++) setLocal(lx, y, lz, 93); // End Stone
+            }
+          }
+        }
+        // Central Return Portal bedrock cradle at (0,52,0)
+        if (cx >= -1 && cx <= 0 && cz >= -1 && cz <= 0) {
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dz = -1; dz <= 1; dz++) {
+              const rx = dx - baseX, rz = dz - baseZ;
+              if (rx >= 0 && rx < 16 && rz >= 0 && rz < 16) {
+                setLocal(rx, 51, rz, 12);
+                if (dx === 0 && dz === 0) {
+                  setLocal(rx, 52, rz, 12); setLocal(rx, 53, rz, 12); setLocal(rx, 54, rz, 12);
+                }
+              }
+            }
+          }
+        }
+        // 6 Obsidian Pillars + End Crystals around central island
+        for (let p = 0; p < 6; p++) {
+          const ang = (p / 6) * Math.PI * 2;
+          const px = Math.round(Math.cos(ang) * 22);
+          const pz = Math.round(Math.sin(ang) * 22);
+          const pyTop = 64 + (p % 3) * 4;
+          for (let ox = -1; ox <= 1; ox++) {
+            for (let oz = -1; oz <= 1; oz++) {
+              const lx = px + ox - baseX, lz = pz + oz - baseZ;
+              if (lx >= 0 && lx < 16 && lz >= 0 && lz < 16) {
+                for (let y = 46; y <= pyTop; y++) setLocal(lx, y, lz, 23);
+              }
+            }
+          }
+          const clx = px - baseX, clz = pz - baseZ;
+          if (clx >= 0 && clx < 16 && clz >= 0 && clz < 16) {
+            setLocal(clx, pyTop + 1, clz, 96); // End Crystal
+          }
+        }
+        const ck = VoxelWorld.chunkKey(cx, cz);
+        applyChunkEditsAndMeta(ck);
+        const chunk = { cx, cz, data, meta, maxY, light: null };
+        this.chunks.set(ck, chunk);
+        this.computeChunkLight(chunk);
+        this.markDirtyWithNeighbors(cx, cz);
+        return chunk;
+      }
 
       if (this.dimension === 'nether') {
         const netherLava = 24;
@@ -839,16 +1087,32 @@
             }
           }
         }
-        const ck = VoxelWorld.chunkKey(cx, cz);
-        const edits = this.chunkEdits.get(ck);
-        if (edits) {
-          for (const [idx, blockId] of edits.entries()) {
-            data[idx] = blockId;
-            const ey = idx >>> 8;
-            if (blockId !== 0 && ey > maxY) maxY = ey;
+        // Deterministic Nether Fortress bridges & Nether Wart / Chest rooms
+        const isFortX = (((cx % 6) + 6) % 6) === 2;
+        const isFortZ = (((cz % 6) + 6) % 6) === 2;
+        if (isFortX || isFortZ) {
+          for (let lx = 0; lx < 16; lx++) {
+            for (let lz = 0; lz < 16; lz++) {
+              const onBridge = (isFortX && lz >= 5 && lz <= 10) || (isFortZ && lx >= 5 && lx <= 10);
+              if (!onBridge) continue;
+              setLocal(lx, 38, lz, 91); // Nether Brick deck
+              for (let dy = 1; dy <= 3; dy++) setLocal(lx, 38 + dy, lz, 0);
+              const edge = (isFortX && (lz === 5 || lz === 10)) || (isFortZ && (lx === 5 || lx === 10));
+              if (edge && ((lx + lz) & 1) === 0) setLocal(lx, 39, lz, 92); // Nether Brick Fence
+              if (((lx === 3 && lz === 7) || (lx === 12 && lz === 8)) && (getLocal(lx, 36, lz) === 0)) {
+                for (let y = 24; y < 38; y++) setLocal(lx, y, lz, 91); // Support pillar
+              }
+            }
+          }
+          if (isFortX && isFortZ) {
+            setLocal(7, 38, 7, 64); setLocal(7, 39, 7, 90); // Nether Wart
+            setLocal(8, 38, 7, 64); setLocal(8, 39, 7, 90);
+            setLocal(7, 39, 9, 38); // Fortress Chest
           }
         }
-        const chunk = { cx, cz, data, maxY, light: null };
+        const ck = VoxelWorld.chunkKey(cx, cz);
+        applyChunkEditsAndMeta(ck);
+        const chunk = { cx, cz, data, meta, maxY, light: null };
         this.chunks.set(ck, chunk);
         this.computeChunkLight(chunk);
         this.markDirtyWithNeighbors(cx, cz);
@@ -866,15 +1130,8 @@
           }
         }
         const ck = VoxelWorld.chunkKey(cx, cz);
-        const edits = this.chunkEdits.get(ck);
-        if (edits) {
-          for (const [idx, blockId] of edits.entries()) {
-            data[idx] = blockId;
-            const ey = idx >>> 8;
-            if (blockId !== 0 && ey > maxY) maxY = ey;
-          }
-        }
-        const chunk = { cx, cz, data, maxY, light: null };
+        applyChunkEditsAndMeta(ck);
+        const chunk = { cx, cz, data, meta, maxY, light: null };
         this.chunks.set(ck, chunk);
         this.computeChunkLight(chunk);
         this.markDirtyWithNeighbors(cx, cz);
@@ -889,23 +1146,26 @@
           biomes[(lz << 4) | lx] = bio;
           const topY = this.getSurfaceHeight(wx, wz, bio);
           surface[(lz << 4) | lx] = topY;
+          const isRavine = topY > SEA_LEVEL + 2 && Math.abs(valueNoise2d(wx * 0.015, wz * 0.015, this.seed + 4242)) < 0.022;
 
           setLocal(lx, 0, lz, 12); // Bedrock
-          for (let y = 1; y <= topY; y++) {
-            if (y > 2 && y < Math.min(24, topY - 4)) {
-              if (caveNoise(wx * 0.09, y * 0.12, wz * 0.09, this.seed + 777) > 0.72) {
+          const effTop = isRavine ? Math.max(12, topY - 16) : topY;
+          for (let y = 1; y <= effTop; y++) {
+            if (y > 2 && y < Math.min(22, topY - 4)) {
+              if (caveNoise(wx * 0.09, y * 0.12, wz * 0.09, this.seed + 777) > 0.70) {
                 if (y <= 5) setLocal(lx, y, lz, 49); // Deep cave Lava pockets
                 continue;
               }
             }
-            let b = 3; // Stone
+            let b = y <= 14 ? 98 : 3; // Deepslate below y=14, Stone above
             if (y === topY) {
-              if (topY <= SEA_LEVEL + 1) b = 10;
+              if (topY <= SEA_LEVEL + 1 && bio !== 'swamp') b = 10;
               else if (bio === 'desert') b = 10;
               else if (bio === 'taiga' || topY >= 56) b = 13;
+              else if (topY <= SEA_LEVEL && bio === 'swamp') b = 21;
               else b = 1;
             } else if (y >= topY - 3) {
-              if (topY <= SEA_LEVEL + 1) b = 10;
+              if (topY <= SEA_LEVEL + 1 && bio !== 'swamp') b = 10;
               else if (bio === 'desert') b = y === topY - 1 ? 10 : 22;
               else if (bio === 'mountains' && topY >= 52) b = 3;
               else b = 2;
@@ -913,6 +1173,7 @@
               const oreH = hash3(wx, y, wz, this.seed + 1909);
               if (y >= 2 && y <= 14 && (oreH & 127) === 0) b = 34;      // Diamond Ore
               else if (y >= 4 && y <= 26 && (oreH & 63) === 1) b = 33;  // Iron Ore
+              else if (y >= 4 && y <= 28 && (oreH & 127) === 5) b = 99; // Gold Ore
               else if (y >= 6 && y <= 34 && (oreH & 31) === 2) b = 32;  // Coal Ore
             }
             setLocal(lx, y, lz, b);
@@ -922,9 +1183,12 @@
             setLocal(lx, y, lz, (y === SEA_LEVEL && bio === 'taiga') ? 31 : 11); // Water / Ice
           }
 
-          if (topY > SEA_LEVEL + 1 && topY < 54 && bio !== 'desert') {
+          if (bio === 'swamp' && topY === SEA_LEVEL && (hash2(wx, wz, this.seed + 612) & 15) === 0) {
+            setLocal(lx, topY + 1, lz, 79);
+            setLocal(lx, topY + 2, lz, 79);
+          } else if (topY > SEA_LEVEL + 1 && topY < 54 && bio !== 'desert') {
             const r = hash2(wx, wz, this.seed + 909) & 63;
-            if (r < (bio === 'forest' ? 7 : 5)) setLocal(lx, topY + 1, lz, 15);
+            if (r < (bio === 'forest' || bio === 'jungle' ? 8 : 5)) setLocal(lx, topY + 1, lz, 15);
             else if (r === 8) setLocal(lx, topY + 1, lz, 14);
           } else if (bio === 'desert' && topY > SEA_LEVEL + 1) {
             const r = hash2(wx, wz, this.seed + 421) & 127;
@@ -945,13 +1209,14 @@
           const topY = surface[(lz << 4) | lx];
           if (bio === 'desert' || topY <= SEA_LEVEL + 2 || topY >= 56) continue;
           const h = hash2(wx, wz, this.seed + 515);
-          const mask = bio === 'forest' ? 7 : (bio === 'taiga' ? 11 : 15);
+          const mask = (bio === 'jungle' || bio === 'forest') ? 7 : (bio === 'taiga' ? 11 : (bio === 'savanna' ? 23 : 15));
           if ((h & mask) === 0) {
+            const isJungle = bio === 'jungle';
             const isSpruce = bio === 'taiga';
-            const isBirch = !isSpruce && ((h >>> 6) & 3) === 0;
-            const logId = isSpruce ? 46 : (isBirch ? 19 : 6);
-            const leafId = isSpruce ? 47 : 7;
-            const trunkH = isSpruce ? 5 + ((h >>> 4) & 1) : 4 + ((h >>> 4) & 1);
+            const isBirch = !isJungle && !isSpruce && bio !== 'savanna' && ((h >>> 6) & 3) === 0;
+            const logId = isJungle ? 87 : (isSpruce ? 46 : (isBirch ? 19 : 6));
+            const leafId = isJungle ? 88 : (isSpruce ? 47 : 7);
+            const trunkH = isJungle ? 6 + ((h >>> 4) & 3) : (isSpruce ? 5 + ((h >>> 4) & 1) : 4 + ((h >>> 4) & 1));
             for (let dy = 1; dy <= trunkH; dy++) setLocal(lx, topY + dy, lz, logId);
             const leafStart = topY + trunkH - (isSpruce ? 2 : 1);
             const leafTop = topY + trunkH + 2;
@@ -1028,19 +1293,38 @@
           setLocal(7, floorY + 1, 7, 38);
           setLocal(6, floorY + 2, 6, 36);
         }
-      }
-
-      const ck = VoxelWorld.chunkKey(cx, cz);
-      const edits = this.chunkEdits.get(ck);
-      if (edits) {
-        for (const [idx, blockId] of edits.entries()) {
-          data[idx] = blockId;
-          const ey = idx >>> 8;
-          if (blockId !== 0 && ey > maxY) maxY = ey;
+        // Deterministic Stronghold End Portal Room at chunk (6,6)
+        if (cx === 6 && cz === 6) {
+          const sy = 16;
+          for (let dx = 4; dx <= 12; dx++) {
+            for (let dz = 4; dz <= 12; dz++) {
+              setLocal(dx, sy, dz, 16); // Stone Bricks floor
+              for (let dy = 1; dy <= 4; dy++) {
+                const wall = dx === 4 || dx === 12 || dz === 4 || dz === 12;
+                setLocal(dx, sy + dy, dz, wall ? 16 : 0);
+              }
+              setLocal(dx, sy + 5, dz, 16);
+            }
+          }
+          for (let dx = 6; dx <= 10; dx++) {
+            for (let dz = 6; dz <= 10; dz++) {
+              const rim = dx === 6 || dx === 10 || dz === 6 || dz === 10;
+              const corner = (dx === 6 || dx === 10) && (dz === 6 || dz === 10);
+              if (rim && !corner) {
+                setLocal(dx, sy + 1, dz, 94); // End Portal Frame
+                if ((dx === 7 && dz === 6) || (dx === 10 && dz === 8)) setLocalMeta(dx, sy + 1, dz, 4); // Pre-filled Eye
+              }
+            }
+          }
+          setLocal(5, sy + 2, 5, 36);
+          setLocal(11, sy + 2, 11, 36);
+          setLocal(5, sy + 1, 11, 38);
         }
       }
 
-      const chunk = { cx, cz, data, maxY, light: null };
+      const ck = VoxelWorld.chunkKey(cx, cz);
+      applyChunkEditsAndMeta(ck);
+      const chunk = { cx, cz, data, meta, maxY, light: null };
       this.chunks.set(ck, chunk);
       this.computeChunkLight(chunk);
       this.markDirtyWithNeighbors(cx, cz);
@@ -1062,6 +1346,43 @@
       return chunk.data[(wy << 8) | (lz << 4) | lx];
     }
 
+    getMeta(wx, wy, wz) {
+      if (wy < 0 || wy >= CHUNK_H) return 0;
+      const cx = Math.floor(wx / CHUNK_W);
+      const cz = Math.floor(wz / CHUNK_W);
+      const chunk = this.getChunk(cx, cz);
+      if (!chunk || !chunk.meta) return 0;
+      const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const idx = (wy << 8) | (lz << 4) | lx;
+      const b = chunk.meta[idx >> 1];
+      return (idx & 1) ? (b >>> 4) : (b & 0xf);
+    }
+
+    setMeta(wx, wy, wz, val, record = true) {
+      if (wy < 0 || wy >= CHUNK_H) return;
+      const mv = val & 0xf;
+      if (record) this.recordMetaEdit(wx, wy, wz, mv);
+      if (this._worker && record) {
+        this._worker.postMessage({ type: 'meta', wx, wy, wz, val: mv, dim: this.dimension });
+      }
+      const cx = Math.floor(wx / CHUNK_W);
+      const cz = Math.floor(wz / CHUNK_W);
+      const chunk = this.getChunk(cx, cz);
+      if (!chunk) return;
+      if (!chunk.meta) chunk.meta = new Uint8Array((CHUNK_W * CHUNK_H * CHUNK_W) >> 1);
+      const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
+      const idx = (wy << 8) | (lz << 4) | lx;
+      const bi = idx >> 1;
+      chunk.meta[bi] = (idx & 1) ? ((chunk.meta[bi] & 0x0f) | (mv << 4)) : ((chunk.meta[bi] & 0xf0) | mv);
+      this.pendingDirty.add(VoxelWorld.chunkKey(cx, cz));
+      if (lx === 0) this.markIfLoaded(cx - 1, cz);
+      if (lx === 15) this.markIfLoaded(cx + 1, cz);
+      if (lz === 0) this.markIfLoaded(cx, cz - 1);
+      if (lz === 15) this.markIfLoaded(cx, cz + 1);
+    }
+
     setBlock(wx, wy, wz, blockId, record = true) {
       if (wy < 0 || wy >= CHUNK_H) return;
       const cx = Math.floor(wx / CHUNK_W);
@@ -1074,7 +1395,13 @@
       if (!chunk) return;
       const lx = ((wx % CHUNK_W) + CHUNK_W) % CHUNK_W;
       const lz = ((wz % CHUNK_W) + CHUNK_W) % CHUNK_W;
-      chunk.data[(wy << 8) | (lz << 4) | lx] = blockId;
+      const idx = (wy << 8) | (lz << 4) | lx;
+      chunk.data[idx] = blockId;
+      if (blockId === 0 && chunk.meta) {
+        const bi = idx >> 1;
+        chunk.meta[bi] = (idx & 1) ? (chunk.meta[bi] & 0x0f) : (chunk.meta[bi] & 0xf0);
+        if (record) this.recordMetaEdit(wx, wy, wz, 0);
+      }
       if (blockId !== 0 && wy > (chunk.maxY || 0)) chunk.maxY = wy;
       if (!this.remoteOnly) {
         this.computeChunkLight(chunk);
@@ -1090,8 +1417,38 @@
       if (lz === 15) this.markIfLoaded(cx, cz + 1);
     }
 
-    flowWaterFrom(wx, wy, wz, maxSpread = 12, pendingEdits = null) {
-      // Bounded local BFS for natural water gravity + horizontal spread without lag
+    settleGravityFrom(wx, wy, wz, pendingEdits = null) {
+      let moved = 0;
+      for (let y = Math.max(1, wy); y < CHUNK_H - 1; y++) {
+        const id = this.getBlock(wx, y, wz);
+        if (id !== 10 && id !== 20) {
+          if (moved === 0 && y > wy + 1) break;
+          continue;
+        }
+        let targetY = y;
+        while (targetY > 1) {
+          const belowId = this.getBlock(wx, targetY - 1, wz);
+          const bb = BLOCKS[belowId];
+          if (belowId === 0 || (bb && bb.liquid) || bb?.cross || bb?.shape === 'carpet') {
+            targetY--;
+          } else {
+            break;
+          }
+        }
+        if (targetY < y) {
+          this.setBlock(wx, y, wz, 0, true);
+          this.setBlock(wx, targetY, wz, id, true);
+          if (pendingEdits) {
+            pendingEdits[`${wx},${y},${wz}`] = 0;
+            pendingEdits[`${wx},${targetY},${wz}`] = id;
+          }
+          moved++;
+        }
+      }
+      return moved;
+    }
+
+    flowWaterFrom(wx, wy, wz, maxSpread = 16, pendingEdits = null) {
       const queue = [];
       const seen = new Set();
       const pushSeed = (x, y, z, depth) => {
@@ -1102,8 +1459,8 @@
         queue.push([x, y, z, depth]);
       };
 
-      // Trigger either from newly placed water or air next to water
-      if (this.getBlock(wx, wy, wz) === 11) {
+      const curId = this.getBlock(wx, wy, wz);
+      if (curId === 11) {
         pushSeed(wx, wy, wz, 0);
       } else {
         const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]];
@@ -1118,6 +1475,12 @@
       while (queue.length > 0 && spreadCount < maxSpread) {
         const [x, y, z, depth] = queue.shift();
         const below = this.getBlock(x, y - 1, z);
+        if (y > 1 && below === 49) {
+          this.setBlock(x, y - 1, z, 23, true);
+          if (pendingEdits) pendingEdits[`${x},${y - 1},${z}`] = 23;
+          spreadCount++;
+          continue;
+        }
         if (y > 1 && below === 0) {
           this.setBlock(x, y - 1, z, 11, true);
           if (pendingEdits) pendingEdits[`${x},${y - 1},${z}`] = 11;
@@ -1130,7 +1493,12 @@
         for (const [dx, dz] of dirs) {
           const nx = x + dx;
           const nz = z + dz;
-          if (this.getBlock(nx, y, nz) === 0 && spreadCount < maxSpread) {
+          const nb = this.getBlock(nx, y, nz);
+          if (nb === 49 && spreadCount < maxSpread) {
+            this.setBlock(nx, y, nz, 4, true);
+            if (pendingEdits) pendingEdits[`${nx},${y},${nz}`] = 4;
+            spreadCount++;
+          } else if (nb === 0 && spreadCount < maxSpread) {
             this.setBlock(nx, y, nz, 11, true);
             if (pendingEdits) pendingEdits[`${nx},${y},${nz}`] = 11;
             spreadCount++;
@@ -1142,32 +1510,38 @@
     }
 
     updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14, ignitedTntOut = null) {
-      // Find all local dust/sources within radius, clear powered dust & lamps, then BFS power from active sources
-      const isSource = (id) => id === 58 || (id === 59 && this._plateActiveKey === `${wx},${wy},${wz}`);
       const dustPos = [];
       const lampPos = [];
+      const pistonPos = [];
+      const torchPos = [];
       const activeSeeds = [];
       const visited = new Set();
       const q = [];
-
       const scanQueue = [[wx, wy, wz, 0]];
       const scanned = new Set([`${wx},${wy},${wz}`]);
+      const dirs6 = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+
       while (scanQueue.length > 0) {
         const [x, y, z, d] = scanQueue.shift();
         const id = this.getBlock(x, y, z);
         if (id === 55 || id === 56) dustPos.push([x, y, z]);
         else if (id === 60 || id === 61) lampPos.push([x, y, z]);
-        else if (id === 58 || (id === 59 && this._activePlates?.has(`${x},${y},${z}`))) {
+        else if (id === 85) pistonPos.push([x, y, z]);
+        else if (id === 84) torchPos.push([x, y, z]);
+        else if (
+          id === 58 ||
+          (id === 59 && this._activePlates?.has(`${x},${y},${z}`)) ||
+          (id === 75 && (this.getMeta(x, y, z) & 4))
+        ) {
           activeSeeds.push([x, y, z, 15]);
         }
         if (d >= radius) continue;
-        const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
-        for (const [dx, dy, dz] of dirs) {
+        for (const [dx, dy, dz] of dirs6) {
           const nx = x + dx, ny = y + dy, nz = z + dz;
           const k = `${nx},${ny},${nz}`;
           if (scanned.has(k) || ny < 1 || ny >= CHUNK_H) continue;
           const nid = this.getBlock(nx, ny, nz);
-          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67) {
+          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 75 || nid === 84 || nid === 85 || nid === 74) {
             scanned.add(k);
             scanQueue.push([nx, ny, nz, d + 1]);
           }
@@ -1175,29 +1549,56 @@
       }
 
       const poweredKeys = new Set();
-      for (const s of activeSeeds) {
-        q.push(s);
-        visited.add(`${s[0]},${s[1]},${s[2]}`);
-      }
-      while (q.length > 0) {
-        const [x, y, z, pwr] = q.shift();
-        if (pwr <= 0) continue;
-        const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
-        for (const [dx, dy, dz] of dirs) {
-          const nx = x + dx, ny = y + dy, nz = z + dz;
-          if (ny < 1 || ny >= CHUNK_H) continue;
-          const nid = this.getBlock(nx, ny, nz);
-          const nk = `${nx},${ny},${nz}`;
-          if (nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67) {
-            poweredKeys.add(nk);
-          }
-          if ((nid === 55 || nid === 56) && !visited.has(nk)) {
-            visited.add(nk);
-            poweredKeys.add(nk);
-            q.push([nx, ny, nz, pwr - 1]);
+      const runBfs = (seeds) => {
+        for (const s of seeds) {
+          q.push(s);
+          visited.add(`${s[0]},${s[1]},${s[2]}`);
+        }
+        while (q.length > 0) {
+          const [x, y, z, pwr] = q.shift();
+          if (pwr <= 0) continue;
+          for (const [dx, dy, dz] of dirs6) {
+            const nx = x + dx, ny = y + dy, nz = z + dz;
+            if (ny < 1 || ny >= CHUNK_H) continue;
+            const nid = this.getBlock(nx, ny, nz);
+            const nk = `${nx},${ny},${nz}`;
+            if (nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 85 || nid === 74 || nid === 84) {
+              poweredKeys.add(nk);
+            }
+            if ((nid === 55 || nid === 56) && !visited.has(nk)) {
+              visited.add(nk);
+              poweredKeys.add(nk);
+              q.push([nx, ny, nz, pwr - 1]);
+            }
           }
         }
+      };
+
+      runBfs(activeSeeds);
+
+      // Redstone Torch inverter pass: stays lit unless its supporting/adjacent block receives primary power
+      const torchSeeds = [];
+      for (const [tx, ty, tz] of torchPos) {
+        const tk = `${tx},${ty},${tz}`;
+        let inputPwr = poweredKeys.has(tk);
+        if (!inputPwr) {
+          const belowId = this.getBlock(tx, ty - 1, tz);
+          if (belowId !== 0 && belowId !== 84) {
+            for (const [dx, dy, dz] of dirs6) {
+              const ak = `${tx + dx},${ty - 1 + dy},${tz + dz}`;
+              const aid = this.getBlock(tx + dx, ty - 1 + dy, tz + dz);
+              if (aid === 58 || aid === 56 || (aid === 75 && (this.getMeta(tx + dx, ty - 1 + dy, tz + dz) & 4)) || (aid === 59 && this._activePlates?.has(ak))) {
+                inputPwr = true; break;
+              }
+            }
+          }
+        }
+        const curM = this.getMeta(tx, ty, tz);
+        const wantOff = inputPwr ? 4 : 0;
+        if ((curM & 4) !== wantOff) this.setMeta(tx, ty, tz, (curM & 3) | wantOff, true);
+        if (!inputPwr) torchSeeds.push([tx, ty, tz, 15]);
       }
+      if (torchSeeds.length > 0) runBfs(torchSeeds);
 
       let changes = 0;
       const setEdit = (x, y, z, id) => {
@@ -1206,50 +1607,96 @@
         if (pendingEdits) pendingEdits[`${x},${y},${z}`] = id;
         changes++;
       };
-      for (const [x, y, z] of dustPos) {
-        setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 56 : 55);
-      }
-      for (const [x, y, z] of lampPos) {
-        setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 61 : 60);
-      }
+      for (const [x, y, z] of dustPos) setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 56 : 55);
+      for (const [x, y, z] of lampPos) setEdit(x, y, z, poweredKeys.has(`${x},${y},${z}`) ? 61 : 60);
       for (const k of scanned) {
         const parts = k.split(',').map(Number);
         const cur = this.getBlock(parts[0], parts[1], parts[2]);
         if (cur === 42 || cur === 43) {
-          const want = poweredKeys.has(k) ? 43 : 42;
-          setEdit(parts[0], parts[1], parts[2], want);
+          setEdit(parts[0], parts[1], parts[2], poweredKeys.has(k) ? 43 : 42);
+        } else if (cur === 74) {
+          const m = this.getMeta(parts[0], parts[1], parts[2]);
+          const wantOpen = poweredKeys.has(k) ? 4 : 0;
+          if ((m & 4) !== wantOpen) {
+            this.setMeta(parts[0], parts[1], parts[2], (m & 3) | wantOpen, true);
+            changes++;
+          }
         } else if (cur === 67 && poweredKeys.has(k)) {
           setEdit(parts[0], parts[1], parts[2], 0);
           if (ignitedTntOut) ignitedTntOut.push([parts[0], parts[1], parts[2]]);
         }
       }
+
+      // Piston push / retract
+      const facingVec = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+      for (const [px, py, pz] of pistonPos) {
+        const pm = this.getMeta(px, py, pz);
+        const dir = pm & 3;
+        const [fx, fz] = facingVec[dir];
+        const isPowered = poweredKeys.has(`${px},${py},${pz}`);
+        const hx = px + fx, hz = pz + fz;
+        const headCur = this.getBlock(hx, py, hz);
+        if (isPowered && headCur !== 86) {
+          let freeK = -1;
+          for (let k = 1; k <= 6; k++) {
+            const bx = px + fx * k, bz = pz + fz * k;
+            const bid = this.getBlock(bx, py, bz);
+            if (bid === 0 || BLOCKS[bid]?.liquid || BLOCKS[bid]?.cross) { freeK = k; break; }
+            if (bid === 12 || bid === 23 || bid === 85 || bid === 86 || bid === 94 || bid === 95) break;
+          }
+          if (freeK >= 1) {
+            for (let k = freeK; k >= 2; k--) {
+              const fromX = px + fx * (k - 1), fromZ = pz + fz * (k - 1);
+              const toX = px + fx * k, toZ = pz + fz * k;
+              const moveId = this.getBlock(fromX, py, fromZ);
+              const moveMeta = this.getMeta(fromX, py, fromZ);
+              setEdit(toX, py, toZ, moveId);
+              if (moveMeta) this.setMeta(toX, py, toZ, moveMeta, true);
+            }
+            setEdit(hx, py, hz, 86);
+            this.setMeta(hx, py, hz, dir, true);
+            this.setMeta(px, py, pz, dir | 4, true);
+            changes++;
+          }
+        } else if (!isPowered && headCur === 86) {
+          setEdit(hx, py, hz, 0);
+          this.setMeta(px, py, pz, dir, true);
+          changes++;
+        }
+      }
       return changes;
     }
 
-    growOakTreeAt(wx, wy, wz, pendingEdits = null) {
+    growTreeAt(wx, wy, wz, saplingId = 54, pendingEdits = null) {
       const below = this.getBlock(wx, wy - 1, wz);
       if (below !== 1 && below !== 2 && below !== 50) return false;
       const setE = (x, y, z, id) => {
         this.setBlock(x, y, z, id, true);
         if (pendingEdits) pendingEdits[`${x},${y},${z}`] = id;
       };
-      const trunkH = 4 + (hash2(wx, wz, this.seed) & 1);
-      for (let dy = 0; dy <= trunkH; dy++) setE(wx, wy + dy, wz, 6);
-      const ls = wy + trunkH - 1;
+      const isSpruce = saplingId === 82;
+      const isBirch = saplingId === 81;
+      const logId = isSpruce ? 46 : (isBirch ? 19 : 6);
+      const leafId = isSpruce ? 47 : 7;
+      const trunkH = (isSpruce ? 5 : 4) + (hash2(wx, wz, this.seed) & 1);
+      for (let dy = 0; dy <= trunkH; dy++) setE(wx, wy + dy, wz, logId);
+      const ls = wy + trunkH - (isSpruce ? 2 : 1);
       const lt = wy + trunkH + 2;
       for (let y = ls; y <= lt; y++) {
-        const rad = y >= wy + trunkH + 1 ? 1 : 2;
+        const rad = isSpruce ? Math.max(0, Math.min(2, Math.floor((lt - y) * 0.75))) : (y >= wy + trunkH + 1 ? 1 : 2);
         for (let dx = -rad; dx <= rad; dx++) {
           for (let dz = -rad; dz <= rad; dz++) {
             if (dx === 0 && dz === 0 && y <= wy + trunkH) continue;
-            if (Math.abs(dx) === 2 && Math.abs(dz) === 2 && y === ls) continue;
-            if (this.getBlock(wx + dx, y, wz + dz) === 0) {
-              setE(wx + dx, y, wz + dz, 7);
-            }
+            if (!isSpruce && Math.abs(dx) === 2 && Math.abs(dz) === 2 && y === ls) continue;
+            if (this.getBlock(wx + dx, y, wz + dz) === 0) setE(wx + dx, y, wz + dz, leafId);
           }
         }
       }
       return true;
+    }
+
+    growOakTreeAt(wx, wy, wz, pendingEdits = null) {
+      return this.growTreeAt(wx, wy, wz, 54, pendingEdits);
     }
 
     tryIgnitePortal(wx, wy, wz, pendingEdits = null) {
@@ -1271,6 +1718,38 @@
       setP(wx, wy, wz, 63);
       if (this.getBlock(wx, wy + 1, wz) === 0) setP(wx, wy + 1, wz, 63);
       return true;
+    }
+
+    tryActivateEndPortal(wx, wy, wz, pendingEdits = null) {
+      if (this.getBlock(wx, wy, wz) !== 94) return false;
+      this.setMeta(wx, wy, wz, this.getMeta(wx, wy, wz) | 4, true);
+      // Scan nearby for a 3x3 air interior framed by 94s; if all present rim frames have bit 4, ignite 95!
+      for (let ox = -3; ox <= 3; ox++) {
+        for (let oz = -3; oz <= 3; oz++) {
+          const cx = wx + ox, cz = wz + oz;
+          let isRing = true, filled = 0;
+          for (let dx = -2; dx <= 2 && isRing; dx++) {
+            for (let dz = -2; dz <= 2; dz++) {
+              const rim = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+              const corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+              if (rim && !corner) {
+                if (this.getBlock(cx + dx, wy, cz + dz) !== 94) { isRing = false; break; }
+                if (this.getMeta(cx + dx, wy, cz + dz) & 4) filled++;
+              }
+            }
+          }
+          if (isRing && filled >= 4) {
+            for (let dx = -1; dx <= 1; dx++) {
+              for (let dz = -1; dz <= 1; dz++) {
+                this.setBlock(cx + dx, wy, cz + dz, 95, true);
+                if (pendingEdits) pendingEdits[`${cx + dx},${wy},${cz + dz}`] = 95;
+              }
+            }
+            return true;
+          }
+        }
+      }
+      return false;
     }
 
     markIfLoaded(cx, cz) {
@@ -1316,7 +1795,7 @@
         }
       }
       const ck = VoxelWorld.chunkKey(cx, cz);
-      const chunk = { cx, cz, data, maxY: Math.max(1, maxY) };
+      const chunk = { cx, cz, data, meta: new Uint8Array((CHUNK_W * CHUNK_H * CHUNK_W) >> 1), maxY: Math.max(1, maxY) };
       this.chunks.set(ck, chunk);
       this.markDirtyWithNeighbors(cx, cz);
       return chunk;
@@ -1477,6 +1956,10 @@
       this.hurtTilt = 0;
       this.touchingCactus = false;
       this.walkBobPhase = 0;
+      this.inBoat = false;
+      this.inMinecart = false;
+      this.ridingHorse = false;
+      this.statusSpeed = 1.0;
       this.moveSpeedNow = 0;
     }
 
@@ -1558,12 +2041,20 @@
       const inWater = BLOCKS[feetBlock]?.liquid && feetBlock !== 49;
       const inLava = feetBlock === 49 || headBlock === 49;
       const onLadder = feetBlock === 66 || midBlock === 66;
+      const onRail = feetBlock === 83 || world.getBlock(Math.floor(this.x), Math.floor(this.y), Math.floor(this.z)) === 83;
       this.inWater = Boolean(inWater);
       this.headInWater = Boolean(BLOCKS[headBlock]?.liquid && headBlock !== 49);
       this.inLava = Boolean(inLava);
       this.onLadder = onLadder;
       if (this.inBoat && (keys.sneak || (!inWater && this.onGround))) {
         this.inBoat = false;
+      }
+      if ((this.inMinecart || this.ridingHorse) && keys.sneak) {
+        this.inMinecart = false;
+        this.ridingHorse = false;
+      }
+      if (this.inMinecart && !onRail && this.onGround && Math.hypot(mx, mz) < 0.05) {
+        // stay seated unless sneaking, or glide slower off-rail
       }
       this.touchingCactus =
         feetBlock === 45 ||
@@ -1572,9 +2063,10 @@
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z + 0.36)) === 45 ||
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z - 0.36)) === 45;
 
-      const speed = this.flying
+      const baseSpd = this.flying
         ? (keys.sprint ? 16 : 9.5)
-        : (this.inBoat ? (inWater ? 8.5 : 3.2) : ((inWater || inLava) ? 2.6 : (onLadder ? 3.2 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4)))));
+        : (this.inMinecart ? (onRail ? 11.0 : 3.0) : (this.ridingHorse ? 9.2 : (this.inBoat ? (inWater ? 8.5 : 3.2) : ((inWater || inLava) ? 2.6 : (onLadder ? 3.2 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4)))))));
+      const speed = baseSpd * (this.statusSpeed || 1.0);
 
       if (this.flying) {
         this.vy = (keys.jump ? speed * 0.75 : 0) - (keys.sneak ? speed * 0.75 : 0);
@@ -1593,7 +2085,7 @@
       } else {
         this.vy = Math.max(-48, this.vy - 28 * dt);
         if (keys.jump && this.onGround) {
-          this.vy = 8.4;
+          this.vy = this.ridingHorse ? 10.2 : 8.4;
           this.onGround = false;
         }
       }
@@ -1636,12 +2128,16 @@
       }
 
       if (
-        blockedHoriz && keys.autoJump && this.onGround && !this.flying &&
-        !inWater && !keys.sneak && (mx * mx + mz * mz > 0.08)
+        blockedHoriz && (this.ridingHorse || (keys.autoJump && !keys.sneak)) && this.onGround && !this.flying &&
+        !inWater && (mx * mx + mz * mz > 0.08)
       ) {
         if (!this.collides(world, this.x + mx * 0.45, this.y + 1.05, this.z + mz * 0.45)) {
-          this.vy = 8.4;
-          this.onGround = false;
+          if (this.ridingHorse) {
+            this.x += mx * 0.35; this.y += 1.01; this.z += mz * 0.35;
+          } else {
+            this.vy = 8.4;
+            this.onGround = false;
+          }
         }
       }
 
@@ -1683,6 +2179,18 @@
     }
   }
 
+  function yawToDir(yaw, towardPlayer = false) {
+    const d = Math.round((((yaw % 360) + 360) % 360) / 90) & 3;
+    return towardPlayer ? ((d + 2) & 3) : d;
+  }
+
+  function dirToOffset(dir) {
+    if ((dir & 3) === 0) return [0, 1];
+    if ((dir & 3) === 1) return [-1, 0];
+    if ((dir & 3) === 2) return [0, -1];
+    return [1, 0];
+  }
+
   global.NarraWorld = {
     CHUNK_W,
     CHUNK_H,
@@ -1692,12 +2200,15 @@
     RECIPES,
     SHAPED_CRAFTING,
     SMELT_RECIPES,
+    BREW_RECIPES,
     FUEL_VALUES,
     HOTBAR_BLOCKS,
     INVENTORY_BLOCKS,
     getItemDef,
     computeBreakInfo,
     matchCraftingGrid,
+    yawToDir,
+    dirToOffset,
     VoxelWorld,
     PlayerPhysics
   };

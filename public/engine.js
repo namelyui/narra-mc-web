@@ -20,7 +20,12 @@
     'redstone_off', 'redstone_on', 'lever_off', 'lever_on', 'plate',
     'lamp_off', 'lamp_on', 'netherrack', 'portal', 'soul_sand', 'quartz_ore',
     'ladder', 'tnt_top', 'tnt_side', 'enchant_top', 'enchant_side', 'anvil',
-    'bookshelf', 'wool_yellow', 'wool_black', 'mossy_cobble'
+    'bookshelf', 'wool_yellow', 'wool_black', 'mossy_cobble',
+    'trapdoor', 'carrot_crop', 'potato_crop', 'sugar_cane', 'pumpkin_top', 'pumpkin_side', 'pumpkin_front',
+    'sapling_birch', 'sapling_spruce', 'rail', 'redstone_torch', 'piston_front', 'piston_side',
+    'jungle_log_side', 'jungle_log_top',
+    'jungle_leaves', 'brewing', 'nether_wart', 'nether_brick', 'end_stone', 'end_frame',
+    'end_portal', 'end_crystal', 'dragon_egg', 'deepslate', 'gold_ore'
   ];
 
   function generateBlockIcons(canvas, tilePx, grid) {
@@ -44,20 +49,30 @@
     return icons;
   }
 
+  const SKIN_PRESETS = {
+    classic: { name: 'Classic Explorer', skin: [0.91, 0.74, 0.60], hair: [0.27, 0.18, 0.12], shirt: [0.16, 0.68, 0.74], pants: [0.24, 0.28, 0.64], accent: [0.14, 0.52, 0.58] },
+    knight:  { name: 'Iron Knight',      skin: [0.89, 0.72, 0.58], hair: [0.22, 0.24, 0.28], shirt: [0.64, 0.68, 0.74], pants: [0.36, 0.39, 0.45], accent: [0.85, 0.22, 0.22] },
+    ranger:  { name: 'Forest Ranger',    skin: [0.84, 0.64, 0.48], hair: [0.36, 0.21, 0.10], shirt: [0.22, 0.50, 0.26], pants: [0.34, 0.26, 0.18], accent: [0.76, 0.62, 0.28] },
+    cyber:   { name: 'Neon Cyber',       skin: [0.86, 0.72, 0.64], hair: [0.10, 0.14, 0.22], shirt: [0.15, 0.22, 0.34], pants: [0.12, 0.15, 0.22], accent: [0.18, 0.88, 0.82] },
+    mage:    { name: 'Arcane Mage',      skin: [0.92, 0.78, 0.68], hair: [0.78, 0.80, 0.86], shirt: [0.42, 0.20, 0.66], pants: [0.24, 0.14, 0.42], accent: [0.92, 0.76, 0.24] },
+    nomad:   { name: 'Desert Nomad',     skin: [0.76, 0.55, 0.39], hair: [0.16, 0.12, 0.10], shirt: [0.82, 0.68, 0.44], pants: [0.56, 0.42, 0.26], accent: [0.78, 0.30, 0.20] }
+  };
+
   function createCrackCanvas() {
     const c = document.createElement('canvas');
-    c.width = 128;
+    c.width = 160;
     c.height = 16;
     const ctx = c.getContext('2d');
-    for (let s = 0; s < 8; s++) {
+    for (let s = 0; s < 10; s++) {
       const ox = s * 16;
-      ctx.fillStyle = 'rgba(0,0,0,0.92)';
-      const arms = s + 2;
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.96, 0.55 + s * 0.045)})`;
+      const arms = Math.min(10, s + 2);
       for (let k = 0; k < arms; k++) {
         let cx = 8 + ((k * 5) % 9) - 4;
         let cy = 8 + ((k * 7) % 9) - 4;
         for (let step = 0; step < s + 2; step++) {
           ctx.fillRect(ox + (cx & 15), cy & 15, 1, 1);
+          if (s >= 6 && step % 2 === 1) ctx.fillRect(ox + ((cx + 1) & 15), cy & 15, 1, 1);
           cx += (k % 2 === 0 ? 1 : -1) * ((step + k) % 2);
           cy += (k % 3 === 0 ? 1 : -1);
         }
@@ -422,6 +437,101 @@
           } else if (name === 'mossy_cobble') {
             const moss = hash(x, y, 607) < 92;
             r = (moss ? 78 : 122) + n; g = (moss ? 124 : 122) + n; b = (moss ? 72 : 126) + n;
+          } else if (name === 'trapdoor') {
+            const hole = (x >= 3 && x <= 6 && y >= 3 && y <= 6) || (x >= 9 && x <= 12 && y >= 3 && y <= 6) ||
+                         (x >= 3 && x <= 6 && y >= 9 && y <= 12) || (x >= 9 && x <= 12 && y >= 9 && y <= 12);
+            if (hole) a = 0;
+            else { r = 158 + (n >> 1); g = 114 + (n >> 1); b = 62 + (n >> 1); }
+          } else if (name === 'carrot_crop') {
+            a = 0;
+            if (y <= 10 && (x === 4 || x === 8 || x === 12 || (y > 6 && x % 3 === 1))) { r = 64; g = 158; b = 46; a = 255; }
+            else if (y > 10 && (x === 4 || x === 8 || x === 12)) { r = 242; g = 115; b = 22; a = 255; }
+          } else if (name === 'potato_crop') {
+            a = 0;
+            if (y <= 11 && (x === 4 || x === 8 || x === 11)) { r = 74; g = 164; b = 52; a = 255; }
+            else if (y > 11 && (x % 4 === 0 || x % 4 === 1)) { r = 204; g = 168; b = 82; a = 255; }
+          } else if (name === 'sugar_cane') {
+            a = 0;
+            if (x === 3 || x === 4 || x === 8 || x === 9 || x === 12 || x === 13) {
+              const knot = y % 5 === 0;
+              r = knot ? 115 : 138; g = knot ? 186 : 216; b = knot ? 54 : 68; a = 255;
+            }
+          } else if (name === 'pumpkin_top' || name === 'pumpkin_side' || name === 'pumpkin_front') {
+            const rib = x % 4 === 0 ? -18 : 6;
+            r = 224 + rib + (n >> 1); g = 118 + rib + (n >> 1); b = 28 + (n >> 1);
+            if (name === 'pumpkin_top' && x >= 7 && x <= 8 && y >= 7 && y <= 8) { r = 82; g = 104; b = 42; }
+            if (name === 'pumpkin_front') {
+              const eye = (y >= 5 && y <= 7) && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12));
+              const mouth = (y >= 10 && y <= 12) && x >= 4 && x <= 11 && (x % 2 === 0 || y === 11);
+              if (eye || mouth) { r = 34; g = 22; b = 12; }
+            }
+          } else if (name === 'sapling_birch' || name === 'sapling_spruce') {
+            a = 0;
+            if (x >= 7 && x <= 8 && y >= 9) { r = name === 'sapling_birch' ? 225 : 72; g = name === 'sapling_birch' ? 222 : 48; b = name === 'sapling_birch' ? 214 : 28; a = 255; }
+            else if (Math.abs(x - 7.5) <= 4.5 && y >= 2 && y <= 10 && hash(x, y, 71) < 165) {
+              r = name === 'sapling_birch' ? 115 : 44; g = name === 'sapling_birch' ? 178 : 96; b = name === 'sapling_birch' ? 62 : 44; a = 255;
+            }
+          } else if (name === 'rail') {
+            a = 0;
+            const steel = (x === 3 || x === 12);
+            const tie = (y % 4 === 1) && x >= 2 && x <= 13;
+            if (steel) { r = 186; g = 194; b = 204; a = 255; }
+            else if (tie) { r = 136; g = 94; b = 52; a = 255; }
+          } else if (name === 'redstone_torch') {
+            a = 0;
+            if (x >= 7 && x <= 8 && y >= 6 && y <= 15) { r = 110; g = 75; b = 44; a = 255; }
+            else if (x >= 6 && x <= 9 && y >= 3 && y <= 6) { r = 248; g = 48; b = 42; a = 255; }
+          } else if (name === 'piston_front') {
+            const inner = x >= 2 && x <= 13 && y >= 2 && y <= 13;
+            r = inner ? 182 : 138; g = inner ? 138 : 140; b = inner ? 84 : 144;
+          } else if (name === 'piston_side') {
+            if (y <= 4) { r = 182 + (n >> 1); g = 138 + (n >> 1); b = 84 + (n >> 1); }
+            else { const v = (y === 5 ? 85 : 134) + n; r = v; g = v + 2; b = v + 5; }
+          } else if (name === 'jungle_log_side') {
+            const groove = y % 4 === 0 ? -14 : 6;
+            r = 92 + groove + (n >> 1); g = 76 + groove + (n >> 1); b = 44 + (n >> 1);
+          } else if (name === 'jungle_log_top') {
+            const dist = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+            r = dist > 6 ? 88 : 162 + n; g = dist > 6 ? 72 : 124 + n; b = dist > 6 ? 42 : 76 + n;
+          } else if (name === 'jungle_leaves') {
+            if (hash(x, y, 811) < 55) a = 0;
+            else { r = 46 + n; g = 148 + n; b = 34 + (n >> 1); }
+          } else if (name === 'brewing') {
+            a = 0;
+            if (y >= 13 && x >= 3 && x <= 12) { r = 115; g = 118; b = 124; a = 255; }
+            else if (x >= 7 && x <= 8 && y >= 2 && y <= 13) { r = 235; g = 178; b = 36; a = 255; }
+            else if (y >= 8 && y <= 11 && (x === 4 || x === 5 || x === 10 || x === 11)) { r = 245; g = 120; b = 32; a = 255; }
+          } else if (name === 'nether_wart') {
+            a = 0;
+            if (y >= 6 && (x === 4 || x === 5 || x === 8 || x === 11)) { r = 158; g = 24; b = 32; a = 255; }
+          } else if (name === 'nether_brick') {
+            const mortar = y % 4 === 0 || (x % 8 === 0 && (y >> 2) % 2 === 0) || (x % 8 === 4 && (y >> 2) % 2 === 1);
+            r = (mortar ? 34 : 62) + (n >> 1); g = (mortar ? 16 : 28) + (n >> 2); b = (mortar ? 20 : 34) + (n >> 2);
+          } else if (name === 'end_stone') {
+            const pit = hash(x >> 1, y >> 1, 901) < 90 ? -16 : 8;
+            r = 222 + pit + (n >> 1); g = 218 + pit + (n >> 1); b = 166 + (n >> 1);
+          } else if (name === 'end_frame') {
+            const mid = x >= 4 && x <= 11 && y >= 4 && y <= 11;
+            r = mid ? 16 : 56 + (n >> 1); g = mid ? 185 : 112 + (n >> 1); b = mid ? 148 : 98 + (n >> 1);
+          } else if (name === 'end_portal') {
+            const star = hash(x, y, 950) < 30;
+            r = star ? 130 : 12; g = star ? 225 : 14; b = star ? 255 : 28; a = 220;
+          } else if (name === 'end_crystal') {
+            a = 0;
+            if (x >= 4 && x <= 11 && y >= 3 && y <= 12) {
+              const core = x >= 6 && x <= 9 && y >= 5 && y <= 10;
+              r = core ? 248 : 210; g = core ? 130 : 60; b = core ? 255 : 230; a = 230;
+            }
+          } else if (name === 'dragon_egg') {
+            const dot = (x + y) % 5 === 0;
+            r = dot ? 96 : 24; g = dot ? 38 : 20; b = dot ? 128 : 34;
+          } else if (name === 'deepslate') {
+            const band = y % 3 === 0 ? -12 : 6;
+            const v = 72 + band + (n >> 1);
+            r = v; g = v + 2; b = v + 8;
+          } else if (name === 'gold_ore') {
+            const gld = ((x >= 3 && x <= 5 && y >= 4 && y <= 6) || (x >= 9 && x <= 12 && y >= 8 && y <= 11));
+            r = gld ? 245 : 134 + n; g = gld ? 204 : 136 + n; b = gld ? 54 : 139 + n;
           }
 
           d[i] = clamp(r);
@@ -555,6 +665,57 @@
       } else if (id === 161) { // Emerald
         px(5, 2, '#10b981', 6, 12); px(3, 4, '#34d399', 10, 8);
         px(5, 4, '#a7f3d0', 3, 3);
+      } else if (id === 162) { // Fishing Rod
+        for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
+        px(11, 4, '#e2e8f0', 1, 7); px(10, 11, '#94a3b8', 2, 2);
+      } else if (id === 163) { // Carrot
+        px(6, 2, '#22c55e', 4, 3);
+        for (let k = 0; k < 8; k++) px(7 - (k >> 2), 5 + k, '#f97316', Math.max(1, 4 - (k >> 1)), 2);
+      } else if (id === 164 || id === 165) { // Potato / Baked Potato
+        const bk = id === 165;
+        px(4, 5, bk ? '#b45309' : '#d6b267', 8, 7); px(5, 4, bk ? '#d97706' : '#e7cb82', 6, 6);
+        if (bk) px(6, 6, '#fde047', 4, 2);
+      } else if (id === 166) { // Cooked Fish
+        px(4, 5, '#d97706', 7, 6); px(11, 4, '#92400e', 3, 8); px(5, 7, '#fef3c7', 2, 2);
+      } else if (id === 167) { // Sugar
+        px(4, 6, '#f8fafc', 8, 6); px(5, 4, '#e2e8f0', 6, 3);
+      } else if (id === 168) { // Pumpkin Pie
+        px(3, 6, '#d97706', 10, 6); px(4, 5, '#ea580c', 8, 5); px(6, 6, '#f8fafc', 3, 2);
+      } else if (id === 169) { // Saddle
+        px(3, 5, '#92400e', 10, 5); px(4, 3, '#b45309', 8, 3); px(3, 10, '#64748b', 2, 3); px(11, 10, '#64748b', 2, 3);
+      } else if (id === 170) { // Minecart
+        px(2, 6, '#64748b', 12, 6); px(3, 5, '#94a3b8', 10, 2); px(4, 7, '#334155', 8, 3);
+      } else if (id === 171) { // Leather
+        px(4, 3, '#9a5b32', 8, 10); px(3, 5, '#b87143', 10, 6);
+      } else if (id === 172) { // Gold Ingot
+        px(3, 6, '#d97706', 10, 6); px(5, 4, '#facc15', 6, 4); px(4, 9, '#92400e', 8, 2);
+      } else if (id === 173 || id === 174 || (id >= 180 && id <= 184)) { // Bottles & Potions
+        const potCols = { 174: '#3b82f6', 180: '#38bdf8', 181: '#f472b6', 182: '#f97316', 183: '#312e81', 184: '#22c55e' };
+        px(6, 2, '#92400e', 4, 2); px(5, 4, '#cbd5e1', 6, 2);
+        px(4, 6, '#cbd5e1', 8, 8);
+        if (potCols[id]) px(5, 7, potCols[id], 6, 6);
+      } else if (id === 175) { // Nether Wart
+        px(4, 6, '#991b1b', 8, 7); px(5, 4, '#dc2626', 6, 4);
+      } else if (id === 176) { // Blaze Rod
+        for (let k = 0; k < 10; k++) px(3 + k, 12 - k, '#f59e0b', 2, 2);
+        px(10, 3, '#fde047', 3, 3);
+      } else if (id === 177) { // Blaze Powder
+        px(4, 6, '#f97316', 8, 6); px(6, 4, '#facc15', 4, 4);
+      } else if (id === 178 || id === 179) { // Ender Pearl / Eye of Ender
+        px(4, 4, '#0f766e', 8, 8); px(5, 5, '#14b8a6', 6, 6);
+        if (id === 179) { px(6, 5, '#a3e635', 4, 6); px(7, 6, '#0f172a', 2, 4); }
+        else px(6, 5, '#99f6e4', 2, 2);
+      } else if (id === 185) { // Golden Apple
+        px(7, 2, '#6e4726', 2, 3); px(4, 4, '#eab308', 8, 9); px(3, 6, '#facc15', 10, 6); px(5, 5, '#fef08a', 2, 2);
+      } else if (id === 186) { // Ghast Tear
+        px(6, 3, '#cbd5e1', 4, 9); px(5, 7, '#f8fafc', 6, 5);
+      } else if (id === 187) { // Spider Eye
+        px(4, 4, '#7f1d1d', 8, 8); px(5, 5, '#dc2626', 5, 5); px(8, 6, '#22c55e', 2, 2);
+      } else if (id === 188) { // Magma Cream
+        px(4, 4, '#ea580c', 8, 8); px(5, 5, '#facc15', 6, 5);
+      } else if (id === 189) { // Golden Carrot
+        px(6, 2, '#facc15', 4, 3);
+        for (let k = 0; k < 8; k++) px(7 - (k >> 2), 5 + k, '#eab308', Math.max(1, 4 - (k >> 1)), 2);
       } else {
         const headCol = tierColors[item.tier] || '#d0d6e0';
         for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
@@ -709,9 +870,9 @@
     const isGreedySolid = (id) => {
       if (id === 0) return false;
       const b = BLOCKS[id];
-      if (!b || !b.solid || b.shape || b.translucent || b.cross) return false;
-      if (!fastLeaves && (id === 7 || id === 47)) return false;
-      return !b.transparent || (fastLeaves && (id === 7 || id === 47));
+      if (!b || !b.solid || b.shape || b.translucent || b.cross || b.directional) return false;
+      if (!fastLeaves && (id === 7 || id === 47 || id === 88)) return false;
+      return !b.transparent || (fastLeaves && (id === 7 || id === 47 || id === 88));
     };
 
     const getIdAt = (lx, y, lz) => {
@@ -741,7 +902,7 @@
       if (nid === 0) return false;
       const nb = BLOCKS[nid];
       if (!nb || nb.cross || nb.shape) return false;
-      if (fastLeaves && (nid === 7 || nid === 47)) return true;
+      if (fastLeaves && (nid === 7 || nid === 47 || nid === 88)) return true;
       return !nb.transparent && !nb.liquid;
     };
 
@@ -970,6 +1131,25 @@
       this.smoothAo = true;
       this.clouds = true;
       this.weatherFx = true;
+      this.blobShadows = true;
+      this._customSkinPalette = null;
+      this._localAvatar = {
+        id: 'local',
+        kind: 'player',
+        model: 'human',
+        x: 0,
+        y: 0,
+        z: 0,
+        yaw: 0,
+        pitch: 0,
+        walkPhase: 0,
+        hurtTimer: 0,
+        skinId: 'classic',
+        armorIds: null,
+        heldId: 0,
+        offhandId: 0,
+        blocking: false
+      };
       this.lastDrawnChunks = 0;
       this.lastTotalChunks = 0;
 
@@ -1185,6 +1365,7 @@
       if (typeof opts.fov === 'number') this.fov = opts.fov;
       if (typeof opts.clouds === 'boolean') this.clouds = opts.clouds;
       if (typeof opts.weatherFx === 'boolean') this.weatherFx = opts.weatherFx;
+      if (typeof opts.blobShadows === 'boolean') this.blobShadows = opts.blobShadows;
       let dirty = false;
       if (typeof opts.fastLeaves === 'boolean' && opts.fastLeaves !== this.fastLeaves) {
         this.fastLeaves = opts.fastLeaves;
@@ -1195,6 +1376,33 @@
         dirty = true;
       }
       if (dirty && world) this.markAllChunksDirty(world);
+    }
+
+    setCustomSkinImage(img) {
+      if (!img) {
+        this._customSkinPalette = null;
+        return null;
+      }
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, 64, Math.min(64, img.height === 32 ? 32 : 64));
+      const sample = (x, y) => {
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        if (d[3] < 20) return null;
+        return [d[0] / 255, d[1] / 255, d[2] / 255];
+      };
+      this._customSkinPalette = {
+        name: 'Custom Skin',
+        skin: sample(10, 12) || [0.91, 0.74, 0.60],
+        hair: sample(10, 2) || sample(42, 10) || [0.24, 0.16, 0.12],
+        shirt: sample(22, 22) || [0.22, 0.56, 0.78],
+        pants: sample(6, 22) || [0.22, 0.24, 0.52],
+        accent: sample(44, 22) || [0.85, 0.68, 0.25]
+      };
+      return this._customSkinPalette;
     }
 
     markAllChunksDirty(world) {
@@ -1511,7 +1719,7 @@
         const nb = BLOCKS[nid];
         if (!nb || nb.cross || nb.shape) return true;
         if (self.liquid && nb.liquid) return false;
-        if (fastLeaves && (nb.id === 7 || nb.id === 47)) return false;
+        if (fastLeaves && (nb.id === 7 || nb.id === 47 || nb.id === 88)) return false;
         if (self.transparent && nb.id === self.id) return false;
         return nb.transparent || nb.liquid;
       };
@@ -1573,10 +1781,12 @@
             const b = BLOCKS[id];
             if (!b) continue;
             // Skip blocks handled in Pass A
-            if (b.solid && !b.shape && !b.translucent && !b.cross) {
-              if (fastLeaves || (id !== 7 && id !== 47)) continue;
+            if (b.solid && !b.shape && !b.translucent && !b.cross && !b.directional) {
+              if (fastLeaves || (id !== 7 && id !== 47 && id !== 88)) continue;
             }
             const wx = baseX + lx;
+            const bMeta = typeof world.getMeta === 'function' ? world.getMeta(wx, y, wz) : 0;
+            const bDir = bMeta & 3;
             const selfL = sampleLight(lx, y, lz);
             const selfSky = (selfL >>> 4) * inv15;
             const selfBlk = (selfL & 0xf) * inv15;
@@ -1590,12 +1800,46 @@
 
             if (b.shape === 'torch') {
               const uv = uvs[b.side] || uvs.torch;
-              pushBox('_cutoutData', wx+0.42, y, wz+0.42, wx+0.58, y+0.62, wz+0.58, uv, uv, selfSky, Math.max(selfBlk, b.emissive ? 1.0 : 0.75), 1.0, Boolean(b.emissive));
+              const isOffRedTorch = id === 84 && (bMeta & 4);
+              const uvn = isOffRedTorch ? (uvs.redstone_off || uv) : uv;
+              pushBox('_cutoutData', wx+0.42, y, wz+0.42, wx+0.58, y+0.62, wz+0.58, uvn, uvn, selfSky, Math.max(selfBlk, (b.emissive && !isOffRedTorch) ? 1.0 : 0.35), 1.0, Boolean(b.emissive && !isOffRedTorch));
               continue;
             }
             if (b.shape === 'ladder') {
               const uv = uvs.ladder || uvs.planks;
-              pushBox('_cutoutData', wx+0.05, y, wz+0.02, wx+0.95, y+1.0, wz+0.12, uv, uv, selfSky, selfBlk, 1.0, false);
+              if (bDir === 0) pushBox('_cutoutData', wx+0.05, y, wz+0.02, wx+0.95, y+1.0, wz+0.12, uv, uv, selfSky, selfBlk, 1.0, false);
+              else if (bDir === 2) pushBox('_cutoutData', wx+0.05, y, wz+0.88, wx+0.95, y+1.0, wz+0.98, uv, uv, selfSky, selfBlk, 1.0, false);
+              else if (bDir === 1) pushBox('_cutoutData', wx+0.88, y, wz+0.05, wx+0.98, y+1.0, wz+0.95, uv, uv, selfSky, selfBlk, 1.0, false);
+              else pushBox('_cutoutData', wx+0.02, y, wz+0.05, wx+0.12, y+1.0, wz+0.95, uv, uv, selfSky, selfBlk, 1.0, false);
+              continue;
+            }
+            if (b.shape === 'button') {
+              const orig = origins[b.top] || origins.stone;
+              const bh = (bMeta & 4) ? 0.08 : 0.16;
+              if (bDir === 0) pushSolidBox(wx+0.32, y+0.36, wz+0.0, wx+0.68, y+0.64, wz+bh, orig, orig, selfSky, selfBlk);
+              else if (bDir === 2) pushSolidBox(wx+0.32, y+0.36, wz+1-bh, wx+0.68, y+0.64, wz+1.0, orig, orig, selfSky, selfBlk);
+              else if (bDir === 1) pushSolidBox(wx+1-bh, y+0.36, wz+0.32, wx+1.0, y+0.64, wz+0.68, orig, orig, selfSky, selfBlk);
+              else pushSolidBox(wx+0.0, y+0.36, wz+0.32, wx+bh, y+0.64, wz+0.68, orig, orig, selfSky, selfBlk);
+              continue;
+            }
+            if (b.shape === 'sign') {
+              const orig = origins.planks;
+              pushSolidBox(wx+0.44, y, wz+0.44, wx+0.56, y+0.55, wz+0.56, orig, orig, selfSky, selfBlk);
+              if (bDir === 0 || bDir === 2) pushSolidBox(wx+0.08, y+0.52, wz+0.43, wx+0.92, y+0.96, wz+0.57, orig, orig, selfSky, selfBlk);
+              else pushSolidBox(wx+0.43, y+0.52, wz+0.08, wx+0.57, y+0.96, wz+0.92, orig, orig, selfSky, selfBlk);
+              continue;
+            }
+            if (b.shape === 'trapdoor') {
+              const uv = uvs.trapdoor || uvs.planks;
+              const isOpen = Boolean(bMeta & 4);
+              if (!isOpen) {
+                pushBox('_cutoutData', wx, y, wz, wx+1, y+0.18, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+              } else {
+                if (bDir === 0) pushBox('_cutoutData', wx, y, wz, wx+1, y+1, wz+0.18, uv, uv, selfSky, selfBlk, 1.0, false);
+                else if (bDir === 2) pushBox('_cutoutData', wx, y, wz+0.82, wx+1, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+                else if (bDir === 1) pushBox('_cutoutData', wx+0.82, y, wz, wx+1, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+                else pushBox('_cutoutData', wx, y, wz, wx+0.18, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+              }
               continue;
             }
             if (b.shape === 'anvil') {
@@ -1617,17 +1861,22 @@
             if (b.shape === 'stairs') {
               const orig = origins[b.top] || origins.cobble;
               pushSolidBox(wx, y, wz, wx+1, y+0.5, wz+1, orig, orig, selfSky, selfBlk);
-              pushSolidBox(wx, y+0.5, wz, wx+1, y+1.0, wz+0.5, orig, orig, selfSky, selfBlk);
+              if (bDir === 0) pushSolidBox(wx, y+0.5, wz+0.5, wx+1, y+1.0, wz+1.0, orig, orig, selfSky, selfBlk);
+              else if (bDir === 1) pushSolidBox(wx, y+0.5, wz, wx+0.5, y+1.0, wz+1, orig, orig, selfSky, selfBlk);
+              else if (bDir === 2) pushSolidBox(wx, y+0.5, wz, wx+1, y+1.0, wz+0.5, orig, orig, selfSky, selfBlk);
+              else pushSolidBox(wx+0.5, y+0.5, wz, wx+1.0, y+1.0, wz+1, orig, orig, selfSky, selfBlk);
               continue;
             }
             if (b.shape === 'door') {
               const uv = uvs.door || uvs.planks;
-              pushBox('_cutoutData', wx, y, wz+0.42, wx+1, y+1, wz+0.58, uv, uv, selfSky, selfBlk, 1.0, false);
+              if (bDir === 1 || bDir === 3) pushBox('_cutoutData', wx+0.42, y, wz, wx+0.58, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+              else pushBox('_cutoutData', wx, y, wz+0.42, wx+1, y+1, wz+0.58, uv, uv, selfSky, selfBlk, 1.0, false);
               continue;
             }
             if (b.shape === 'door_open') {
               const uv = uvs.door || uvs.planks;
-              pushBox('_cutoutData', wx+0.02, y, wz, wx+0.18, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
+              if (bDir === 1 || bDir === 3) pushBox('_cutoutData', wx, y, wz+0.02, wx+1, y+1, wz+0.18, uv, uv, selfSky, selfBlk, 1.0, false);
+              else pushBox('_cutoutData', wx+0.02, y, wz, wx+0.18, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
               continue;
             }
             if (b.shape === 'fence') {
@@ -1665,7 +1914,7 @@
 
             const emitSpecial = (nlx, ny, nlz, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade) => {
               const lByte = sampleLight(nlx, ny, nlz);
-              const isLeaf = b.id === 7 || b.id === 47;
+              const isLeaf = b.id === 7 || b.id === 47 || b.id === 88;
               const skyN = isLeaf ? Math.max(0.62, (lByte >>> 4) * inv15) : (lByte >>> 4) * inv15;
               const blkN = b.emissive ? 1.0 : Math.max(selfBlk, (lByte & 0xf) * inv15);
               if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
@@ -1673,12 +1922,17 @@
             };
 
             const topYPos = b.liquid ? y + 0.92 : y + 1;
+            const frontDir = b.directional ? bDir : -1;
+            const uvBk = uvs[(frontDir === 2 && b.front) ? b.front : b.side];
+            const uvFw = uvs[(frontDir === 0 && b.front) ? b.front : b.side];
+            const uvLf = uvs[(frontDir === 1 && b.front) ? b.front : b.side];
+            const uvRt = uvs[(frontDir === 3 && b.front) ? b.front : b.side];
             if (shouldDraw(b, upId)) emitSpecial(lx, y + 1, lz, wx,topYPos,wz+1, wx+1,topYPos,wz+1, wx+1,topYPos,wz, wx,topYPos,wz, uvs[b.top], shadeTop);
             if (shouldDraw(b, dnId)) emitSpecial(lx, y - 1, lz, wx,y,wz, wx+1,y,wz, wx+1,y,wz+1, wx,y,wz+1, uvs[b.bottom], shadeBot);
-            if (shouldDraw(b, bkId)) emitSpecial(lx, y, lz - 1, wx+1,y,wz, wx,y,wz, wx,topYPos,wz, wx+1,topYPos,wz, uvs[b.side], shadeNS);
-            if (shouldDraw(b, fwId)) emitSpecial(lx, y, lz + 1, wx,y,wz+1, wx+1,y,wz+1, wx+1,topYPos,wz+1, wx,topYPos,wz+1, uvs[b.side], shadeNS);
-            if (shouldDraw(b, lfId)) emitSpecial(lx - 1, y, lz, wx,y,wz, wx,y,wz+1, wx,topYPos,wz+1, wx,topYPos,wz, uvs[b.side], shadeEW);
-            if (shouldDraw(b, rtId)) emitSpecial(lx + 1, y, lz, wx+1,y,wz+1, wx+1,y,wz, wx+1,topYPos,wz, wx+1,topYPos,wz+1, uvs[b.side], shadeEW);
+            if (shouldDraw(b, bkId)) emitSpecial(lx, y, lz - 1, wx+1,y,wz, wx,y,wz, wx,topYPos,wz, wx+1,topYPos,wz, uvBk, shadeNS);
+            if (shouldDraw(b, fwId)) emitSpecial(lx, y, lz + 1, wx,y,wz+1, wx+1,y,wz+1, wx+1,topYPos,wz+1, wx,topYPos,wz+1, uvFw, shadeNS);
+            if (shouldDraw(b, lfId)) emitSpecial(lx - 1, y, lz, wx,y,wz, wx,y,wz+1, wx,topYPos,wz+1, wx,topYPos,wz, uvLf, shadeEW);
+            if (shouldDraw(b, rtId)) emitSpecial(lx + 1, y, lz, wx+1,y,wz+1, wx+1,y,wz, wx+1,topYPos,wz, wx+1,topYPos,wz+1, uvRt, shadeEW);
           }
         }
       }
@@ -1727,6 +1981,9 @@
     computeSkyColor(dayTime, dimension = 'overworld', weather = 'clear') {
       if (dimension === 'nether') {
         return { rgb: [0.24, 0.05, 0.05], skyMult: 0.45, starAlpha: 0 };
+      }
+      if (dimension === 'end') {
+        return { rgb: [0.05, 0.02, 0.09], skyMult: 0.72, starAlpha: 0.90 };
       }
       const t = ((dayTime % 24000) + 24000) % 24000;
       let d;
@@ -1818,6 +2075,34 @@
       gl.drawArrays(gl.TRIANGLES, 0, 36);
     }
 
+    _drawBlobShadow(vp, bp, world, x, y, z, radius = 0.45) {
+      if (!world) return;
+      const bx = Math.floor(x);
+      const bz = Math.floor(z);
+      const startY = Math.floor(y + 0.1);
+      let groundY = -999;
+      for (let sy = startY; sy >= Math.max(0, startY - 6); sy--) {
+        const id = world.getBlock(bx, sy, bz);
+        if (id && BLOCKS[id] && BLOCKS[id].solid) {
+          groundY = sy + 1;
+          break;
+        }
+      }
+      if (groundY < 0) return;
+      const heightDiff = y - groundY;
+      if (heightDiff < -0.2 || heightDiff > 6.0) return;
+      const alpha = Math.max(0.06, 0.34 * (1 - heightDiff / 6.5));
+      const scale = radius * (1.7 - Math.min(0.8, heightDiff * 0.12));
+      this._drawColorBox(vp, bp, x, groundY + 0.015, z, scale, 0.016, scale, 0, 0.04, 0.04, 0.06, alpha);
+    }
+
+    _armorColorRgb(itemId) {
+      if (!itemId) return null;
+      if (itemId === 140 || itemId === 147) return [0.58, 0.35, 0.20];
+      if (itemId === 144 || itemId === 150 || itemId === 151) return [0.28, 0.86, 0.84];
+      return [0.76, 0.78, 0.82];
+    }
+
     _drawArticulatedEntity(vp, bp, ent) {
       const c = ent.color || '#38bdf8';
       let r = parseInt(c.slice(1, 3), 16) / 255 || 0.3;
@@ -1831,6 +2116,39 @@
       const legSwing = Math.sin(ent.walkPhase || 0) * 0.14 * sc;
       const sinY = Math.sin(yaw);
       const cosY = Math.cos(yaw);
+
+      if (ent.model === 'ghast') {
+        const fy = ent.y + Math.sin((ent.walkPhase || 0) * 0.5) * 0.16;
+        this._drawColorBox(vp, bp, ent.x, fy, ent.z, 1.8, 1.8, 1.8, -yaw, r, g, b, 1.0);
+        this._drawColorBox(vp, bp, ent.x + cosY * 0.92 - sinY * 0.45, fy + 0.85, ent.z + sinY * 0.92 + cosY * 0.45, 0.1, 0.28, 0.28, -yaw, 0.15, 0.12, 0.14, 1.0);
+        this._drawColorBox(vp, bp, ent.x + cosY * 0.92 + sinY * 0.45, fy + 0.85, ent.z + sinY * 0.92 - cosY * 0.45, 0.1, 0.28, 0.28, -yaw, 0.15, 0.12, 0.14, 1.0);
+        for (let t = -1; t <= 1; t++) {
+          this._drawColorBox(vp, bp, ent.x - sinY * t * 0.55, fy - 0.75, ent.z + cosY * t * 0.55, 0.18, 0.75, 0.18, -yaw, r * 0.85, g * 0.85, b * 0.85, 1.0);
+        }
+        return;
+      }
+      if (ent.model === 'blaze') {
+        const fy = ent.y + 0.6 + Math.sin((ent.walkPhase || 0) * 1.4) * 0.12;
+        this._drawColorBox(vp, bp, ent.x, fy + 0.5, ent.z, 0.46, 0.48, 0.46, -yaw, 0.98, 0.80, 0.18, 1.0);
+        for (let k = 0; k < 4; k++) {
+          const ang = (ent.walkPhase || 0) * 1.6 + k * 1.57;
+          this._drawColorBox(vp, bp, ent.x + Math.cos(ang) * 0.48, fy - 0.1, ent.z + Math.sin(ang) * 0.48, 0.14, 0.72, 0.14, -ang, 0.92, 0.55, 0.08, 1.0);
+        }
+        return;
+      }
+      if (ent.model === 'dragon') {
+        const dy = -yaw;
+        const flap = Math.sin(ent.walkPhase || 0) * 0.55;
+        this._drawColorBox(vp, bp, ent.x, ent.y, ent.z, 2.8, 1.0, 1.1, dy, r, g, b, 1.0);
+        this._drawColorBox(vp, bp, ent.x + cosY * 1.8, ent.y + 0.35, ent.z + sinY * 1.8, 1.1, 0.75, 0.75, dy, r * 1.2, g * 1.2, b * 1.2, 1.0);
+        this._drawColorBox(vp, bp, ent.x - cosY * 2.1, ent.y + 0.15, ent.z - sinY * 2.1, 1.9, 0.45, 0.45, dy, r * 0.9, g * 0.9, b * 0.9, 1.0);
+        const wOffX = -sinY * 1.9, wOffZ = cosY * 1.9;
+        this._drawColorBox(vp, bp, ent.x + wOffX, ent.y + 0.4 + flap, ent.z + wOffZ, 1.4, 0.14, 2.4, dy, 0.25, 0.18, 0.32, 1.0);
+        this._drawColorBox(vp, bp, ent.x - wOffX, ent.y + 0.4 + flap, ent.z - wOffZ, 1.4, 0.14, 2.4, dy, 0.25, 0.18, 0.32, 1.0);
+        this._drawColorBox(vp, bp, ent.x + cosY * 2.25 - sinY * 0.2, ent.y + 0.75, ent.z + sinY * 2.25 + cosY * 0.2, 0.14, 0.14, 0.14, dy, 0.90, 0.28, 0.95, 1.0);
+        this._drawColorBox(vp, bp, ent.x + cosY * 2.25 + sinY * 0.2, ent.y + 0.75, ent.z + sinY * 2.25 - cosY * 0.2, 0.14, 0.14, 0.14, dy, 0.90, 0.28, 0.95, 1.0);
+        return;
+      }
 
       if (ent.model === 'quad') {
         if (ent.type === 'chicken') {
@@ -1852,11 +2170,12 @@
         const isPig = ent.type === 'pig';
         const isCow = ent.type === 'cow';
         const isSheep = ent.type === 'sheep';
+        const isHorse = ent.type === 'horse';
         const sitDrop = ((isWolf || isCat) && ent.sitting) ? 0.14 * sc : 0;
-        const bodyH = (isSpider ? 0.28 : (isCat ? 0.28 : (isWolf ? 0.38 : (isPig ? 0.44 : 0.52)))) * sc;
-        const legH = Math.max(0.12, ((isSpider ? 0.28 : (isCat ? 0.26 : (isWolf ? 0.34 : 0.42))) * sc) - sitDrop);
-        const bodyW = (isSpider ? 0.66 : (isCat ? 0.32 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54)))) * sc;
-        const bodyLen = (isSpider ? 0.86 : (isCat ? 0.66 : (isWolf ? 0.78 : 0.92))) * sc;
+        const bodyH = (isHorse ? 0.56 : (isSpider ? 0.28 : (isCat ? 0.28 : (isWolf ? 0.38 : (isPig ? 0.44 : 0.52))))) * sc;
+        const legH = Math.max(0.12, ((isHorse ? 0.68 : (isSpider ? 0.28 : (isCat ? 0.26 : (isWolf ? 0.34 : 0.42)))) * sc) - sitDrop);
+        const bodyW = (isHorse ? 0.54 : (isSpider ? 0.66 : (isCat ? 0.32 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54))))) * sc;
+        const bodyLen = (isHorse ? 1.24 : (isSpider ? 0.86 : (isCat ? 0.66 : (isWolf ? 0.78 : 0.92)))) * sc;
 
         // Torso (note yaw faces +cosY/+sinY; local Z is length along cosY/sinY if rotated around Y:
         //Wait: _drawColorBox uses x'=cx*c + sz*s, z'= -cx*s + sz*c, so local +X points toward (cos(yaw), -sin(yaw))!
@@ -1866,6 +2185,15 @@
 
         if (isCow && ent.hurtTimer <= 0) {
           this._drawColorBox(vp, bp, ent.x + cosY * 0.08 * sc, ent.y + legH + bodyH - 0.06 * sc, ent.z + sinY * 0.08 * sc, 0.38 * sc, 0.10 * sc, 0.44 * sc, drawY, 0.92, 0.92, 0.92, 1.0);
+        }
+        if (isHorse) {
+          // Neck + mane + saddle if saddled
+          const nx = ent.x + cosY * (bodyLen * 0.42), nz = ent.z + sinY * (bodyLen * 0.42);
+          this._drawColorBox(vp, bp, nx, ent.y + legH + bodyH * 0.55, nz, 0.30 * sc, 0.44 * sc, 0.28 * sc, drawY, r * 0.9, g * 0.9, b * 0.9, 1.0);
+          this._drawColorBox(vp, bp, ent.x - cosY * (bodyLen * 0.55), ent.y + legH + 0.12 * sc, ent.z - sinY * (bodyLen * 0.55), 0.24 * sc, 0.36 * sc, 0.10 * sc, drawY, 0.18, 0.14, 0.12, 1.0);
+          if (ent.saddled) {
+            this._drawColorBox(vp, bp, ent.x, ent.y + legH + bodyH - 0.03 * sc, ent.z, 0.48 * sc, 0.08 * sc, bodyW + 0.05 * sc, drawY, 0.55, 0.27, 0.10, 1.0);
+          }
         }
         if (isWolf || isCat) {
           // Tail & collar
@@ -1880,14 +2208,14 @@
         }
 
         // Head
-        const hx = ent.x + cosY * (bodyLen * 0.54);
-        const hz = ent.z + sinY * (bodyLen * 0.54);
-        const headY = ent.y + legH + (isSpider ? 0.02 : (isCat ? 0.10 : 0.14)) * sc;
+        const hx = ent.x + cosY * (bodyLen * (isHorse ? 0.48 : 0.54));
+        const hz = ent.z + sinY * (bodyLen * (isHorse ? 0.48 : 0.54));
+        const headY = ent.y + legH + (isHorse ? bodyH + 0.24 : (isSpider ? 0.02 : (isCat ? 0.10 : 0.14))) * sc;
         const hr = (isSheep && ent.hurtTimer <= 0) ? 0.88 : r * 0.92;
         const hg = (isSheep && ent.hurtTimer <= 0) ? 0.76 : g * 0.92;
         const hb = (isSheep && ent.hurtTimer <= 0) ? 0.62 : b * 0.92;
         const hSize = (isCat ? 0.30 : (isWolf ? 0.36 : 0.42)) * sc;
-        this._drawColorBox(vp, bp, hx, headY, hz, hSize, hSize, hSize, drawY, hr, hg, hb, 1.0);
+        this._drawColorBox(vp, bp, hx, headY, hz, isHorse ? 0.56 * sc : hSize, hSize, isHorse ? 0.32 * sc : hSize, drawY, hr, hg, hb, 1.0);
 
         // Eyes & Snout / Ears
         const sx = hx + cosY * (hSize * 0.48);
@@ -1925,13 +2253,17 @@
       } else {
         // Humanoid (Remote Player, Zombie, Skeleton, Creeper, Villager)
         const isCreeper = ent.type === 'creeper';
-        const isSkeleton = ent.type === 'skeleton';
+        const isSkeleton = ent.type === 'skeleton' || ent.type === 'wither_skeleton';
+        const isWither = ent.type === 'wither_skeleton';
+        const isEnderman = ent.type === 'enderman';
+        const isPiglin = ent.type === 'piglin';
         const isZombie = ent.type === 'zombie';
         const isVillager = ent.type === 'villager';
         const drawY = -yaw;
+        const hScale = isEnderman ? 1.38 : (isWither ? 1.15 : 1.0);
         const lxOff = -sinY * 0.14;
         const lzOff = cosY * 0.14;
-        const limbW = isSkeleton ? 0.14 : 0.24;
+        const limbW = (isSkeleton || isEnderman) ? 0.14 : 0.24;
 
         // Legs (Creeper has 4 compact feet)
         if (isCreeper) {
@@ -1948,33 +2280,76 @@
           this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.8, ent.y + 1.46, ent.z + sinY * 0.21 - lzOff * 0.8, 0.06, 0.10, 0.10, drawY, 0.08, 0.08, 0.08, 1.0);
           this._drawColorBox(vp, bp, ent.x + cosY * 0.21, ent.y + 1.29, ent.z + sinY * 0.21, 0.06, 0.12, 0.16, drawY, 0.08, 0.08, 0.08, 1.0);
         } else {
+          // Humanoid (Remote Player, Local F5 Avatar, Zombie, Skeleton, Creeper, Villager)
+          const isPlayer = !ent.type && (ent.kind === 'player' || !ent.kind);
+          const skinPal = isPlayer
+            ? ((ent.skinId === 'custom' && this._customSkinPalette) ? this._customSkinPalette : (SKIN_PRESETS[ent.skinId] || null))
+            : null;
+          const hurt = ent.hurtTimer > 0;
+          const legCol = hurt ? [0.98, 0.28, 0.28] : (skinPal ? skinPal.pants : [r * 0.65, g * 0.65, b * 0.78]);
+          const shirtCol = hurt ? [0.98, 0.28, 0.28] : (skinPal ? skinPal.shirt : [r, g, b]);
+          const headCol = hurt ? [0.98, 0.28, 0.28] : (skinPal ? skinPal.skin : null);
+          const armCol = isZombie && !hurt ? [0.32, 0.66, 0.34] : (skinPal ? skinPal.skin : [r * 0.9, g * 0.9, b * 0.9]);
+
           // Legs
-          this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 + legSwing, limbW, drawY, r * 0.65, g * 0.65, b * 0.78, 1.0);
-          this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 - legSwing, limbW, drawY, r * 0.65, g * 0.65, b * 0.78, 1.0);
+          this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 * hScale + legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
+          this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 * hScale - legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
           // Torso
-          this._drawColorBox(vp, bp, ent.x, ent.y + 0.68, ent.z, isSkeleton ? 0.22 : 0.28, 0.66, 0.50, drawY, r, g, b, 1.0);
-          if (isVillager && ent.hurtTimer <= 0) {
+          this._drawColorBox(vp, bp, ent.x, ent.y + 0.68 * hScale, ent.z, isSkeleton ? 0.22 : 0.28, 0.66 * hScale, 0.50, drawY, shirtCol[0], shirtCol[1], shirtCol[2], 1.0);
+          if (isVillager && !hurt) {
             this._drawColorBox(vp, bp, ent.x + cosY * 0.14, ent.y + 0.90, ent.z + sinY * 0.14, 0.08, 0.14, 0.14, drawY, 0.12, 0.76, 0.45, 1.0);
+          }
+          if (isPiglin && !hurt) {
+            this._drawColorBox(vp, bp, ent.x, ent.y + 0.70, ent.z, 0.30, 0.12, 0.52, drawY, 0.92, 0.78, 0.18, 1.0);
           }
           // Arms
           const armXOff = -sinY * 0.36;
           const armZOff = cosY * 0.36;
           const armFwd = (isZombie || isSkeleton) ? 0.22 : 0;
-          const ar = isZombie && ent.hurtTimer <= 0 ? 0.32 : r * 0.9;
-          const ag = isZombie && ent.hurtTimer <= 0 ? 0.66 : g * 0.9;
-          const ab = isZombie && ent.hurtTimer <= 0 ? 0.34 : b * 0.9;
-          this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
-          this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72), ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60, limbW, drawY, ar, ag, ab, 1.0);
-          // Head & eyes
-          const hr = ent.hurtTimer > 0 ? 0.98 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : (isVillager ? 0.84 : 0.88)));
-          const hg = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : (isVillager ? 0.64 : 0.72)));
-          const hb = ent.hurtTimer > 0 ? 0.28 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : (isVillager ? 0.50 : 0.56)));
-          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34, ent.z, 0.44, isVillager ? 0.50 : 0.44, 0.44, drawY, hr, hg, hb, 1.0);
+          this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
+          this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
+          // Head, hair & eyes
+          const hr = hurt ? 0.98 : (headCol ? headCol[0] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : (isPiglin ? 0.90 : (isVillager ? 0.84 : 0.88)))))));
+          const hg = hurt ? 0.28 : (headCol ? headCol[1] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : (isPiglin ? 0.62 : (isVillager ? 0.64 : 0.72)))))));
+          const hb = hurt ? 0.28 : (headCol ? headCol[2] : (isEnderman ? 0.16 : (isWither ? 0.20 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : (isPiglin ? 0.56 : (isVillager ? 0.50 : 0.56)))))));
+          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34 * hScale, ent.z, 0.44, isVillager ? 0.50 : 0.44, 0.44, drawY, hr, hg, hb, 1.0);
+          if (skinPal && !hurt) {
+            this._drawColorBox(vp, bp, ent.x, ent.y + 1.66 * hScale, ent.z, 0.46, 0.14, 0.46, drawY, skinPal.hair[0], skinPal.hair[1], skinPal.hair[2], 1.0);
+          }
           if (isVillager) {
             this._drawColorBox(vp, bp, ent.x + cosY * 0.24, ent.y + 1.34, ent.z + sinY * 0.24, 0.12, 0.18, 0.12, drawY, hr * 0.9, hg * 0.9, hb * 0.9, 1.0);
           }
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.54, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, 0.1, 0.1, 0.12, 1.0);
+          const er = isEnderman ? 0.88 : 0.1, eg = isEnderman ? 0.22 : 0.1, eb = isEnderman ? 0.95 : 0.12;
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
+          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
+
+          // Armor, Held Item & Offhand Shield Overlays for Players
+          const armor = ent.armorIds;
+          if (armor && !hurt) {
+            const hc = this._armorColorRgb(armor[0]);
+            if (hc) this._drawColorBox(vp, bp, ent.x, ent.y + 1.54 * hScale, ent.z, 0.48, 0.26, 0.48, drawY, hc[0], hc[1], hc[2], 1.0);
+            const cc = this._armorColorRgb(armor[1]);
+            if (cc) this._drawColorBox(vp, bp, ent.x, ent.y + 0.72 * hScale, ent.z, 0.32, 0.62 * hScale, 0.54, drawY, cc[0], cc[1], cc[2], 1.0);
+            const lc = this._armorColorRgb(armor[2]);
+            if (lc) {
+              this._drawColorBox(vp, bp, ent.x + lxOff, ent.y + 0.32, ent.z + lzOff, 0.27, 0.38, 0.27, drawY, lc[0], lc[1], lc[2], 1.0);
+              this._drawColorBox(vp, bp, ent.x - lxOff, ent.y + 0.32, ent.z - lzOff, 0.27, 0.38, 0.27, drawY, lc[0], lc[1], lc[2], 1.0);
+            }
+            const fc = this._armorColorRgb(armor[3]);
+            if (fc) {
+              this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, 0.28, 0.22, 0.28, drawY, fc[0], fc[1], fc[2], 1.0);
+              this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, 0.28, 0.22, 0.28, drawY, fc[0], fc[1], fc[2], 1.0);
+            }
+          }
+          if (ent.heldId > 0) {
+            const isBlock = ent.heldId < 100;
+            const hCol = isBlock ? [0.76, 0.64, 0.42] : (ITEMS[ent.heldId]?.tier >= 4 ? [0.30, 0.90, 0.88] : [0.84, 0.86, 0.90]);
+            this._drawColorBox(vp, bp, ent.x - armXOff + cosY * 0.26, ent.y + 0.78 * hScale, ent.z - armZOff + sinY * 0.26, isBlock ? 0.24 : 0.42, isBlock ? 0.24 : 0.10, isBlock ? 0.24 : 0.10, drawY, hCol[0], hCol[1], hCol[2], 1.0);
+          }
+          if (ent.offhandId === 152) {
+            const blkOff = ent.blocking ? 0.26 : 0.08;
+            this._drawColorBox(vp, bp, ent.x + armXOff + cosY * blkOff, ent.y + 0.84 * hScale, ent.z + armZOff + sinY * blkOff, 0.08, 0.44, 0.30, drawY, 0.62, 0.42, 0.22, 1.0);
+          }
         }
       }
     }
@@ -1986,9 +2361,11 @@
       const vmProj = fillPerspectiveMat4(this._vmProjMat, (56 * Math.PI) / 180, aspect, 0.05, 8);
       const bob = Math.sin(handState.walkBob || 0) * ((handState.moveSpeed || 0) > 0.2 ? 0.032 : 0);
       const sw = Math.sin((handState.swing || 0) * Math.PI);
-      const hx = 0.46 - sw * 0.22;
-      const hy = -0.36 + bob - sw * 0.14;
-      const hz = -0.78 - sw * 0.20;
+      const bowPull = handState.bowCharge || 0;
+      const bowVib = bowPull >= 0.95 ? (Math.sin(performance.now() * 0.08) * 0.008) : 0;
+      const hx = 0.46 - sw * 0.22 - bowPull * 0.05 + bowVib;
+      const hy = -0.36 + bob - sw * 0.14 + bowPull * 0.06;
+      const hz = -0.78 - sw * 0.20 + bowPull * 0.18;
       const heldId = handState.heldId || 0;
 
       gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -2043,8 +2420,11 @@
             const headW = def.tool === 'pickaxe' ? 0.28 : (def.tool === 'sword' ? 0.08 : 0.16);
             const headH = def.tool === 'sword' ? 0.34 : 0.10;
             this._drawColorBox(vmProj, bp, hx - sw * 0.04, hy + 0.18, hz - 0.02, headW, headH, 0.06, yaw, tc[0], tc[1], tc[2], 1.0);
+          } else if (heldId === 134) {
+            this._drawColorBox(vmProj, bp, hx, hy - 0.04, hz, 0.07, 0.42, 0.07, yaw - bowPull * 0.22, 0.58, 0.38, 0.20, 1.0);
+            this._drawColorBox(vmProj, bp, hx + 0.02, hy + 0.06, hz - 0.14 + bowPull * 0.12, 0.04, 0.04, 0.34, yaw, 0.88, 0.88, 0.82, 1.0);
           } else {
-            const c = def?.food ? [0.86, 0.30, 0.25] : (heldId === 134 ? [0.58, 0.38, 0.20] : tc);
+            const c = def?.food ? [0.86, 0.30, 0.25] : tc;
             this._drawColorBox(vmProj, bp, hx, hy, hz, 0.18, 0.22, 0.08, yaw, c[0], c[1], c[2], 1.0);
           }
         }
@@ -2055,17 +2435,19 @@
       // Offhand Shield 3D model
       if (handState.offhandId === 152) {
         const bp = this.boxLoc;
-        const bx = handState.blocking ? -0.22 : -0.52;
-        const by = handState.blocking ? -0.14 : -0.34 + bob;
-        const bz = handState.blocking ? -0.56 : -0.76;
+        const coolOff = (handState.shieldCooldown || 0) * 0.22;
+        const blk = handState.blocking && !(handState.shieldCooldown > 0.05);
+        const bx = blk ? -0.22 : -0.52;
+        const by = (blk ? -0.14 : -0.34 + bob) - coolOff;
+        const bz = blk ? -0.56 : -0.76;
         gl.useProgram(bp.prog);
         gl.enableVertexAttribArray(bp.aPos);
         if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
         gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
         if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
-        this._drawColorBox(vmProj, bp, bx, by, bz, 0.24, 0.36, 0.05, handState.blocking ? 0.08 : 0.32, 0.62, 0.42, 0.22, 1.0);
-        this._drawColorBox(vmProj, bp, bx, by + 0.14, bz + 0.02, 0.09, 0.10, 0.05, handState.blocking ? 0.08 : 0.32, 0.85, 0.88, 0.92, 1.0);
+        this._drawColorBox(vmProj, bp, bx, by, bz, 0.24, 0.36, 0.05, blk ? 0.08 : 0.32, 0.62, 0.42, 0.22, 1.0);
+        this._drawColorBox(vmProj, bp, bx, by + 0.14, bz + 0.02, 0.09, 0.10, 0.05, blk ? 0.08 : 0.32, 0.85, 0.88, 0.92, 1.0);
         gl.disableVertexAttribArray(bp.aPos);
         if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
       }
@@ -2084,6 +2466,7 @@
       this._lastWeatherTs = nowMs;
 
       const sky = this.computeSkyColor(world.dayTime, world.dimension, world.weather || 'clear');
+      if (handState?.nightVision) sky.skyMult = Math.max(sky.skyMult, 1.0);
       gl.clearColor(sky.rgb[0], sky.rgb[1], sky.rgb[2], 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
@@ -2092,12 +2475,39 @@
       const dir = player.getLookDir();
       const eyeY = player.y + player.eyeHeight + (Math.sin(player.walkBobPhase || 0) * (player.moveSpeedNow > 0.2 ? 0.035 : 0));
       const farPlane = Math.max(96, renderDist * 16 + 32);
+      const camMode = handState?.cameraMode | 0;
+      let camX = player.x;
+      let camY = eyeY;
+      let camZ = player.z;
+      let lookX = player.x + dir.x;
+      let lookY = eyeY + dir.y;
+      let lookZ = player.z + dir.z;
+      if (camMode === 1 || camMode === 2) {
+        const sign = camMode === 1 ? -1 : 1;
+        const rdx = dir.x * sign;
+        const rdy = dir.y * sign + 0.15;
+        const rdz = dir.z * sign;
+        let pullDist = 3.5;
+        if (typeof world.raycast === 'function') {
+          const rHit = world.raycast(player.x, eyeY, player.z, rdx, rdy, rdz, 3.6, false);
+          if (rHit && rHit.hit) {
+            const hd = Math.hypot((rHit.x + 0.5) - player.x, (rHit.y + 0.5) - eyeY, (rHit.z + 0.5) - player.z);
+            pullDist = Math.max(0.65, hd - 0.45);
+          }
+        }
+        camX = player.x + rdx * pullDist;
+        camY = eyeY + rdy * pullDist;
+        camZ = player.z + rdz * pullDist;
+        lookX = player.x;
+        lookY = eyeY - 0.15;
+        lookZ = player.z;
+      }
       fillPerspectiveMat4(this._projMat, (this.fov * Math.PI) / 180, w / Math.max(1, h), 0.08, farPlane);
-      fillLookAtMat4(this._viewMat, player.x, eyeY, player.z, player.x + dir.x, eyeY + dir.y, player.z + dir.z, player.hurtTilt || 0);
+      fillLookAtMat4(this._viewMat, camX, camY, camZ, lookX, lookY, lookZ, player.hurtTilt || 0);
       const vp = mulMat4(this._projMat, this._viewMat, this._vpMat);
       this._extractFrustum(vp);
 
-      // Stars, Sun, Moon & Drifting Clouds sky pass (Overworld only)
+      // Stars, Sun, Moon & Drifting Clouds sky pass
       const bp = this.boxLoc;
       if (world.dimension !== 'nether') {
         gl.useProgram(bp.prog);
@@ -2123,37 +2533,39 @@
           gl.disable(gl.BLEND);
         }
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
-        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
-        if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
-        const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
-        const skyDist = Math.max(60, farPlane * 0.72);
-        const sunX = player.x + Math.cos(orbit) * skyDist;
-        const sunY = eyeY + Math.sin(orbit) * skyDist;
-        this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 7.5, 0, 1.0, 0.94, 0.65, 1.0);
-        const moonX = player.x - Math.cos(orbit) * skyDist;
-        const moonY = eyeY - Math.sin(orbit) * skyDist;
-        this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 5.5, 0, 0.85, 0.90, 1.0, 1.0);
-
-        if (this.clouds) {
-          gl.depthMask(true);
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          gl.bindBuffer(gl.ARRAY_BUFFER, this.cloudsVbo);
+        if (world.dimension === 'overworld') {
+          gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
           gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
           if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
-          const m = this._modelMat;
-          m.fill(0);
-          m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
-          m[12] = Math.round(player.x / 96) * 96 - ((timeSec * 1.6) % 96);
-          m[13] = 92;
-          m[14] = Math.round(player.z / 96) * 96;
-          mulMat4(vp, m, this._mvpMat);
-          gl.uniformMatrix4fv(bp.uMvp, false, this._mvpMat);
-          const cr = Math.min(1.0, 0.35 + sky.skyMult * 0.68);
-          gl.uniform4f(bp.uColor, cr, cr, Math.min(1.0, cr + 0.03), 0.78);
-          gl.drawArrays(gl.TRIANGLES, 0, this.cloudsCount);
-          gl.disable(gl.BLEND);
+          const orbit = (((world.dayTime % 24000) + 24000) % 24000) / 24000 * 6.28318;
+          const skyDist = Math.max(60, farPlane * 0.72);
+          const sunX = player.x + Math.cos(orbit) * skyDist;
+          const sunY = eyeY + Math.sin(orbit) * skyDist;
+          this._drawColorBox(vp, bp, sunX, sunY, player.z, 7.5, 7.5, 7.5, 0, 1.0, 0.94, 0.65, 1.0);
+          const moonX = player.x - Math.cos(orbit) * skyDist;
+          const moonY = eyeY - Math.sin(orbit) * skyDist;
+          this._drawColorBox(vp, bp, moonX, moonY, player.z, 5.5, 5.5, 5.5, 0, 0.85, 0.90, 1.0, 1.0);
+
+          if (this.clouds) {
+            gl.depthMask(true);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+            gl.bindBuffer(gl.ARRAY_BUFFER, this.cloudsVbo);
+            gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+            if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
+            const m = this._modelMat;
+            m.fill(0);
+            m[0] = 1; m[5] = 1; m[10] = 1; m[15] = 1;
+            m[12] = Math.round(player.x / 96) * 96 - ((timeSec * 1.6) % 96);
+            m[13] = 92;
+            m[14] = Math.round(player.z / 96) * 96;
+            mulMat4(vp, m, this._mvpMat);
+            gl.uniformMatrix4fv(bp.uMvp, false, this._mvpMat);
+            const cr = Math.min(1.0, 0.35 + sky.skyMult * 0.68);
+            gl.uniform4f(bp.uColor, cr, cr, Math.min(1.0, cr + 0.03), 0.78);
+            gl.drawArrays(gl.TRIANGLES, 0, this.cloudsCount);
+            gl.disable(gl.BLEND);
+          }
         }
 
         gl.depthMask(true);
@@ -2302,6 +2714,47 @@
         }
       }
 
+      if (camMode !== 0) {
+        const av = this._localAvatar;
+        av.x = player.x;
+        av.y = player.y;
+        av.z = player.z;
+        av.yaw = ((player.yaw || 0) - 90) * Math.PI / 180;
+        av.pitch = player.pitch || 0;
+        av.walkPhase = player.walkBobPhase || 0;
+        av.hurtTimer = player.hurtTimer || 0;
+        av.skinId = handState?.skinId || 'classic';
+        av.armorIds = handState?.armorIds || null;
+        av.heldId = handState?.heldId || 0;
+        av.offhandId = handState?.offhandId || 0;
+        av.blocking = Boolean(handState?.blocking);
+        this._drawArticulatedEntity(vp, bp, av);
+      }
+
+      if (this.blobShadows) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        if (camMode !== 0) {
+          this._drawBlobShadow(vp, bp, world, player.x, player.y, player.z, 0.42);
+        }
+        if (remotePlayers && remotePlayers.size > 0) {
+          for (const rp of remotePlayers.values()) {
+            if (rp.kind !== 'item') this._drawBlobShadow(vp, bp, world, rp.x, rp.y, rp.z, 0.42);
+          }
+        }
+        if (mobsList && mobsList.length > 0) {
+          for (let i = 0; i < mobsList.length; i++) {
+            const m = mobsList[i];
+            if (m.dead) continue;
+            const rad = m.type === 'ender_dragon' ? 1.6 : (m.type === 'ghast' ? 0.9 : (m.type === 'horse' ? 0.65 : 0.42));
+            this._drawBlobShadow(vp, bp, world, m.x, m.y, m.z, rad);
+          }
+        }
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+
       if (dropsList && dropsList.length > 0) {
         for (let i = 0; i < dropsList.length; i++) {
           const d = dropsList[i];
@@ -2356,10 +2809,22 @@
         }
       }
 
-      // Player Boat hull under feet when riding Oak Boat
+      // Player Boat / Minecart / Horse mount under feet
       if (handState?.inBoat) {
         const by = -((player.yaw || 0) * Math.PI) / 180;
         this._drawColorBox(vp, bp, player.x, player.y - 0.15, player.z, 0.95, 0.28, 1.45, by, 0.64, 0.44, 0.24, 1.0);
+      } else if (handState?.inMinecart) {
+        const by = -((player.yaw || 0) * Math.PI) / 180;
+        this._drawColorBox(vp, bp, player.x, player.y - 0.05, player.z, 0.92, 0.48, 1.15, by, 0.42, 0.46, 0.52, 1.0);
+      } else if (handState?.ridingHorse) {
+        const by = -((player.yaw || 0) * Math.PI) / 180;
+        this._drawColorBox(vp, bp, player.x, player.y - 0.58, player.z, 0.54, 0.52, 1.24, by, 0.61, 0.40, 0.23, 1.0);
+      }
+
+      // Fishing Bobber
+      if (handState?.bobber) {
+        const fb = handState.bobber;
+        this._drawColorBox(vp, bp, fb.x, fb.y, fb.z, 0.16, 0.18, 0.16, 0, fb.bite ? 0.98 : 0.92, fb.bite ? 0.92 : 0.22, 0.22, 1.0);
       }
 
       // Primed TNT blinking entities
@@ -2403,7 +2868,7 @@
       }
 
       if (mineState && mineState.progress > 0) {
-        const stage = Math.max(0, Math.min(7, Math.floor(mineState.progress * 8)));
+        const stage = Math.max(0, Math.min(9, Math.floor(mineState.progress * 10)));
         const il = this.itemLoc;
         const model = this._modelMat;
         model.fill(0);
@@ -2427,7 +2892,7 @@
         gl.uniform1i(il.uAtlas, 0);
         gl.uniform1f(il.uShade, 1.0);
         gl.uniformMatrix4fv(il.uMvp, false, mvp);
-        gl.uniform4f(il.uUvRect, stage / 8, 0, (stage + 1) / 8, 1);
+        gl.uniform4f(il.uUvRect, stage / 10, 0, (stage + 1) / 10, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 36);
         gl.disableVertexAttribArray(il.aPos);
         gl.disableVertexAttribArray(il.aUv);
@@ -2439,11 +2904,12 @@
         if (bp.aShade >= 0) gl.disableVertexAttribArray(bp.aShade);
       }
 
-      if (handState) {
+      if (handState && camMode === 0) {
         this._drawHeldViewmodel(w, h, handState, sky.skyMult);
       }
     }
   }
 
-  global.NarraEngine = { VoxelRenderer };
+  global.NARRA_SKIN_PRESETS = SKIN_PRESETS;
+  global.NarraEngine = { VoxelRenderer, SKIN_PRESETS };
 })(typeof window !== 'undefined' ? window : globalThis);
