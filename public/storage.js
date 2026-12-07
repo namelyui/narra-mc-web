@@ -278,6 +278,7 @@
     const user = await requireUser();
     const w = await withStore('worlds', 'readonly', (s) => txReq(s, (st) => st.get(id)));
     if (!w || w.ownerId !== user.id) throw new Error('World not found');
+    if (typeof patch.name === 'string' && patch.name.trim()) w.name = patch.name.trim().slice(0, 32);
     if (typeof patch.dayTime === 'number') w.dayTime = patch.dayTime;
     if (patch.player) w.player = patch.player;
     if (patch.edits) {

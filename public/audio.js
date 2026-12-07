@@ -414,6 +414,85 @@
     playBurst({ freq: 135, dur: 0.09, vol: 0.12, type: 'triangle', useNoise: true, jitter: 0.05 });
   }
 
+  function playThunder() {
+    const ac = ensureCtx();
+    if (!ac) return;
+    try {
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(92, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 1.35);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(320, now);
+      lp.frequency.exponentialRampToValueAtTime(95, now + 1.35);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.24, now + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+      osc.connect(lp); lp.connect(g); g.connect(ac.destination);
+      osc.start(now); osc.stop(now + 1.42);
+      if (noiseBuf) {
+        const ns = ac.createBufferSource();
+        ns.buffer = noiseBuf;
+        ns.loop = true;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.18, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        ns.connect(lp); ns.start(now); ns.stop(now + 1.22);
+      }
+    } catch {}
+  }
+
+  function playCrit() {
+    playBurst({ freq: 620, dur: 0.08, vol: 0.14, type: 'sawtooth', useNoise: true, jitter: 0.05 });
+    setTimeout(() => playBurst({ freq: 920, dur: 0.06, vol: 0.09, type: 'triangle', useNoise: false, jitter: 0.02 }), 28);
+  }
+
+  function playFirework() {
+    playBurst({ freq: 520, dur: 0.14, vol: 0.08, type: 'sine', useNoise: true, jitter: 0.06 });
+    setTimeout(() => playBurst({ freq: 180, dur: 0.12, vol: 0.14, type: 'triangle', useNoise: true, jitter: 0.1 }), 130);
+  }
+
+  function playBeacon() {
+    [261.63, 392.00, 523.25].forEach((f, idx) => {
+      setTimeout(() => playBurst({ freq: f, dur: 0.24, vol: 0.07, type: 'sine', useNoise: false, jitter: 0 }), idx * 60);
+    });
+  }
+
+  function playShulker() {
+    playBurst({ freq: 480, dur: 0.07, vol: 0.11, type: 'square', useNoise: false, jitter: 0.08 });
+  }
+
+  function playWither() {
+    playBurst({ freq: 95, dur: 0.32, vol: 0.16, type: 'sawtooth', useNoise: true, jitter: 0.06 });
+    setTimeout(() => playBurst({ freq: 128, dur: 0.28, vol: 0.12, type: 'square', useNoise: false, jitter: 0.04 }), 70);
+  }
+
+  let discTimer = null;
+  let discStep = 0;
+  const DISC_PATTERNS = {
+    320: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 349.23],
+    321: [220.00, 261.63, 329.63, 293.66, 392.00, 440.00, 392.00, 329.63],
+    322: [146.83, 174.61, 220.00, 207.65, 261.63, 220.00, 174.61, 164.81]
+  };
+  function stopMusicDisc() {
+    if (discTimer) { clearInterval(discTimer); discTimer = null; }
+  }
+  function playMusicDisc(discId) {
+    stopMusicDisc();
+    const seq = DISC_PATTERNS[discId] || DISC_PATTERNS[320];
+    discStep = 0;
+    const type = discId === 320 ? 'square' : (discId === 321 ? 'triangle' : 'sawtooth');
+    discTimer = setInterval(() => {
+      if (!enabled) return;
+      const f = seq[discStep % seq.length];
+      discStep++;
+      playBurst({ freq: f, dur: 0.22, vol: 0.055, type, useNoise: false, jitter: 0 });
+    }, 260);
+  }
+
   global.NarraAudio = {
     setEnabled,
     isEnabled,
@@ -448,6 +527,14 @@
     playDragon,
     playPotion,
     playFishingSplash,
-    playPiston
+    playPiston,
+    playThunder,
+    playCrit,
+    playFirework,
+    playBeacon,
+    playShulker,
+    playWither,
+    playMusicDisc,
+    stopMusicDisc
   };
 })(typeof window !== 'undefined' ? window : globalThis);

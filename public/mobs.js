@@ -23,7 +23,9 @@
     piglin:   { id: 'piglin',   name: 'Piglin',   hostile: false, hp: 16, dmg: 5, speed: 3.0, w: 0.65, h: 1.85, color: '#e19d8d', model: 'human', drops: [172] },
     wither_skeleton: { id: 'wither_skeleton', name: 'Wither Skeleton', hostile: true, hp: 24, dmg: 6, speed: 2.8, w: 0.65, h: 2.1, color: '#1f2937', model: 'human', drops: [102, 139] },
     enderman: { id: 'enderman', name: 'Enderman', hostile: false, hp: 36, dmg: 6, speed: 3.6, w: 0.65, h: 2.6, color: '#171722', model: 'human', drops: [178] },
-    ender_dragon: { id: 'ender_dragon', name: 'Ender Dragon', hostile: true, flying: true, boss: true, hp: 200, dmg: 8, speed: 8.5, w: 3.2, h: 2.2, color: '#1e1b29', model: 'dragon', drops: [97] }
+    ender_dragon: { id: 'ender_dragon', name: 'Ender Dragon', hostile: true, flying: true, boss: true, hp: 200, dmg: 8, speed: 8.5, w: 3.2, h: 2.2, color: '#1e1b29', model: 'dragon', drops: [97] },
+    wither:   { id: 'wither',   name: 'Wither',   hostile: true,  flying: true, boss: true, hp: 300, dmg: 8, speed: 4.5, w: 1.6, h: 2.8, color: '#1b1d24', model: 'wither', drops: [313] },
+    shulker:  { id: 'shulker',  name: 'Shulker',  hostile: true,  stationary: true, hp: 30, dmg: 4, speed: 0, w: 0.95, h: 1.0, color: '#9c6aad', model: 'shulker', drops: [312] }
   };
 
   class MobManager {
@@ -256,7 +258,12 @@
         return;
       }
       if (world.dimension === 'end') {
-        if (world.getBlock(sx, spawnY - 1, sz) === 93) {
+        const belowEnd = world.getBlock(sx, spawnY - 1, sz);
+        if (belowEnd === 204) {
+          let sc = 0;
+          for (let j = 0; j < this.list.length; j++) if (this.list[j].type === 'shulker') sc++;
+          if (sc < 4) this.spawnMob('shulker', sx + 0.5, spawnY, sz + 0.5);
+        } else if (belowEnd === 93) {
           this.spawnMob('enderman', sx + 0.5, spawnY, sz + 0.5);
         }
         return;
@@ -455,6 +462,34 @@
             }
             continue;
           }
+          if (m.type === 'wither') {
+            m.walkPhase += dt * 4.2;
+            const orbit = (m.aiTimer = (m.aiTimer || 0) + dt * 0.9);
+            const tx = player.x + Math.cos(orbit) * 7.5;
+            const tz = player.z + Math.sin(orbit) * 7.5;
+            const ty = player.y + 4.8 + Math.sin(orbit * 2.0) * 1.1;
+            m.x += Math.max(-m.speed * dt, Math.min(m.speed * dt, tx - m.x));
+            m.z += Math.max(-m.speed * dt, Math.min(m.speed * dt, tz - m.z));
+            m.y += Math.max(-3.5 * dt, Math.min(3.5 * dt, ty - m.y));
+            m.targetYaw = Math.atan2(dzp, dxp);
+            if (gameMode === 'survival' && d2 < 900 && m.attackCooldown <= 0) {
+              m.attackCooldown = 1.9;
+              callbacks?.onMobShoot?.(m, dxp, (player.y + 1.1) - (m.y + 1.8), dzp, Math.sqrt(d2));
+            }
+            if (m.hurtTimer <= 0 && m.hp < m.maxHp) {
+              m.burnTick = (m.burnTick || 0) + dt;
+              if (m.burnTick >= 1.5) { m.burnTick = 0; m.hp = Math.min(m.maxHp, m.hp + 1); }
+            }
+            continue;
+          }
+          if (m.type === 'shulker') {
+            spd = 0;
+            m.targetYaw = Math.atan2(dzp, dxp);
+            if (gameMode === 'survival' && dist <= 16 && m.attackCooldown <= 0) {
+              m.attackCooldown = 2.8;
+              callbacks?.onMobShoot?.(m, dxp, (player.y + 1.0) - (m.y + 0.5), dzp, dist);
+            }
+          }
           if (m.type === 'ghast' || m.type === 'blaze') {
             const hoverY = m.type === 'ghast' ? 9 : 4;
             const desiredY = Math.max(player.y + (m.type === 'ghast' ? 6 : 2), 28 + hoverY);
@@ -499,7 +534,7 @@
             } else {
               m.fuseTimer = Math.max(0, m.fuseTimer - dt * 1.5);
             }
-          } else if (!m.flying && dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
+          } else if (!m.flying && m.type !== 'shulker' && dist < 1.65 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
             m.attackCooldown = 1.05;
             callbacks?.onPlayerHit?.(m.dmg, m.name, dxp, dzp);
           }

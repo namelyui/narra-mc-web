@@ -52,9 +52,11 @@
    * shares world seed + edits, and relays player moves/blocks/chat peer-to-peer.
    */
   class P2PHost {
-    constructor({ user, world, onMessage, onPeerCount }) {
+    constructor({ user, world, guestInventories, gameMode, onMessage, onPeerCount }) {
       this.user = user;
       this.world = world;
+      this.guestInventories = guestInventories || {};
+      this.gameMode = gameMode || 'survival';
       this.onMessage = onMessage;
       this.onPeerCount = onPeerCount;
       this.peers = new Map(); // peerId -> { pc, dc, username, color, x, y, z, yaw, pitch }
@@ -187,6 +189,9 @@
           seed: this.world.seed,
           dayTime: this.world.dayTime,
           weather: this.world.weather || 'clear',
+          dimension: this.world.dimension || 'overworld',
+          gameMode: this.gameMode || 'survival',
+          guestInventory: this.guestInventories?.[peer.username] || null,
           edits: this.world.allEdits,
           metaEdits: this.world.allMetaEdits || {},
           players,
@@ -238,7 +243,7 @@
         this.onMessage?.(out);
       } else if (msg.type === 'block_set') {
         const bx = msg.x | 0, by = msg.y | 0, bz = msg.z | 0, blockId = msg.blockId | 0;
-        if (by < 1 || by > 127 || blockId < 0 || blockId >= 128) return;
+        if (by < 1 || by > 127 || blockId < 0 || blockId > 255) return;
         const out = { type: 'block_set', x: bx, y: by, z: bz, blockId, meta: msg.meta | 0, by: peer.username };
         this._broadcast(out, peer.id);
         this.onMessage?.(out);
@@ -268,6 +273,10 @@
         const out = { type: 'container_set', kind: msg.kind, key: String(msg.key || ''), data: msg.data };
         this._broadcast(out, peer.id);
         this.onMessage?.(out);
+      } else if (msg.type === 'inv_sync' && Array.isArray(msg.inventory)) {
+        const cleanInv = msg.inventory.slice(0, 36);
+        this.guestInventories[peer.username] = cleanInv;
+        this.onMessage?.({ type: 'inv_sync', username: peer.username, inventory: cleanInv });
       } else if (msg.type === 'chat' && typeof msg.text === 'string') {
         const text = msg.text.trim().slice(0, 180);
         if (!text) return;
@@ -349,6 +358,11 @@
     sendContainerSet(kind, key, data) {
       if (this.peers.size === 0) return;
       this._broadcast({ type: 'container_set', kind, key, data });
+    }
+
+    sendDimension(dimension) {
+      if (this.peers.size === 0) return;
+      this._broadcast({ type: 'dimension_set', dimension });
     }
 
     sendHostChat(text) {
@@ -496,6 +510,12 @@
     sendContainerSet(kind, key, data) {
       if (this.dc && this.dc.readyState === 'open') {
         this.dc.send(JSON.stringify({ type: 'container_set', kind, key, data }));
+      }
+    }
+
+    sendGuestInventory(inventory) {
+      if (this.dc && this.dc.readyState === 'open' && Array.isArray(inventory)) {
+        this.dc.send(JSON.stringify({ type: 'inv_sync', inventory: inventory.slice(0, 36) }));
       }
     }
 

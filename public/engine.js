@@ -25,7 +25,13 @@
     'sapling_birch', 'sapling_spruce', 'rail', 'redstone_torch', 'piston_front', 'piston_side',
     'jungle_log_side', 'jungle_log_top',
     'jungle_leaves', 'brewing', 'nether_wart', 'nether_brick', 'end_stone', 'end_frame',
-    'end_portal', 'end_crystal', 'dragon_egg', 'deepslate', 'gold_ore'
+    'end_portal', 'end_crystal', 'dragon_egg', 'deepslate', 'gold_ore',
+    'ancient_debris_top', 'ancient_debris_side', 'smithing_top', 'smithing_side',
+    'shulker_box', 'beacon', 'purpur', 'end_rod', 'lantern', 'campfire_top', 'campfire_side',
+    'iron_bars', 'ender_chest_front', 'ender_chest_side', 'stonecutter_top', 'stonecutter_side',
+    'jukebox_top', 'jukebox_side', 'repeater_off', 'repeater_on', 'hopper_top', 'hopper_side',
+    'dispenser_front', 'powered_rail', 'fire', 'cherry_log_top', 'cherry_log_side',
+    'cherry_leaves', 'terracotta', 'red_sand', 'wither_skull', 'cherry_sapling'
   ];
 
   function generateBlockIcons(canvas, tilePx, grid) {
@@ -532,6 +538,95 @@
           } else if (name === 'gold_ore') {
             const gld = ((x >= 3 && x <= 5 && y >= 4 && y <= 6) || (x >= 9 && x <= 12 && y >= 8 && y <= 11));
             r = gld ? 245 : 134 + n; g = gld ? 204 : 136 + n; b = gld ? 54 : 139 + n;
+          } else if (name === 'ancient_debris_top') {
+            const ring = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)) < 4.5;
+            r = (ring ? 78 : 104) + n; g = (ring ? 54 : 74) + (n >> 1); b = (ring ? 50 : 68) + (n >> 1);
+          } else if (name === 'ancient_debris_side') {
+            const stripe = y >= 5 && y <= 10;
+            r = (stripe ? 116 : 86) + n; g = (stripe ? 82 : 60) + (n >> 1); b = (stripe ? 74 : 56) + (n >> 1);
+          } else if (name === 'smithing_top') {
+            const edge = x < 2 || x > 13 || y < 2 || y > 13;
+            r = (edge ? 62 : 44) + (n >> 1); g = (edge ? 66 : 48) + (n >> 1); b = (edge ? 76 : 56) + (n >> 1);
+          } else if (name === 'smithing_side') {
+            r = (y < 4 ? 54 : 122) + n; g = (y < 4 ? 58 : 78) + (n >> 1); b = (y < 4 ? 68 : 48) + (n >> 1);
+          } else if (name === 'shulker_box') {
+            const band = y >= 6 && y <= 9;
+            r = (band ? 124 : 154) + (n >> 1); g = (band ? 66 : 92) + (n >> 1); b = (band ? 148 : 178) + (n >> 1);
+          } else if (name === 'beacon') {
+            const core = x >= 4 && x <= 11 && y >= 4 && y <= 11;
+            r = core ? 115 : 196; g = core ? 245 : 238; b = core ? 240 : 250; a = core ? 255 : 190;
+          } else if (name === 'purpur') {
+            const seam = x % 8 === 0 || y % 8 === 0;
+            r = (seam ? 132 : 176) + (n >> 1); g = (seam ? 94 : 128) + (n >> 1); b = (seam ? 146 : 182) + (n >> 1);
+          } else if (name === 'end_rod') {
+            a = 0;
+            if (x >= 6 && x <= 9) { r = y > 12 ? 126 : 244; g = y > 12 ? 96 : 238; b = y > 12 ? 140 : 220; a = 255; }
+          } else if (name === 'lantern') {
+            a = 0;
+            if (x >= 5 && x <= 10 && y >= 3 && y <= 14) {
+              const flame = x >= 6 && x <= 9 && y >= 7 && y <= 12;
+              r = flame ? 250 : 52; g = flame ? 196 : 58; b = flame ? 72 : 68; a = 255;
+            }
+          } else if (name === 'campfire_top' || name === 'campfire_side') {
+            const flame = (y < 9 && x >= 4 && x <= 11 && ((x + y) % 2 === 0));
+            const coal = y >= 11 && x >= 3 && x <= 12;
+            r = flame ? 248 : (coal ? 190 : 102 + n); g = flame ? 138 : (coal ? 70 : 66 + (n >> 1)); b = flame ? 28 : (coal ? 22 : 36 + (n >> 1));
+          } else if (name === 'iron_bars') {
+            a = 0;
+            if (x % 4 === 1 || y === 4 || y === 11) { r = 165 + (n >> 1); g = 174 + (n >> 1); b = 186 + (n >> 1); a = 255; }
+          } else if (name === 'ender_chest_front' || name === 'ender_chest_side') {
+            const clasp = name === 'ender_chest_front' && x >= 7 && x <= 8 && y >= 5 && y <= 8;
+            r = clasp ? 190 : 18 + (n >> 2); g = clasp ? 235 : 44 + (n >> 2); b = clasp ? 220 : 52 + (n >> 2);
+          } else if (name === 'stonecutter_top') {
+            const saw = y === 7 && x >= 3 && x <= 12;
+            r = saw ? 210 : 145 + n; g = saw ? 215 : 148 + n; b = saw ? 225 : 152 + n;
+          } else if (name === 'stonecutter_side') {
+            r = (y < 4 ? 124 : 142) + n; g = (y < 4 ? 88 : 144) + n; b = (y < 4 ? 54 : 148) + n;
+          } else if (name === 'jukebox_top' || name === 'jukebox_side') {
+            const slot = name === 'jukebox_top' && x >= 4 && x <= 11 && y >= 7 && y <= 8;
+            r = slot ? 28 : 132 + n; g = slot ? 22 : 76 + (n >> 1); b = slot ? 22 : 52 + (n >> 1);
+          } else if (name === 'repeater_off' || name === 'repeater_on') {
+            const on = name === 'repeater_on';
+            const line = x >= 6 && x <= 9 && y >= 2 && y <= 13;
+            r = line ? (on ? 245 : 135) : 162 + n; g = line ? (on ? 52 : 24) : 164 + n; b = line ? (on ? 42 : 24) : 168 + n;
+          } else if (name === 'hopper_top' || name === 'hopper_side') {
+            const hole = name === 'hopper_top' && x >= 4 && x <= 11 && y >= 4 && y <= 11;
+            r = (hole ? 36 : 84) + (n >> 1); g = (hole ? 38 : 88) + (n >> 1); b = (hole ? 42 : 94) + (n >> 1);
+          } else if (name === 'dispenser_front') {
+            const mouth = x >= 5 && x <= 10 && y >= 5 && y <= 10;
+            r = mouth ? 24 : 128 + n; g = mouth ? 26 : 130 + n; b = mouth ? 30 : 134 + n;
+          } else if (name === 'powered_rail') {
+            a = 0;
+            if (x === 3 || x === 12 || y % 4 === 1) {
+              const gold = x === 3 || x === 12;
+              r = gold ? 235 : (y === 9 ? 230 : 135); g = gold ? 185 : (y === 9 ? 40 : 88); b = gold ? 42 : (y === 9 ? 36 : 48); a = 255;
+            }
+          } else if (name === 'fire') {
+            a = 0;
+            const fl = hash(x, y, 777);
+            if (y > 4 && x >= 2 && x <= 13 && (fl < 185 || y > 11)) {
+              r = 252; g = y > 10 ? 220 : 128; b = y > 12 ? 90 : 24; a = 225;
+            }
+          } else if (name === 'cherry_log_top' || name === 'cherry_log_side') {
+            const inner = name === 'cherry_log_top' && x >= 3 && x <= 12 && y >= 3 && y <= 12;
+            r = inner ? 228 + (n >> 1) : 76 + (n >> 1); g = inner ? 156 + (n >> 1) : 44 + (n >> 1); b = inner ? 168 + (n >> 1) : 56 + (n >> 1);
+          } else if (name === 'cherry_leaves') {
+            a = hash(x, y, 219) < 42 ? 0 : 255;
+            r = 244 + (n >> 1); g = 166 + (n >> 1); b = 204 + (n >> 1);
+          } else if (name === 'terracotta') {
+            const band = (y >> 2) % 3;
+            r = band === 0 ? 186 + n : (band === 1 ? 158 + n : 208 + n);
+            g = band === 0 ? 94 + (n >> 1) : (band === 1 ? 74 + (n >> 1) : 132 + (n >> 1));
+            b = band === 0 ? 64 + (n >> 1) : (band === 1 ? 52 + (n >> 1) : 74 + (n >> 1));
+          } else if (name === 'red_sand') {
+            r = 204 + n; g = 114 + (n >> 1); b = 62 + (n >> 1);
+          } else if (name === 'wither_skull') {
+            const eye = (y >= 7 && y <= 9 && ((x >= 4 && x <= 6) || (x >= 9 && x <= 11)));
+            r = eye ? 148 : 34 + (n >> 1); g = eye ? 164 : 34 + (n >> 1); b = eye ? 184 : 38 + (n >> 1);
+          } else if (name === 'cherry_sapling') {
+            a = 0;
+            if (x >= 7 && x <= 8 && y >= 8) { r = 88; g = 52; b = 58; a = 255; }
+            else if (x >= 4 && x <= 11 && y >= 2 && y <= 9 && hash(x, y, 323) > 55) { r = 248; g = 172; b = 212; a = 255; }
           }
 
           d[i] = clamp(r);
@@ -563,7 +658,7 @@
     const drawItemIcon = (item) => {
       ictx.clearRect(0, 0, 16, 16);
       const id = item.id;
-      const tierColors = { 1: '#b88b52', 2: '#9aa0a8', 3: '#e2e6ec', 4: '#4ee6e0' };
+      const tierColors = { 1: '#b88b52', 2: '#9aa0a8', 3: '#e2e6ec', 4: '#4ee6e0', 5: '#52495a' };
       const handleCol = '#8a5d34';
 
       const px = (x, y, col, w = 1, h = 1) => {
@@ -716,6 +811,34 @@
       } else if (id === 189) { // Golden Carrot
         px(6, 2, '#facc15', 4, 3);
         for (let k = 0; k < 8; k++) px(7 - (k >> 2), 5 + k, '#eab308', Math.max(1, 4 - (k >> 1)), 2);
+      } else if (id === 300 || id === 301) { // Netherite Scrap / Ingot
+        px(3, 5, '#3b333d', 10, 6); px(5, 4, '#5a4e5e', 6, 4); px(4, 9, '#241f26', 8, 2);
+      } else if (id >= 306 && id <= 309) { // Netherite Armor
+        px(4, 3, '#4c4252', 8, 10); px(5, 5, '#71637a', 6, 4);
+      } else if (id === 310) { // Elytra
+        px(3, 3, '#64748b', 4, 10); px(9, 3, '#64748b', 4, 10); px(6, 3, '#334155', 4, 4);
+      } else if (id === 311) { // Firework Rocket
+        px(6, 2, '#ef4444', 4, 4); px(6, 6, '#f8fafc', 4, 7); px(7, 13, '#f59e0b', 2, 2);
+      } else if (id === 312) { // Shulker Shell
+        px(3, 4, '#9d5ab5', 10, 8); px(5, 6, '#763e8c', 6, 4);
+      } else if (id === 313) { // Nether Star
+        px(7, 1, '#fef08a', 2, 14); px(1, 7, '#fef08a', 14, 2); px(4, 4, '#ffffff', 8, 8);
+      } else if (id === 314) { // Milk Bucket
+        px(4, 4, '#94a3b8', 8, 9); px(5, 3, '#f8fafc', 6, 4);
+      } else if (id === 315 || id === 316) { // Splash Potions
+        const pc = id === 315 ? '#f43f5e' : '#22c55e';
+        px(6, 2, '#92400e', 4, 2); px(4, 5, '#cbd5e1', 8, 9); px(5, 6, pc, 6, 7);
+      } else if (id === 317) { // Compass
+        px(4, 3, '#94a3b8', 8, 10); px(3, 5, '#94a3b8', 10, 6); px(5, 5, '#1e293b', 6, 6); px(7, 5, '#ef4444', 2, 4);
+      } else if (id === 318) { // Clock
+        px(4, 3, '#facc15', 8, 10); px(3, 5, '#facc15', 10, 6); px(5, 5, '#1d4ed8', 6, 4); px(7, 5, '#fef08a', 2, 2);
+      } else if (id === 319) { // Map
+        px(3, 3, '#fef3c7', 10, 10); px(5, 5, '#4ade80', 4, 4); px(8, 7, '#60a5fa', 3, 4);
+      } else if (id >= 320 && id <= 322) { // Music Discs
+        const dc = id === 320 ? '#38bdf8' : (id === 321 ? '#4ade80' : '#f97316');
+        px(3, 3, '#111827', 10, 10); px(2, 5, '#111827', 12, 6); px(6, 6, dc, 4, 4); px(7, 7, '#000', 2, 2);
+      } else if (id === 323) { // Cherry Sapling
+        px(7, 8, '#58343a', 2, 6); px(4, 3, '#f9a8d4', 8, 6);
       } else {
         const headCol = tierColors[item.tier] || '#d0d6e0';
         for (let k = 0; k < 9; k++) px(3 + k, 12 - k, handleCol, 2, 2);
@@ -739,11 +862,117 @@
       }
       icons[id] = iconCanvas.toDataURL();
     };
+    const itemAtlasCanvas = document.createElement('canvas');
+    itemAtlasCanvas.width = 256;
+    itemAtlasCanvas.height = 256;
+    const iactx = itemAtlasCanvas.getContext('2d');
+    const itemUvs = {};
+    let itemSlotIdx = 0;
     if (ITEMS) {
-      for (const item of Object.values(ITEMS)) drawItemIcon(item);
+      for (const item of Object.values(ITEMS)) {
+        drawItemIcon(item);
+        if (itemSlotIdx < 256) {
+          const ix = (itemSlotIdx % 16) * 16;
+          const iy = Math.floor(itemSlotIdx / 16) * 16;
+          iactx.drawImage(iconCanvas, 0, 0, 16, 16, ix, iy, 16, 16);
+          const s = 1 / 16;
+          const pad = 0.001;
+          itemUvs[item.id] = [
+            (itemSlotIdx % 16) * s + pad,
+            Math.floor(itemSlotIdx / 16) * s + pad,
+            ((itemSlotIdx % 16) + 1) * s - pad,
+            (Math.floor(itemSlotIdx / 16) + 1) * s - pad
+          ];
+          itemSlotIdx++;
+        }
+      }
     }
 
-    return { canvas, uvs, tileOrigins, icons, tilePx, grid };
+    return { canvas, uvs, tileOrigins, icons, itemAtlasCanvas, itemUvs, tilePx, grid };
+  }
+
+  function buildProceduralSkinCanvas(skinPal) {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    const rgb = (arr, delta = 0) => {
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+      return `rgb(${clamp(arr[0] * 255 + delta)},${clamp(arr[1] * 255 + delta)},${clamp(arr[2] * 255 + delta)})`;
+    };
+    const skin = skinPal?.skin || [0.91, 0.74, 0.60];
+    const hair = skinPal?.hair || [0.27, 0.18, 0.12];
+    const shirt = skinPal?.shirt || [0.16, 0.68, 0.74];
+    const pants = skinPal?.pants || [0.24, 0.28, 0.64];
+    const accent = skinPal?.accent || [0.14, 0.52, 0.58];
+
+    // Head region (8,8,8,8) + cap (8,0,8,8)
+    ctx.fillStyle = rgb(skin); ctx.fillRect(0, 0, 32, 16);
+    ctx.fillStyle = rgb(hair); ctx.fillRect(8, 0, 8, 8); ctx.fillRect(8, 8, 8, 2);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(9, 11, 2, 1); ctx.fillRect(13, 11, 2, 1);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(10, 11, 1, 1); ctx.fillRect(13, 11, 1, 1);
+    ctx.fillStyle = rgb(skin, -28); ctx.fillRect(11, 13, 2, 1);
+    // Torso (20,20,8,12)
+    ctx.fillStyle = rgb(shirt); ctx.fillRect(16, 16, 24, 16);
+    ctx.fillStyle = rgb(accent); ctx.fillRect(22, 20, 4, 2); ctx.fillRect(20, 30, 8, 2);
+    // Arms (44,20,4,12)
+    ctx.fillStyle = rgb(shirt, -10); ctx.fillRect(40, 16, 16, 10);
+    ctx.fillStyle = rgb(skin); ctx.fillRect(40, 26, 16, 6);
+    // Legs (4,20,4,12)
+    ctx.fillStyle = rgb(pants); ctx.fillRect(0, 16, 16, 12);
+    ctx.fillStyle = rgb(pants, -35); ctx.fillRect(0, 28, 16, 4);
+    return c;
+  }
+
+  function createMobAtlasCanvas() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    const mobUvs = {};
+    const slot = (col, row, drawFn) => {
+      const ox = col * 16, oy = row * 16;
+      const px = (x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(ox + x, oy + y, w, h); };
+      drawFn(px);
+      const pad = 0.002;
+      return [col / 8 + pad, row / 8 + pad, (col + 1) / 8 - pad, (row + 1) / 8 - pad];
+    };
+    mobUvs.cow_body = slot(0, 0, (px) => { px(0, 0, 16, 16, '#ede9e2'); px(2, 2, 5, 5, '#4b3322'); px(9, 7, 6, 5, '#4b3322'); px(4, 11, 4, 4, '#5e422e'); });
+    mobUvs.cow_head = slot(1, 0, (px) => { px(0, 0, 16, 16, '#4b3322'); px(1, 1, 2, 4, '#cbd5e1'); px(13, 1, 2, 4, '#cbd5e1'); px(2, 6, 3, 2, '#111827'); px(11, 6, 3, 2, '#111827'); px(3, 10, 10, 5, '#e2b8b2'); });
+    mobUvs.creeper_body = slot(2, 0, (px) => { px(0, 0, 16, 16, '#45a83b'); for (let i = 0; i < 14; i++) px((i * 5) % 14, (i * 7) % 14, 2, 2, i % 2 ? '#2c7d26' : '#6ed062'); });
+    mobUvs.creeper_head = slot(3, 0, (px) => { px(0, 0, 16, 16, '#4bbf42'); px(3, 4, 3, 3, '#0b120c'); px(10, 4, 3, 3, '#0b120c'); px(6, 7, 4, 3, '#0b120c'); px(4, 9, 8, 3, '#0b120c'); px(4, 11, 2, 3, '#0b120c'); px(10, 11, 2, 3, '#0b120c'); });
+    mobUvs.zombie_body = slot(4, 0, (px) => { px(0, 0, 16, 16, '#2b9e96'); px(4, 0, 8, 3, '#1f7a74'); px(0, 13, 16, 3, '#2b3982'); });
+    mobUvs.zombie_head = slot(5, 0, (px) => { px(0, 0, 16, 16, '#498c44'); px(0, 0, 16, 3, '#2f5e2c'); px(3, 7, 3, 2, '#111827'); px(10, 7, 3, 2, '#111827'); px(5, 11, 6, 2, '#2d4728'); });
+    mobUvs.skeleton_body = slot(6, 0, (px) => { px(0, 0, 16, 16, '#cbd5e1'); px(3, 3, 10, 2, '#475569'); px(3, 7, 10, 2, '#475569'); px(3, 11, 10, 2, '#475569'); });
+    mobUvs.skeleton_head = slot(7, 0, (px) => { px(0, 0, 16, 16, '#e2e8f0'); px(3, 6, 3, 3, '#1e293b'); px(10, 6, 3, 3, '#1e293b'); px(6, 10, 4, 1, '#334155'); px(4, 12, 8, 2, '#64748b'); });
+    mobUvs.wither_skel_body = slot(0, 1, (px) => { px(0, 0, 16, 16, '#27272a'); px(3, 3, 10, 2, '#09090b'); px(3, 7, 10, 2, '#09090b'); px(3, 11, 10, 2, '#09090b'); });
+    mobUvs.wither_skel_head = slot(1, 1, (px) => { px(0, 0, 16, 16, '#2e2e36'); px(3, 6, 3, 3, '#09090b'); px(10, 6, 3, 3, '#09090b'); px(4, 12, 8, 2, '#52525b'); });
+    mobUvs.pig_body = slot(2, 1, (px) => { px(0, 0, 16, 16, '#f49ca9'); px(3, 4, 4, 3, '#e27d8e'); px(9, 9, 4, 4, '#e27d8e'); });
+    mobUvs.pig_head = slot(3, 1, (px) => { px(0, 0, 16, 16, '#f6a7b4'); px(2, 6, 2, 2, '#111827'); px(12, 6, 2, 2, '#111827'); px(4, 8, 8, 5, '#f28598'); px(5, 10, 2, 2, '#881337'); px(9, 10, 2, 2, '#881337'); });
+    mobUvs.sheep_body = slot(4, 1, (px) => { px(0, 0, 16, 16, '#f1f5f9'); px(2, 2, 5, 4, '#e2e8f0'); px(9, 8, 5, 5, '#e2e8f0'); });
+    mobUvs.sheep_head = slot(5, 1, (px) => { px(0, 0, 16, 16, '#f1f5f9'); px(2, 4, 12, 11, '#e8c4a6'); px(3, 7, 2, 2, '#111827'); px(11, 7, 2, 2, '#111827'); px(6, 11, 4, 2, '#f472b6'); });
+    mobUvs.wolf_body = slot(6, 1, (px) => { px(0, 0, 16, 16, '#d6d3d1'); px(2, 2, 6, 5, '#a8a29e'); });
+    mobUvs.wolf_head = slot(7, 1, (px) => { px(0, 0, 16, 16, '#d6d3d1'); px(3, 6, 2, 2, '#111827'); px(11, 6, 2, 2, '#111827'); px(5, 10, 6, 4, '#a8a29e'); px(7, 11, 2, 2, '#111827'); });
+    mobUvs.cat_body = slot(0, 2, (px) => { px(0, 0, 16, 16, '#fb923c'); px(0, 3, 16, 2, '#c2410c'); px(0, 9, 16, 2, '#c2410c'); });
+    mobUvs.cat_head = slot(1, 2, (px) => { px(0, 0, 16, 16, '#fb923c'); px(3, 6, 3, 2, '#22c55e'); px(10, 6, 3, 2, '#22c55e'); px(6, 10, 4, 2, '#fda4af'); });
+    mobUvs.chicken_body = slot(2, 2, (px) => { px(0, 0, 16, 16, '#f8fafc'); px(2, 4, 4, 8, '#e2e8f0'); px(10, 4, 4, 8, '#e2e8f0'); });
+    mobUvs.chicken_head = slot(3, 2, (px) => { px(0, 0, 16, 16, '#f8fafc'); px(3, 5, 2, 2, '#111827'); px(11, 5, 2, 2, '#111827'); px(4, 8, 8, 3, '#f59e0b'); px(6, 11, 4, 3, '#dc2626'); });
+    mobUvs.horse_body = slot(4, 2, (px) => { px(0, 0, 16, 16, '#9a633a'); px(3, 4, 4, 4, '#7c4c29'); px(10, 9, 4, 4, '#7c4c29'); });
+    mobUvs.horse_head = slot(5, 2, (px) => { px(0, 0, 16, 16, '#8f5832'); px(6, 2, 4, 9, '#f1f5f9'); px(3, 6, 2, 2, '#111827'); px(11, 6, 2, 2, '#111827'); });
+    mobUvs.villager_body = slot(6, 2, (px) => { px(0, 0, 16, 16, '#7c4e2f'); px(4, 0, 8, 16, '#5c361d'); px(6, 8, 4, 4, '#22c55e'); });
+    mobUvs.villager_head = slot(7, 2, (px) => { px(0, 0, 16, 16, '#d9a480'); px(3, 5, 10, 2, '#4b2d1b'); px(3, 7, 3, 2, '#16a34a'); px(10, 7, 3, 2, '#16a34a'); px(6, 9, 4, 5, '#c28a66'); });
+    mobUvs.ghast_body = slot(0, 3, (px) => { px(0, 0, 16, 16, '#f1f5f9'); px(3, 5, 3, 2, '#1e293b'); px(10, 5, 3, 2, '#1e293b'); px(3, 7, 2, 5, '#cbd5e1'); px(11, 7, 2, 5, '#cbd5e1'); px(6, 10, 4, 3, '#7f1d1d'); });
+    mobUvs.blaze_body = slot(1, 3, (px) => { px(0, 0, 16, 16, '#f59e0b'); px(2, 4, 12, 8, '#fde047'); px(3, 6, 3, 2, '#7c2d12'); px(10, 6, 3, 2, '#7c2d12'); });
+    mobUvs.piglin_body = slot(2, 3, (px) => { px(0, 0, 16, 16, '#7c2d12'); px(0, 9, 16, 3, '#facc15'); });
+    mobUvs.piglin_head = slot(3, 3, (px) => { px(0, 0, 16, 16, '#e29e8d'); px(2, 6, 3, 2, '#fef08a'); px(11, 6, 3, 2, '#fef08a'); px(5, 9, 6, 4, '#c77c6a'); px(4, 11, 2, 2, '#f8fafc'); px(10, 11, 2, 2, '#f8fafc'); });
+    mobUvs.enderman_body = slot(4, 3, (px) => { px(0, 0, 16, 16, '#14141c'); px(2, 3, 3, 4, '#1f1f2b'); px(9, 8, 4, 5, '#1f1f2b'); });
+    mobUvs.enderman_head = slot(5, 3, (px) => { px(0, 0, 16, 16, '#14141c'); px(2, 7, 4, 2, '#e879f9'); px(10, 7, 4, 2, '#e879f9'); px(3, 7, 2, 2, '#f5d0fe'); px(11, 7, 2, 2, '#f5d0fe'); });
+    mobUvs.dragon_body = slot(6, 3, (px) => { px(0, 0, 16, 16, '#1e1b29'); px(5, 0, 6, 16, '#38304c'); px(2, 6, 3, 2, '#e879f9'); px(11, 6, 3, 2, '#e879f9'); });
+    mobUvs.wither_body = slot(7, 3, (px) => { px(0, 0, 16, 16, '#18181b'); px(3, 2, 10, 2, '#3f3f46'); px(3, 6, 10, 2, '#3f3f46'); px(6, 9, 4, 4, '#38bdf8'); });
+    mobUvs.wither_head = slot(0, 4, (px) => { px(0, 0, 16, 16, '#27272a'); px(3, 6, 3, 2, '#38bdf8'); px(10, 6, 3, 2, '#38bdf8'); px(5, 11, 6, 2, '#52525b'); });
+    mobUvs.shulker_shell = slot(1, 4, (px) => { px(0, 0, 16, 16, '#9352ab'); px(0, 6, 16, 4, '#6e3883'); px(2, 2, 12, 2, '#b674cf'); });
+    mobUvs.shulker_head = slot(2, 4, (px) => { px(0, 0, 16, 16, '#fef3c7'); px(3, 6, 3, 3, '#1e293b'); px(10, 6, 3, 3, '#1e293b'); });
+    return { canvas: c, mobUvs };
   }
 
   function fillPerspectiveMat4(out, fovRad, aspect, near, far) {
@@ -833,6 +1062,7 @@
       uAtlas: gl.getUniformLocation(prog, 'uAtlas'),
       uTime: gl.getUniformLocation(prog, 'uTime'),
       uShimmer: gl.getUniformLocation(prog, 'uShimmer'),
+      uBiomeTint: gl.getUniformLocation(prog, 'uBiomeTint'),
       aPos: gl.getAttribLocation(prog, 'aPos'),
       aUv: gl.getAttribLocation(prog, 'aUv'),
       aTileOrigin: gl.getAttribLocation(prog, 'aTileOrigin'),
@@ -1132,7 +1362,17 @@
       this.clouds = true;
       this.weatherFx = true;
       this.blobShadows = true;
+      this.entityTextures = true;
+      this.signText = true;
+      this.biomeTint = true;
       this._customSkinPalette = null;
+      this._lightningTimer = 4.5;
+      this._lightningFlash = 0;
+      this._lightningX = 0;
+      this._lightningZ = 0;
+      this._signTexCache = new Map();
+      this._skinTexMap = new Map();
+      this._lineVerts = new Float32Array(24);
       this._localAvatar = {
         id: 'local',
         kind: 'player',
@@ -1171,6 +1411,23 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.crackCanvas);
 
+      this.mobAtlas = createMobAtlasCanvas();
+      this.mobTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.mobTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mobAtlas.canvas);
+
+      this.itemIconsTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.itemIconsTex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.itemAtlasCanvas);
+
       const solidVs =
         `attribute vec3 aPos;
          attribute vec2 aUv;
@@ -1205,17 +1462,25 @@
          uniform float uFogStart;
          uniform float uFogEnd;
          uniform float uSkyMult;
+         uniform float uBiomeTint;
          void main() {
            vec2 atlasUv = vTileOrigin + (fract(vUv) * 0.05859375 + 0.001953125);
            vec4 tex = texture2D(uAtlas, atlasUv);
+           vec3 tint = vec3(1.0);
+           if (uBiomeTint > 0.5 && vColor.a < 0.92) {
+             if (vColor.a < 0.30) tint = vec3(0.78, 1.18, 0.72);
+             else if (vColor.a < 0.50) tint = vec3(0.84, 0.90, 0.58);
+             else if (vColor.a < 0.70) tint = vec3(1.12, 0.98, 0.64);
+             else tint = vec3(0.80, 0.96, 0.90);
+           }
            float skyLit = vColor.g * uSkyMult;
            float blkLit = vColor.b;
            float lum = clamp(max(skyLit, blkLit), 0.12, 1.05) * vColor.r;
            float warm = clamp(blkLit - skyLit * 0.65, 0.0, 1.0);
            vec3 lightCol = mix(vec3(lum), vec3(lum * 1.04, lum * 0.92, lum * 0.72), warm * 0.6);
-           vec3 lit = tex.rgb * lightCol;
+           vec3 lit = tex.rgb * tint * lightCol;
            float fog = clamp((vDist - uFogStart) / max(1.0, uFogEnd - uFogStart), 0.0, 1.0);
-           gl_FragColor = vec4(mix(lit, uFogColor, fog), vColor.a);
+           gl_FragColor = vec4(mix(lit, uFogColor, fog), 1.0);
          }`;
 
       const chunkVs =
@@ -1327,6 +1592,9 @@
       this.itemCubeVbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.itemCubeVbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this._unitTexturedCubeVerts()), gl.STATIC_DRAW);
+      this.unitTexBoxVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.unitTexBoxVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this._unitTexturedBoxVerts()), gl.STATIC_DRAW);
 
       const starVerts = this._buildStarsVerts();
       this.starsVbo = gl.createBuffer();
@@ -1366,7 +1634,13 @@
       if (typeof opts.clouds === 'boolean') this.clouds = opts.clouds;
       if (typeof opts.weatherFx === 'boolean') this.weatherFx = opts.weatherFx;
       if (typeof opts.blobShadows === 'boolean') this.blobShadows = opts.blobShadows;
+      if (typeof opts.entityTextures === 'boolean') this.entityTextures = opts.entityTextures;
+      if (typeof opts.signText === 'boolean') this.signText = opts.signText;
       let dirty = false;
+      if (typeof opts.biomeTint === 'boolean' && opts.biomeTint !== this.biomeTint) {
+        this.biomeTint = opts.biomeTint;
+        dirty = true;
+      }
       if (typeof opts.fastLeaves === 'boolean' && opts.fastLeaves !== this.fastLeaves) {
         this.fastLeaves = opts.fastLeaves;
         dirty = true;
@@ -1402,7 +1676,71 @@
         pants: sample(6, 22) || [0.22, 0.24, 0.52],
         accent: sample(44, 22) || [0.85, 0.68, 0.25]
       };
+      if (this.gl) {
+        const gl = this.gl;
+        let tex = this._skinTexMap.get('custom');
+        if (!tex) {
+          tex = gl.createTexture();
+          this._skinTexMap.set('custom', tex);
+        }
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      }
       return this._customSkinPalette;
+    }
+
+    _getSkinTexture(skinId) {
+      const key = (skinId === 'custom' && this._skinTexMap.has('custom')) ? 'custom' : (SKIN_PRESETS[skinId] ? skinId : 'classic');
+      if (this._skinTexMap.has(key)) return this._skinTexMap.get(key);
+      const gl = this.gl;
+      const canvas = buildProceduralSkinCanvas(SKIN_PRESETS[key] || SKIN_PRESETS.classic);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      this._skinTexMap.set(key, tex);
+      return tex;
+    }
+
+    _getSignTexture(text) {
+      const clean = String(text || '').slice(0, 48);
+      if (this._signTexCache.has(clean)) return this._signTexCache.get(clean);
+      const gl = this.gl;
+      if (this._signTexCache.size >= 8) {
+        const oldestKey = this._signTexCache.keys().next().value;
+        const oldTex = this._signTexCache.get(oldestKey);
+        if (oldTex) gl.deleteTexture(oldTex);
+        this._signTexCache.delete(oldestKey);
+      }
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 64;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#a47e4c';
+      ctx.fillRect(0, 0, 128, 64);
+      ctx.fillStyle = '#6f5129';
+      ctx.fillRect(0, 0, 128, 4); ctx.fillRect(0, 60, 128, 4);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const lines = clean.length > 16 ? [clean.slice(0, 16), clean.slice(16, 32)] : [clean];
+      lines.forEach((ln, idx) => ctx.fillText(ln, 64, lines.length === 1 ? 32 : (22 + idx * 20)));
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      this._signTexCache.set(clean, tex);
+      return tex;
     }
 
     markAllChunksDirty(world) {
@@ -1432,6 +1770,10 @@
       this.atlas = createProceduralAtlas();
       gl.bindTexture(gl.TEXTURE_2D, this.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.canvas);
+      if (this.itemIconsTex && this.atlas.itemAtlasCanvas) {
+        gl.bindTexture(gl.TEXTURE_2D, this.itemIconsTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.atlas.itemAtlasCanvas);
+      }
     }
 
     static greedyBenchmarkChunk(world, cx, cz, fastLeaves = false, smoothAo = true) {
@@ -1497,6 +1839,17 @@
         -0.5,1, 0.5,1.05,  0.5,1, 0.5,1.05,  0.5,1,-0.5,1.05,  -0.5,1, 0.5,1.05,  0.5,1,-0.5,1.05, -0.5,1,-0.5,1.05,
         // -Y bottom (0.62)
         -0.5,0,-0.5,0.62,  0.5,0,-0.5,0.62,  0.5,0, 0.5,0.62,  -0.5,0,-0.5,0.62,  0.5,0, 0.5,0.62, -0.5,0, 0.5,0.62
+      ];
+    }
+
+    _unitTexturedBoxVerts() {
+      return [
+        -0.5,0,-0.5, 0,1,  0.5,0,-0.5, 1,1,  0.5,1,-0.5, 1,0, -0.5,0,-0.5, 0,1,  0.5,1,-0.5, 1,0, -0.5,1,-0.5, 0,0,
+        -0.5,0, 0.5, 0,1,  0.5,1, 0.5, 1,0,  0.5,0, 0.5, 1,1, -0.5,0, 0.5, 0,1, -0.5,1, 0.5, 0,0,  0.5,1, 0.5, 1,0,
+        -0.5,0,-0.5, 0,1, -0.5,1, 0.5, 1,0, -0.5,0, 0.5, 1,1, -0.5,0,-0.5, 0,1, -0.5,1,-0.5, 0,0, -0.5,1, 0.5, 1,0,
+         0.5,0,-0.5, 0,1,  0.5,0, 0.5, 1,1,  0.5,1, 0.5, 1,0,  0.5,0,-0.5, 0,1,  0.5,1, 0.5, 1,0,  0.5,1,-0.5, 0,0,
+        -0.5,1,-0.5, 0,1,  0.5,1, 0.5, 1,0,  0.5,1,-0.5, 1,1, -0.5,1,-0.5, 0,1, -0.5,1, 0.5, 0,0,  0.5,1, 0.5, 1,0,
+        -0.5,0,-0.5, 0,1,  0.5,0,-0.5, 1,1,  0.5,0, 0.5, 1,0, -0.5,0,-0.5, 0,1,  0.5,0, 0.5, 1,0, -0.5,0, 0.5, 0,0
       ];
     }
 
@@ -1653,24 +2006,24 @@
       };
 
       // 11-float vertex for solidProg (pos3 + uv2 + tileOrig2 + col4)
-      const pushSolidQuad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uw, vh, orig, s0, skyN, blkN, s1 = s0, s2 = s0, s3 = s0, flip = false) => {
+      const pushSolidQuad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uw, vh, orig, s0, skyN, blkN, s1 = s0, s2 = s0, s3 = s0, flip = false, tintCode = 1) => {
         const arr = this._ensureCap('_solidData', sLen + 66);
         const tu = orig[0], tv = orig[1];
         let o = sLen;
         if (flip) {
-          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
         } else {
-          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
-          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=1;
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x1; arr[o++]=y1; arr[o++]=z1; arr[o++]=uw; arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s1; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x0; arr[o++]=y0; arr[o++]=z0; arr[o++]=0;  arr[o++]=vh; arr[o++]=tu; arr[o++]=tv; arr[o++]=s0; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x2; arr[o++]=y2; arr[o++]=z2; arr[o++]=uw; arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s2; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
+          arr[o++]=x3; arr[o++]=y3; arr[o++]=z3; arr[o++]=0;  arr[o++]=0;  arr[o++]=tu; arr[o++]=tv; arr[o++]=s3; arr[o++]=skyN; arr[o++]=blkN; arr[o++]=tintCode;
         }
         sLen = o;
       };
@@ -1729,6 +2082,8 @@
       const baseZ = cz * CHUNK_W;
       const maxYLoop = Math.min(CHUNK_H - 1, (chunk.maxY || 96) + 1);
       const inv15 = 1 / 15;
+      const bio = (this.biomeTint && typeof world.getBiome === 'function') ? world.getBiome(baseX + 8, baseZ + 8) : 'plains';
+      const chunkGrassTint = bio === 'jungle' ? 0.20 : (bio === 'swamp' ? 0.40 : (bio === 'savanna' || bio === 'badlands' ? 0.60 : (bio === 'taiga' ? 0.80 : 1.0)));
 
       // Pass A: Greedy-merged solid opaque blocks with smooth corner AO
       computeGreedySolidFaces(world, cx, cz, fastLeaves, (dir, lx, y, lz, w, h, key) => {
@@ -1753,9 +2108,10 @@
         const tOrig = origins[dir === 0 ? b.top : (dir === 1 ? b.bottom : b.side)] || origins.stone;
         const uw = w - 0.001;
         const vh = h - 0.001;
+        const tCode = (id === 1 && dir === 0) ? chunkGrassTint : 1.0;
 
         if (dir === 0) {
-          pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
+          pushSolidQuad(wx, y+1, wz+h, wx+w, y+1, wz+h, wx+w, y+1, wz, wx, y+1, wz, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip, tCode);
         } else if (dir === 1) {
           pushSolidQuad(wx, y, wz, wx+w, y, wz, wx+w, y, wz+h, wx, y, wz+h, uw, vh, tOrig, s0, skyN, blkN, s1, s2, s3, flip);
         } else if (dir === 2) {
@@ -1782,7 +2138,7 @@
             if (!b) continue;
             // Skip blocks handled in Pass A
             if (b.solid && !b.shape && !b.translucent && !b.cross && !b.directional) {
-              if (fastLeaves || (id !== 7 && id !== 47 && id !== 88)) continue;
+              if (fastLeaves || (id !== 7 && id !== 47 && id !== 88 && id !== 219)) continue;
             }
             const wx = baseX + lx;
             const bMeta = typeof world.getMeta === 'function' ? world.getMeta(wx, y, wz) : 0;
@@ -1879,6 +2235,49 @@
               else pushBox('_cutoutData', wx+0.02, y, wz, wx+0.18, y+1, wz+1, uv, uv, selfSky, selfBlk, 1.0, false);
               continue;
             }
+            if (b.shape === 'end_rod') {
+              const uv = uvs.end_rod || uvs.end_stone;
+              pushBox('_cutoutData', wx+0.36, y, wz+0.36, wx+0.64, y+1.0, wz+0.64, uv, uv, selfSky, 1.0, 1.0, true);
+              continue;
+            }
+            if (b.shape === 'lantern') {
+              const uv = uvs.lantern || uvs.torch;
+              pushBox('_cutoutData', wx+0.30, y, wz+0.30, wx+0.70, y+0.55, wz+0.70, uv, uv, selfSky, 1.0, 1.0, true);
+              continue;
+            }
+            if (b.shape === 'campfire') {
+              const orig = origins.campfire_side || origins.log_side;
+              pushSolidBox(wx+0.06, y, wz+0.06, wx+0.94, y+0.36, wz+0.94, origins.campfire_top || orig, orig, selfSky, 1.0);
+              const uvf = uvs.fire || uvs.campfire_side;
+              cLen = pushQuad('_cutoutData', cLen, wx+0.2,y+0.32,wz+0.2, wx+0.8,y+0.32,wz+0.8, wx+0.8,y+0.95,wz+0.8, wx+0.2,y+0.95,wz+0.2, uvf, 1.05, selfSky, 1.0, 1);
+              cLen = pushQuad('_cutoutData', cLen, wx+0.8,y+0.32,wz+0.2, wx+0.2,y+0.32,wz+0.8, wx+0.2,y+0.95,wz+0.8, wx+0.8,y+0.95,wz+0.2, uvf, 1.05, selfSky, 1.0, 1);
+              continue;
+            }
+            if (b.shape === 'pane' || b.shape === 'bars') {
+              const uv = uvs[b.side] || uvs.glass;
+              const buf = b.shape === 'pane' ? '_transData' : '_cutoutData';
+              const al = b.shape === 'pane' ? 0.78 : 1.0;
+              if (bDir === 1 || bDir === 3) pushBox(buf, wx+0.44, y, wz, wx+0.56, y+1, wz+1, uv, uv, selfSky, selfBlk, al, false);
+              else pushBox(buf, wx, y, wz+0.44, wx+1, y+1, wz+0.56, uv, uv, selfSky, selfBlk, al, false);
+              continue;
+            }
+            if (b.shape === 'hopper') {
+              const orig = origins.hopper_side || origins.stone;
+              pushSolidBox(wx+0.06, y+0.55, wz+0.06, wx+0.94, y+1.0, wz+0.94, origins.hopper_top || orig, orig, selfSky, selfBlk);
+              pushSolidBox(wx+0.28, y, wz+0.28, wx+0.72, y+0.55, wz+0.72, orig, orig, selfSky, selfBlk);
+              continue;
+            }
+            if (b.shape === 'repeater') {
+              const on = Boolean(bMeta & 4);
+              const orig = origins[on ? 'repeater_on' : 'repeater_off'] || origins.plate;
+              pushSolidBox(wx, y, wz, wx+1, y+0.14, wz+1, orig, orig, selfSky, on ? 0.9 : selfBlk);
+              continue;
+            }
+            if (b.shape === 'skull') {
+              const orig = origins.wither_skull || origins.coal_ore;
+              pushSolidBox(wx+0.24, y, wz+0.24, wx+0.76, y+0.52, wz+0.76, orig, orig, selfSky, selfBlk);
+              continue;
+            }
             if (b.shape === 'fence') {
               const orig = origins[b.side] || origins.planks;
               pushSolidBox(wx+0.38, y, wz+0.38, wx+0.62, y+1, wz+0.62, orig, orig, selfSky, selfBlk);
@@ -1914,7 +2313,7 @@
 
             const emitSpecial = (nlx, ny, nlz, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade) => {
               const lByte = sampleLight(nlx, ny, nlz);
-              const isLeaf = b.id === 7 || b.id === 47 || b.id === 88;
+              const isLeaf = b.id === 7 || b.id === 47 || b.id === 88 || b.id === 219;
               const skyN = isLeaf ? Math.max(0.62, (lByte >>> 4) * inv15) : (lByte >>> 4) * inv15;
               const blkN = b.emissive ? 1.0 : Math.max(selfBlk, (lByte & 0xf) * inv15);
               if (bufKey === '_cutoutData') cLen = pushQuad(bufKey, cLen, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uv, baseShade, skyN, blkN, alpha);
@@ -2010,17 +2409,26 @@
         b = b * (1 - dusk * 0.55) + 0.24 * (dusk * 0.55);
       }
 
-      if (weather === 'rain') {
-        const gray = (r * 0.35 + g * 0.45 + b * 0.2) * 0.72;
-        r = r * 0.45 + gray * 0.55;
-        g = g * 0.45 + gray * 0.55;
-        b = b * 0.45 + (gray + 0.06) * 0.55;
+      if (weather === 'rain' || weather === 'thunder') {
+        const dark = weather === 'thunder' ? 0.45 : 0.72;
+        const gray = (r * 0.35 + g * 0.45 + b * 0.2) * dark;
+        r = r * 0.40 + gray * 0.60;
+        g = g * 0.40 + gray * 0.60;
+        b = b * 0.40 + (gray + 0.05) * 0.60;
       }
 
-      const starAlpha = weather === 'rain' ? 0 : Math.max(0, Math.min(1, (0.55 - d) * 2.0));
+      const starAlpha = (weather === 'rain' || weather === 'thunder') ? 0 : Math.max(0, Math.min(1, (0.55 - d) * 2.0));
+      let skyMult = (0.22 + 0.78 * d) * (weather === 'thunder' ? 0.56 : (weather === 'rain' ? 0.82 : 1.0));
+      if (this._lightningFlash > 0) {
+        const fl = Math.min(1, this._lightningFlash * 3.5);
+        r = Math.min(1, r + fl * 0.45);
+        g = Math.min(1, g + fl * 0.48);
+        b = Math.min(1, b + fl * 0.55);
+        skyMult = Math.min(1.25, skyMult + fl * 0.6);
+      }
       return {
         rgb: [r, g, b],
-        skyMult: (0.22 + 0.78 * d) * (weather === 'rain' ? 0.82 : 1.0),
+        skyMult,
         starAlpha
       };
     }
@@ -2036,6 +2444,7 @@
       gl.uniform1f(loc.uSkyMult, sky.skyMult);
       if (loc.uTime) gl.uniform1f(loc.uTime, timeSec);
       if (loc.uShimmer) gl.uniform1f(loc.uShimmer, shimmer);
+      if (loc.uBiomeTint) gl.uniform1f(loc.uBiomeTint, this.biomeTint ? 1.0 : 0.0);
       gl.uniform1i(loc.uAtlas, 0);
       gl.enableVertexAttribArray(loc.aPos);
       gl.enableVertexAttribArray(loc.aUv);
@@ -2100,7 +2509,46 @@
       if (!itemId) return null;
       if (itemId === 140 || itemId === 147) return [0.58, 0.35, 0.20];
       if (itemId === 144 || itemId === 150 || itemId === 151) return [0.28, 0.86, 0.84];
+      if (itemId >= 306 && itemId <= 309) return [0.30, 0.26, 0.34];
       return [0.76, 0.78, 0.82];
+    }
+
+    _drawTexturedBox(vp, tex, uvRect, cx, y, cz, sx, sy, sz, yawRad, shade = 1.0) {
+      const gl = this.gl;
+      const il = this.itemLoc;
+      const model = this._modelMat;
+      const c = Math.cos(yawRad);
+      const s = Math.sin(yawRad);
+      model[0] = c * sx;  model[1] = 0;   model[2] = -s * sx; model[3] = 0;
+      model[4] = 0;       model[5] = sy;  model[6] = 0;       model[7] = 0;
+      model[8] = s * sz;  model[9] = 0;   model[10] = c * sz; model[11] = 0;
+      model[12] = cx;     model[13] = y;  model[14] = cz;     model[15] = 1;
+      const mvp = mulMat4(vp, model, this._mvpMat);
+      gl.useProgram(il.prog);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.enableVertexAttribArray(il.aPos);
+      gl.enableVertexAttribArray(il.aUv);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.unitTexBoxVbo);
+      gl.vertexAttribPointer(il.aPos, 3, gl.FLOAT, false, 20, 0);
+      gl.vertexAttribPointer(il.aUv, 2, gl.FLOAT, false, 20, 12);
+      gl.uniform1i(il.uAtlas, 0);
+      gl.uniform1f(il.uShade, shade);
+      gl.uniformMatrix4fv(il.uMvp, false, mvp);
+      gl.uniform4f(il.uUvRect, uvRect[0], uvRect[1], uvRect[2], uvRect[3]);
+      gl.drawArrays(gl.TRIANGLES, 0, 36);
+      gl.disableVertexAttribArray(il.aPos);
+      gl.disableVertexAttribArray(il.aUv);
+    }
+
+    _restoreBoxProgram(bp) {
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.useProgram(bp.prog);
+      gl.enableVertexAttribArray(bp.aPos);
+      if (bp.aShade >= 0) gl.enableVertexAttribArray(bp.aShade);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.playerVbo);
+      gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 16, 0);
+      if (bp.aShade >= 0) gl.vertexAttribPointer(bp.aShade, 1, gl.FLOAT, false, 16, 12);
     }
 
     _drawArticulatedEntity(vp, bp, ent) {
@@ -2116,12 +2564,36 @@
       const legSwing = Math.sin(ent.walkPhase || 0) * 0.14 * sc;
       const sinY = Math.sin(yaw);
       const cosY = Math.cos(yaw);
+      const useTex = this.entityTextures && ent.hurtTimer <= 0 && this.mobTex;
+      const mUvs = this.mobAtlas?.mobUvs;
+      const drawPart = (uvKey, cx, y, cz, sx, sy, sz, yawRad, pr, pg, pb) => {
+        if (useTex && uvKey && mUvs && mUvs[uvKey]) {
+          this._drawTexturedBox(vp, this.mobTex, mUvs[uvKey], cx, y, cz, sx, sy, sz, yawRad, 0.96);
+          this._restoreBoxProgram(bp);
+        } else {
+          this._drawColorBox(vp, bp, cx, y, cz, sx, sy, sz, yawRad, pr, pg, pb, 1.0);
+        }
+      };
+
+      if (ent.type === 'wither' || ent.model === 'wither') {
+        const fy = ent.y + 0.4 + Math.sin((ent.walkPhase || 0) * 1.2) * 0.14;
+        const dy = -yaw;
+        drawPart('wither_body', ent.x, fy, ent.z, 0.44, 1.35, 0.62, dy, r, g, b);
+        drawPart('wither_head', ent.x, fy + 1.35, ent.z, 0.56, 0.56, 0.56, dy, r, g, b);
+        drawPart('wither_head', ent.x - sinY * 0.58, fy + 1.22, ent.z + cosY * 0.58, 0.38, 0.38, 0.38, dy, r, g, b);
+        drawPart('wither_head', ent.x + sinY * 0.58, fy + 1.22, ent.z - cosY * 0.58, 0.38, 0.38, 0.38, dy, r, g, b);
+        return;
+      }
+      if (ent.type === 'shulker' || ent.model === 'shulker') {
+        const peek = 0.25 + Math.max(0, Math.sin((ent.walkPhase || 0) * 0.9)) * 0.25;
+        drawPart('shulker_head', ent.x, ent.y + 0.15, ent.z, 0.62, 0.62, 0.62, -yaw, 0.96, 0.92, 0.72);
+        drawPart('shulker_shell', ent.x, ent.y + peek, ent.z, 0.94, 0.75, 0.94, -yaw, r, g, b);
+        return;
+      }
 
       if (ent.model === 'ghast') {
         const fy = ent.y + Math.sin((ent.walkPhase || 0) * 0.5) * 0.16;
-        this._drawColorBox(vp, bp, ent.x, fy, ent.z, 1.8, 1.8, 1.8, -yaw, r, g, b, 1.0);
-        this._drawColorBox(vp, bp, ent.x + cosY * 0.92 - sinY * 0.45, fy + 0.85, ent.z + sinY * 0.92 + cosY * 0.45, 0.1, 0.28, 0.28, -yaw, 0.15, 0.12, 0.14, 1.0);
-        this._drawColorBox(vp, bp, ent.x + cosY * 0.92 + sinY * 0.45, fy + 0.85, ent.z + sinY * 0.92 - cosY * 0.45, 0.1, 0.28, 0.28, -yaw, 0.15, 0.12, 0.14, 1.0);
+        drawPart('ghast_body', ent.x, fy, ent.z, 1.8, 1.8, 1.8, -yaw, r, g, b);
         for (let t = -1; t <= 1; t++) {
           this._drawColorBox(vp, bp, ent.x - sinY * t * 0.55, fy - 0.75, ent.z + cosY * t * 0.55, 0.18, 0.75, 0.18, -yaw, r * 0.85, g * 0.85, b * 0.85, 1.0);
         }
@@ -2129,7 +2601,7 @@
       }
       if (ent.model === 'blaze') {
         const fy = ent.y + 0.6 + Math.sin((ent.walkPhase || 0) * 1.4) * 0.12;
-        this._drawColorBox(vp, bp, ent.x, fy + 0.5, ent.z, 0.46, 0.48, 0.46, -yaw, 0.98, 0.80, 0.18, 1.0);
+        drawPart('blaze_body', ent.x, fy + 0.5, ent.z, 0.46, 0.48, 0.46, -yaw, 0.98, 0.80, 0.18);
         for (let k = 0; k < 4; k++) {
           const ang = (ent.walkPhase || 0) * 1.6 + k * 1.57;
           this._drawColorBox(vp, bp, ent.x + Math.cos(ang) * 0.48, fy - 0.1, ent.z + Math.sin(ang) * 0.48, 0.14, 0.72, 0.14, -ang, 0.92, 0.55, 0.08, 1.0);
@@ -2139,8 +2611,8 @@
       if (ent.model === 'dragon') {
         const dy = -yaw;
         const flap = Math.sin(ent.walkPhase || 0) * 0.55;
-        this._drawColorBox(vp, bp, ent.x, ent.y, ent.z, 2.8, 1.0, 1.1, dy, r, g, b, 1.0);
-        this._drawColorBox(vp, bp, ent.x + cosY * 1.8, ent.y + 0.35, ent.z + sinY * 1.8, 1.1, 0.75, 0.75, dy, r * 1.2, g * 1.2, b * 1.2, 1.0);
+        drawPart('dragon_body', ent.x, ent.y, ent.z, 2.8, 1.0, 1.1, dy, r, g, b);
+        drawPart('dragon_body', ent.x + cosY * 1.8, ent.y + 0.35, ent.z + sinY * 1.8, 1.1, 0.75, 0.75, dy, r * 1.2, g * 1.2, b * 1.2);
         this._drawColorBox(vp, bp, ent.x - cosY * 2.1, ent.y + 0.15, ent.z - sinY * 2.1, 1.9, 0.45, 0.45, dy, r * 0.9, g * 0.9, b * 0.9, 1.0);
         const wOffX = -sinY * 1.9, wOffZ = cosY * 1.9;
         this._drawColorBox(vp, bp, ent.x + wOffX, ent.y + 0.4 + flap, ent.z + wOffZ, 1.4, 0.14, 2.4, dy, 0.25, 0.18, 0.32, 1.0);
@@ -2154,9 +2626,9 @@
         if (ent.type === 'chicken') {
           const drawY = -yaw;
           const bw = 0.36 * sc, bh = 0.34 * sc, bl = 0.48 * sc, lh = 0.24 * sc;
-          this._drawColorBox(vp, bp, ent.x, ent.y + lh, ent.z, bl, bh, bw, drawY, r, g, b, 1.0);
+          drawPart('chicken_body', ent.x, ent.y + lh, ent.z, bl, bh, bw, drawY, r, g, b);
           const hx = ent.x + cosY * (bl * 0.45), hz = ent.z + sinY * (bl * 0.45);
-          this._drawColorBox(vp, bp, hx, ent.y + lh + 0.14 * sc, hz, 0.24 * sc, 0.26 * sc, 0.24 * sc, drawY, r, g, b, 1.0);
+          drawPart('chicken_head', hx, ent.y + lh + 0.14 * sc, hz, 0.24 * sc, 0.26 * sc, 0.24 * sc, drawY, r, g, b);
           this._drawColorBox(vp, bp, hx + cosY * 0.15 * sc, ent.y + lh + 0.20 * sc, hz + sinY * 0.15 * sc, 0.14 * sc, 0.08 * sc, 0.16 * sc, drawY, 0.95, 0.65, 0.14, 1.0);
           this._drawColorBox(vp, bp, hx + cosY * 0.14 * sc, ent.y + lh + 0.11 * sc, hz + sinY * 0.14 * sc, 0.10 * sc, 0.09 * sc, 0.09 * sc, drawY, 0.88, 0.16, 0.18, 1.0);
           const lxOff = -sinY * (0.10 * sc), lzOff = cosY * (0.10 * sc);
@@ -2177,11 +2649,9 @@
         const bodyW = (isHorse ? 0.54 : (isSpider ? 0.66 : (isCat ? 0.32 : (isWolf ? 0.40 : (isSheep ? 0.60 : 0.54))))) * sc;
         const bodyLen = (isHorse ? 1.24 : (isSpider ? 0.86 : (isCat ? 0.66 : (isWolf ? 0.78 : 0.92)))) * sc;
 
-        // Torso (note yaw faces +cosY/+sinY; local Z is length along cosY/sinY if rotated around Y:
-        //Wait: _drawColorBox uses x'=cx*c + sz*s, z'= -cx*s + sz*c, so local +X points toward (cos(yaw), -sin(yaw))!
-        // Since head uses hx = ent.x + cosY*(len*0.55), hz = ent.z + sinY*(len*0.55), body length is along X when rotated by -yaw!)
         const drawY = -yaw;
-        this._drawColorBox(vp, bp, ent.x, ent.y + legH, ent.z, bodyLen, bodyH, bodyW, drawY, r, g, b, 1.0);
+        const qPrefix = isCow ? 'cow' : (isPig ? 'pig' : (isSheep ? 'sheep' : (isWolf ? 'wolf' : (isCat ? 'cat' : (isHorse ? 'horse' : null)))));
+        drawPart(qPrefix ? `${qPrefix}_body` : null, ent.x, ent.y + legH, ent.z, bodyLen, bodyH, bodyW, drawY, r, g, b);
 
         if (isCow && ent.hurtTimer <= 0) {
           this._drawColorBox(vp, bp, ent.x + cosY * 0.08 * sc, ent.y + legH + bodyH - 0.06 * sc, ent.z + sinY * 0.08 * sc, 0.38 * sc, 0.10 * sc, 0.44 * sc, drawY, 0.92, 0.92, 0.92, 1.0);
@@ -2271,16 +2741,10 @@
           this._drawColorBox(vp, bp, ent.x + cosY * 0.15 - lxOff, ent.y, ent.z + sinY * 0.15 - lzOff, 0.20, 0.44 - legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
           this._drawColorBox(vp, bp, ent.x - cosY * 0.15 + lxOff, ent.y, ent.z - sinY * 0.15 + lzOff, 0.20, 0.44 - legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
           this._drawColorBox(vp, bp, ent.x - cosY * 0.15 - lxOff, ent.y, ent.z - sinY * 0.15 - lzOff, 0.20, 0.44 + legSwing * 0.5, 0.20, drawY, r * 0.8, g * 0.8, b * 0.8, 1.0);
-          // Torso
-          this._drawColorBox(vp, bp, ent.x, ent.y + 0.44, ent.z, 0.28, 0.80, 0.46, drawY, r, g, b, 1.0);
-          // Head
-          this._drawColorBox(vp, bp, ent.x, ent.y + 1.24, ent.z, 0.44, 0.44, 0.44, drawY, r, g, b, 1.0);
-          // Creeper face
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.8, ent.y + 1.46, ent.z + sinY * 0.21 + lzOff * 0.8, 0.06, 0.10, 0.10, drawY, 0.08, 0.08, 0.08, 1.0);
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.8, ent.y + 1.46, ent.z + sinY * 0.21 - lzOff * 0.8, 0.06, 0.10, 0.10, drawY, 0.08, 0.08, 0.08, 1.0);
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21, ent.y + 1.29, ent.z + sinY * 0.21, 0.06, 0.12, 0.16, drawY, 0.08, 0.08, 0.08, 1.0);
+          drawPart('creeper_body', ent.x, ent.y + 0.44, ent.z, 0.28, 0.80, 0.46, drawY, r, g, b);
+          drawPart('creeper_head', ent.x, ent.y + 1.24, ent.z, 0.44, 0.44, 0.44, drawY, r, g, b);
         } else {
-          // Humanoid (Remote Player, Local F5 Avatar, Zombie, Skeleton, Creeper, Villager)
+          // Humanoid (Remote Player, Local F5 Avatar, Zombie, Skeleton, Piglin, Enderman, Villager)
           const isPlayer = !ent.type && (ent.kind === 'player' || !ent.kind);
           const skinPal = isPlayer
             ? ((ent.skinId === 'custom' && this._customSkinPalette) ? this._customSkinPalette : (SKIN_PRESETS[ent.skinId] || null))
@@ -2290,38 +2754,44 @@
           const shirtCol = hurt ? [0.98, 0.28, 0.28] : (skinPal ? skinPal.shirt : [r, g, b]);
           const headCol = hurt ? [0.98, 0.28, 0.28] : (skinPal ? skinPal.skin : null);
           const armCol = isZombie && !hurt ? [0.32, 0.66, 0.34] : (skinPal ? skinPal.skin : [r * 0.9, g * 0.9, b * 0.9]);
-
-          // Legs
-          this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 * hScale + legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
-          this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 * hScale - legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
-          // Torso
-          this._drawColorBox(vp, bp, ent.x, ent.y + 0.68 * hScale, ent.z, isSkeleton ? 0.22 : 0.28, 0.66 * hScale, 0.50, drawY, shirtCol[0], shirtCol[1], shirtCol[2], 1.0);
-          if (isVillager && !hurt) {
-            this._drawColorBox(vp, bp, ent.x + cosY * 0.14, ent.y + 0.90, ent.z + sinY * 0.14, 0.08, 0.14, 0.14, drawY, 0.12, 0.76, 0.45, 1.0);
-          }
-          if (isPiglin && !hurt) {
-            this._drawColorBox(vp, bp, ent.x, ent.y + 0.70, ent.z, 0.30, 0.12, 0.52, drawY, 0.92, 0.78, 0.18, 1.0);
-          }
-          // Arms
+          const hPrefix = isWither ? 'wither_skel' : (isSkeleton ? 'skeleton' : (isZombie ? 'zombie' : (isEnderman ? 'enderman' : (isPiglin ? 'piglin' : (isVillager ? 'villager' : null)))));
           const armXOff = -sinY * 0.36;
           const armZOff = cosY * 0.36;
           const armFwd = (isZombie || isSkeleton) ? 0.22 : 0;
-          this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
-          this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
-          // Head, hair & eyes
-          const hr = hurt ? 0.98 : (headCol ? headCol[0] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : (isPiglin ? 0.90 : (isVillager ? 0.84 : 0.88)))))));
-          const hg = hurt ? 0.28 : (headCol ? headCol[1] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : (isPiglin ? 0.62 : (isVillager ? 0.64 : 0.72)))))));
-          const hb = hurt ? 0.28 : (headCol ? headCol[2] : (isEnderman ? 0.16 : (isWither ? 0.20 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : (isPiglin ? 0.56 : (isVillager ? 0.50 : 0.56)))))));
-          this._drawColorBox(vp, bp, ent.x, ent.y + 1.34 * hScale, ent.z, 0.44, isVillager ? 0.50 : 0.44, 0.44, drawY, hr, hg, hb, 1.0);
-          if (skinPal && !hurt) {
-            this._drawColorBox(vp, bp, ent.x, ent.y + 1.66 * hScale, ent.z, 0.46, 0.14, 0.46, drawY, skinPal.hair[0], skinPal.hair[1], skinPal.hair[2], 1.0);
+
+          if (isPlayer && useTex) {
+            const pTex = this._getSkinTexture(ent.skinId || 'classic');
+            const pHead = [0.125, 0.125, 0.25, 0.25];
+            const pBody = [0.3125, 0.3125, 0.4375, 0.50];
+            const pArm  = [0.6875, 0.3125, 0.75, 0.50];
+            const pLeg  = [0.0625, 0.3125, 0.125, 0.50];
+            this._drawTexturedBox(vp, pTex, pLeg, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 + legSwing, limbW, drawY, 0.95);
+            this._drawTexturedBox(vp, pTex, pLeg, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 - legSwing, limbW, drawY, 0.95);
+            this._drawTexturedBox(vp, pTex, pBody, ent.x, ent.y + 0.68, ent.z, 0.28, 0.66, 0.50, drawY, 1.0);
+            this._drawTexturedBox(vp, pTex, pArm, ent.x + armXOff, ent.y + 0.72, ent.z + armZOff, limbW, 0.60, limbW, drawY, 0.96);
+            this._drawTexturedBox(vp, pTex, pArm, ent.x - armXOff, ent.y + 0.72, ent.z - armZOff, limbW, 0.60, limbW, drawY, 0.96);
+            this._drawTexturedBox(vp, pTex, pHead, ent.x, ent.y + 1.34, ent.z, 0.44, 0.44, 0.44, drawY, 1.0);
+            this._restoreBoxProgram(bp);
+          } else {
+            this._drawColorBox(vp, bp, ent.x + lxOff, ent.y, ent.z + lzOff, limbW, 0.68 * hScale + legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
+            this._drawColorBox(vp, bp, ent.x - lxOff, ent.y, ent.z - lzOff, limbW, 0.68 * hScale - legSwing, limbW, drawY, legCol[0], legCol[1], legCol[2], 1.0);
+            drawPart(hPrefix ? `${hPrefix}_body` : null, ent.x, ent.y + 0.68 * hScale, ent.z, isSkeleton ? 0.22 : 0.28, 0.66 * hScale, 0.50, drawY, shirtCol[0], shirtCol[1], shirtCol[2]);
+            this._drawColorBox(vp, bp, ent.x + armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z + armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
+            this._drawColorBox(vp, bp, ent.x - armXOff + cosY * armFwd, ent.y + (armFwd ? 1.05 : 0.72) * hScale, ent.z - armZOff + sinY * armFwd, armFwd ? 0.56 : limbW, armFwd ? limbW : 0.60 * hScale, limbW, drawY, armCol[0], armCol[1], armCol[2], 1.0);
+            const hr = hurt ? 0.98 : (headCol ? headCol[0] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.32 : (isSkeleton ? 0.88 : (isPiglin ? 0.90 : (isVillager ? 0.84 : 0.88)))))));
+            const hg = hurt ? 0.28 : (headCol ? headCol[1] : (isEnderman ? 0.10 : (isWither ? 0.18 : (isZombie ? 0.68 : (isSkeleton ? 0.88 : (isPiglin ? 0.62 : (isVillager ? 0.64 : 0.72)))))));
+            const hb = hurt ? 0.28 : (headCol ? headCol[2] : (isEnderman ? 0.16 : (isWither ? 0.20 : (isZombie ? 0.34 : (isSkeleton ? 0.84 : (isPiglin ? 0.56 : (isVillager ? 0.50 : 0.56)))))));
+            drawPart(hPrefix ? `${hPrefix}_head` : null, ent.x, ent.y + 1.34 * hScale, ent.z, 0.44, isVillager ? 0.50 : 0.44, 0.44, drawY, hr, hg, hb);
+            if (!useTex || !hPrefix) {
+              if (skinPal && !hurt) this._drawColorBox(vp, bp, ent.x, ent.y + 1.66 * hScale, ent.z, 0.46, 0.14, 0.46, drawY, skinPal.hair[0], skinPal.hair[1], skinPal.hair[2], 1.0);
+              const er = isEnderman ? 0.88 : 0.1, eg = isEnderman ? 0.22 : 0.1, eb = isEnderman ? 0.95 : 0.12;
+              this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
+              this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
+            }
           }
-          if (isVillager) {
-            this._drawColorBox(vp, bp, ent.x + cosY * 0.24, ent.y + 1.34, ent.z + sinY * 0.24, 0.12, 0.18, 0.12, drawY, hr * 0.9, hg * 0.9, hb * 0.9, 1.0);
+          if (isVillager && !hurt) {
+            this._drawColorBox(vp, bp, ent.x + cosY * 0.24, ent.y + 1.34, ent.z + sinY * 0.24, 0.12, 0.18, 0.12, drawY, 0.76, 0.56, 0.42, 1.0);
           }
-          const er = isEnderman ? 0.88 : 0.1, eg = isEnderman ? 0.22 : 0.1, eb = isEnderman ? 0.95 : 0.12;
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 + lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 + lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
-          this._drawColorBox(vp, bp, ent.x + cosY * 0.21 - lxOff * 0.75, ent.y + 1.34 * hScale + 0.20, ent.z + sinY * 0.21 - lzOff * 0.75, 0.05, 0.08, 0.08, drawY, er, eg, eb, 1.0);
 
           // Armor, Held Item & Offhand Shield Overlays for Players
           const armor = ent.armorIds;
@@ -2342,9 +2812,16 @@
             }
           }
           if (ent.heldId > 0) {
-            const isBlock = ent.heldId < 100;
-            const hCol = isBlock ? [0.76, 0.64, 0.42] : (ITEMS[ent.heldId]?.tier >= 4 ? [0.30, 0.90, 0.88] : [0.84, 0.86, 0.90]);
-            this._drawColorBox(vp, bp, ent.x - armXOff + cosY * 0.26, ent.y + 0.78 * hScale, ent.z - armZOff + sinY * 0.26, isBlock ? 0.24 : 0.42, isBlock ? 0.24 : 0.10, isBlock ? 0.24 : 0.10, drawY, hCol[0], hCol[1], hCol[2], 1.0);
+            const isBlock = Boolean(BLOCKS[ent.heldId]);
+            const hx = ent.x - armXOff + cosY * 0.26, hy = ent.y + 0.78 * hScale, hz = ent.z - armZOff + sinY * 0.26;
+            const iuv = this.atlas?.itemUvs?.[ent.heldId];
+            if (!isBlock && useTex && iuv && this.itemIconsTex) {
+              this._drawTexturedBox(vp, this.itemIconsTex, iuv, hx, hy, hz, 0.38, 0.38, 0.06, drawY, 1.0);
+              this._restoreBoxProgram(bp);
+            } else {
+              const hCol = isBlock ? [0.76, 0.64, 0.42] : (ITEMS[ent.heldId]?.tier >= 5 ? [0.34, 0.29, 0.38] : (ITEMS[ent.heldId]?.tier >= 4 ? [0.30, 0.90, 0.88] : [0.84, 0.86, 0.90]));
+              this._drawColorBox(vp, bp, hx, hy, hz, isBlock ? 0.24 : 0.42, isBlock ? 0.24 : 0.10, isBlock ? 0.24 : 0.10, drawY, hCol[0], hCol[1], hCol[2], 1.0);
+            }
           }
           if (ent.offhandId === 152) {
             const blkOff = ent.blocking ? 0.26 : 0.08;
@@ -2372,7 +2849,7 @@
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.CULL_FACE);
 
-      if (heldId > 0 && heldId < 100 && BLOCKS[heldId]) {
+      if (heldId > 0 && BLOCKS[heldId]) {
         const b = BLOCKS[heldId];
         const uv = this.atlas.uvs[b.side || b.top] || this.atlas.uvs.stone;
         const il = this.itemLoc;
@@ -2399,6 +2876,13 @@
         gl.drawArrays(gl.TRIANGLES, 0, 36);
         gl.disableVertexAttribArray(il.aPos);
         gl.disableVertexAttribArray(il.aUv);
+      } else if (heldId > 0 && this.entityTextures && this.itemIconsTex && this.atlas?.itemUvs?.[heldId]) {
+        const uv = this.atlas.itemUvs[heldId];
+        const yaw = -0.35 - sw * 0.72 - (heldId === 134 ? bowPull * 0.22 : 0);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        this._drawTexturedBox(vmProj, this.itemIconsTex, uv, hx, hy - 0.12, hz, 0.38, 0.38, 0.045, yaw, Math.max(0.55, skyMult));
+        gl.disable(gl.BLEND);
       } else {
         const bp = this.boxLoc;
         gl.useProgram(bp.prog);
@@ -2412,7 +2896,7 @@
           this._drawColorBox(vmProj, bp, hx + 0.05, hy - 0.14, hz, 0.17, 0.42, 0.17, -0.35 - sw * 0.7, 0.86, 0.66, 0.49, 1.0);
         } else {
           const def = ITEMS ? ITEMS[heldId] : null;
-          const tierCols = { 1: [0.72, 0.54, 0.32], 2: [0.62, 0.65, 0.70], 3: [0.88, 0.90, 0.94], 4: [0.30, 0.90, 0.88] };
+          const tierCols = { 1: [0.72, 0.54, 0.32], 2: [0.62, 0.65, 0.70], 3: [0.88, 0.90, 0.94], 4: [0.30, 0.90, 0.88], 5: [0.34, 0.29, 0.38] };
           const tc = tierCols[def?.tier] || [0.84, 0.86, 0.90];
           const yaw = -0.32 - sw * 0.75;
           if (def?.tool === 'sword' || def?.tool === 'pickaxe' || def?.tool === 'axe' || def?.tool === 'shovel' || def?.tool === 'hoe') {
@@ -2464,6 +2948,17 @@
       const timeSec = nowMs * 0.001;
       const dtWeather = this._lastWeatherTs > 0 ? Math.min(0.1, (nowMs - this._lastWeatherTs) / 1000) : 0.016;
       this._lastWeatherTs = nowMs;
+      if (this._lightningFlash > 0) this._lightningFlash = Math.max(0, this._lightningFlash - dtWeather);
+      if (world.weather === 'thunder' && world.dimension === 'overworld') {
+        this._lightningTimer -= dtWeather;
+        if (this._lightningTimer <= 0) {
+          this._lightningTimer = 4.5 + Math.random() * 7.5;
+          this._lightningFlash = 0.28;
+          this._lightningX = player.x + (Math.random() - 0.5) * 44;
+          this._lightningZ = player.z + (Math.random() - 0.5) * 44;
+          handState?.onLightning?.();
+        }
+      }
 
       const sky = this.computeSkyColor(world.dayTime, world.dimension, world.weather || 'clear');
       if (handState?.nightVision) sky.skyMult = Math.max(sky.skyMult, 1.0);
@@ -2669,7 +3164,7 @@
         const model = this._modelMat;
         for (let i = 0; i < dropsList.length; i++) {
           const d = dropsList[i];
-          const b = d.itemId < 100 ? BLOCKS[d.itemId] : null;
+          const b = BLOCKS[d.itemId] || null;
           if (!b) continue;
           const uv = uvs[b.side || b.top] || uvs.stone;
           const ang = (d.age || 0) * 2.4;
@@ -2758,15 +3253,21 @@
       if (dropsList && dropsList.length > 0) {
         for (let i = 0; i < dropsList.length; i++) {
           const d = dropsList[i];
-          if (d.itemId < 100) continue;
+          if (BLOCKS[d.itemId]) continue;
           const ang = (d.age || 0) * 2.4;
           const bob = Math.sin((d.age || 0) * 3.5) * 0.07;
-          const col = d.itemId === 104 ? [0.35, 0.95, 0.92]
-            : (d.itemId === 102 ? [0.22, 0.24, 0.28]
-            : (d.itemId === 121 || d.itemId === 124 ? [0.88, 0.24, 0.24]
-            : (d.itemId === 122 || d.itemId === 123 ? [0.95, 0.62, 0.70]
-            : [0.85, 0.86, 0.90])));
-          this._drawColorBox(vp, bp, d.x, d.y + 0.1 + bob, d.z, 0.24, 0.24, 0.10, ang, col[0], col[1], col[2], 1.0);
+          const iuv = this.entityTextures && this.itemIconsTex ? this.atlas?.itemUvs?.[d.itemId] : null;
+          if (iuv) {
+            this._drawTexturedBox(vp, this.itemIconsTex, iuv, d.x, d.y + 0.05 + bob, d.z, 0.26, 0.26, 0.05, ang, sky.skyMult);
+            this._restoreBoxProgram(bp);
+          } else {
+            const col = d.itemId === 104 ? [0.35, 0.95, 0.92]
+              : (d.itemId === 102 ? [0.22, 0.24, 0.28]
+              : (d.itemId === 121 || d.itemId === 124 ? [0.88, 0.24, 0.24]
+              : (d.itemId === 122 || d.itemId === 123 ? [0.95, 0.62, 0.70]
+              : [0.85, 0.86, 0.90])));
+            this._drawColorBox(vp, bp, d.x, d.y + 0.1 + bob, d.z, 0.24, 0.24, 0.10, ang, col[0], col[1], col[2], 1.0);
+          }
         }
       }
 
@@ -2785,10 +3286,11 @@
         }
       }
 
-      // Pooled Rain / Snow Weather Particles (Zero per-frame GC)
-      if (this.weatherFx && world.weather === 'rain' && world.dimension !== 'nether') {
+      // Pooled Rain / Thunder / Snow Weather Particles & Lightning Bolt (Zero per-frame GC)
+      if (this.weatherFx && (world.weather === 'rain' || world.weather === 'thunder') && world.dimension !== 'nether') {
         const isSnow = (typeof world.getBiome === 'function' && world.getBiome(Math.floor(player.x), Math.floor(player.z)) === 'taiga') || player.y >= 56;
-        const fallSpeed = isSnow ? 3.2 : 16.0;
+        const isThunder = world.weather === 'thunder';
+        const fallSpeed = isSnow ? 3.2 : (isThunder ? 21.0 : 16.0);
         const pw = isSnow ? 0.14 : 0.04;
         const ph = isSnow ? 0.14 : 0.55;
         const pts = this._rainPts;
@@ -2807,6 +3309,9 @@
             isSnow ? 0.95 : 0.55, isSnow ? 0.97 : 0.76, 1.0, 0.85
           );
         }
+        if (this._lightningFlash > 0.1) {
+          this._drawColorBox(vp, bp, this._lightningX, eyeY - 10, this._lightningZ, 0.45, 42, 0.45, 0, 0.92, 0.96, 1.0, 0.95);
+        }
       }
 
       // Player Boat / Minecart / Horse mount under feet
@@ -2821,10 +3326,47 @@
         this._drawColorBox(vp, bp, player.x, player.y - 0.58, player.z, 0.54, 0.52, 1.24, by, 0.61, 0.40, 0.23, 1.0);
       }
 
-      // Fishing Bobber
+      // Fishing Bobber & Curved 3D Line
       if (handState?.bobber) {
         const fb = handState.bobber;
         this._drawColorBox(vp, bp, fb.x, fb.y, fb.z, 0.16, 0.18, 0.16, 0, fb.bite ? 0.98 : 0.92, fb.bite ? 0.92 : 0.22, 0.22, 1.0);
+        const sx = player.x + dir.x * 0.45 - dir.z * 0.28;
+        const sy = eyeY - 0.18;
+        const sz = player.z + dir.z * 0.45 + dir.x * 0.28;
+        const lv = this._lineVerts;
+        for (let s = 0; s < 8; s++) {
+          const u = s / 7;
+          lv[s * 3] = sx + (fb.x - sx) * u;
+          lv[s * 3 + 1] = sy + (fb.y + 0.1 - sy) * u - Math.sin(u * Math.PI) * 0.25;
+          lv[s * 3 + 2] = sz + (fb.z - sz) * u;
+        }
+        if (bp.aShade >= 0) {
+          gl.disableVertexAttribArray(bp.aShade);
+          gl.vertexAttrib1f(bp.aShade, 1.0);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.selVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, lv, gl.DYNAMIC_DRAW);
+        gl.vertexAttribPointer(bp.aPos, 3, gl.FLOAT, false, 12, 0);
+        gl.uniformMatrix4fv(bp.uMvp, false, vp);
+        gl.uniform4f(bp.uColor, 0.92, 0.94, 0.96, 1.0);
+        gl.drawArrays(gl.LINE_STRIP, 0, 8);
+        this._restoreBoxProgram(bp);
+      }
+
+      // 3D In-World Sign Text Boards
+      if (this.signText && handState?.signs && world) {
+        for (const [sKey, sTxt] of Object.entries(handState.signs)) {
+          if (!sTxt) continue;
+          const parts = sKey.split(',');
+          const sx = parts[0] | 0, sy = parts[1] | 0, sz = parts[2] | 0;
+          if ((sx - player.x) ** 2 + (sz - player.z) ** 2 > 196) continue;
+          if (world.getBlock(sx, sy, sz) !== 76) continue;
+          const sDir = world.getMeta(sx, sy, sz) & 3;
+          const rotY = (sDir === 0 || sDir === 2) ? 0 : Math.PI * 0.5;
+          const stex = this._getSignTexture(sTxt);
+          this._drawTexturedBox(vp, stex, [0, 0, 1, 1], sx + 0.5, sy + 0.54, sz + 0.5, 0.80, 0.40, 0.16, rotY, sky.skyMult);
+          this._restoreBoxProgram(bp);
+        }
       }
 
       // Primed TNT blinking entities

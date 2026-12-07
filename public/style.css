@@ -691,6 +691,12 @@ textarea {
 .touch-controls {
   --touch-scale: 1;
   --touch-opacity: 0.85;
+  --dpad-dx: 0px;
+  --dpad-dy: 0px;
+  --joy-dx: 0px;
+  --joy-dy: 0px;
+  --actions-dx: 0px;
+  --actions-dy: 0px;
 }
 
 .mc-dpad, .joy-base, .touch-actions {
@@ -698,12 +704,16 @@ textarea {
 }
 
 .mc-dpad {
-  transform: scale(var(--touch-scale, 1));
+  transform: translate(var(--dpad-dx, 0px), var(--dpad-dy, 0px)) scale(var(--touch-scale, 1));
   transform-origin: bottom left;
 }
 
+.joy-base {
+  transform: translate(var(--joy-dx, 0px), var(--joy-dy, 0px));
+}
+
 .touch-actions {
-  transform: scale(var(--touch-scale, 1));
+  transform: translate(var(--actions-dx, 0px), var(--actions-dy, 0px)) scale(var(--touch-scale, 1));
   transform-origin: bottom right;
 }
 
@@ -2330,4 +2340,134 @@ textarea {
 .touch-controls.touch-preset-high .joy-zone,
 .touch-controls.touch-preset-high .touch-actions {
   margin-bottom: 24px;
+}
+
+.tool-hud {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 19, 28, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #e2e8f0;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+}
+
+.minimap-canvas {
+  width: 72px;
+  height: 72px;
+  border: 2px solid #0f131a;
+  border-radius: 4px;
+  image-rendering: pixelated;
+  background: #141923;
+}
+
+.brew-timer-bar {
+  position: relative;
+  height: 18px;
+  background: #232732;
+  border: 2px solid #101218;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brew-timer-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  transition: width 0.08s linear;
+}
+
+.brew-timer-bar span {
+  position: relative;
+  z-index: 1;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.adv-tree-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.adv-node {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #242936;
+  border: 2px solid #12151c;
+  border-radius: 4px;
+  opacity: 0.62;
+}
+
+.adv-node.unlocked {
+  opacity: 1;
+  border-color: #3a9f45;
+  background: linear-gradient(180deg, #27362b, #1d2820);
+}
+
+.adv-node-icon {
+  font-size: 20px;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.adv-node-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.adv-node-desc {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.touch-edit-bar {
+  position: fixed;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 20, 30, 0.94);
+  border: 2px solid #48c958;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #f8fafc;
+  font-size: 12px;
+  pointer-events: auto;
+  max-width: 94vw;
+}
+
+.touch-controls.touch-editing .mc-dpad,
+.touch-controls.touch-editing .joy-base,
+.touch-controls.touch-editing .touch-actions {
+  outline: 2px dashed #48c958;
+  outline-offset: 4px;
+  cursor: move;
+  pointer-events: auto;
+}
+
+.mc-btn.active {
+  background: #357c3e;
+  border-color: #5ee66c;
 }

@@ -291,6 +291,42 @@
     </div>
   </div>
 
+  <!-- Edit Saved World Modal -->
+  <div id="world-edit-modal" class="pause-overlay hidden">
+    <div class="mc-pause-shell create-world-shell">
+      <div class="mc-settings-head">
+        <button id="we-cancel-btn" class="mc-btn mc-btn-sm" type="button">◀ Back</button>
+        <h2 class="mc-heading" style="margin:0;">Edit World</h2>
+      </div>
+      <form id="we-form" class="cw-grid">
+        <input id="we-id" type="hidden" />
+        <div class="mc-setting-row">
+          <span>World Name</span>
+          <input id="we-name" type="text" maxlength="32" required />
+        </div>
+        <div class="mc-setting-row">
+          <span>Default Game Mode</span>
+          <select id="we-gamemode">
+            <option value="survival">Survival</option>
+            <option value="creative">Creative</option>
+          </select>
+        </div>
+        <div class="mc-setting-row">
+          <span>Difficulty</span>
+          <select id="we-difficulty">
+            <option value="peaceful">Peaceful (No Monsters)</option>
+            <option value="easy">Easy</option>
+            <option value="normal">Normal</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button id="we-save-btn" class="mc-btn mc-green" type="submit">Save Changes</button>
+          <button id="we-dup-btn" class="mc-btn" type="button">Duplicate World</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Guest Log Out Backup Prompt -->
   <div id="guest-logout-modal" class="pause-overlay hidden">
     <div class="pause-box">
@@ -359,6 +395,10 @@
     <div id="hud-top" class="hud-top">
       <div id="hud-banner">NarraMC | Click to look | E Blocks | 1-9 Hotbar | F / 2x Space Fly | Ctrl / 2x W Sprint</div>
       <div id="coords-hud" class="coords-hud hidden">Pos: 0, 0, 0</div>
+      <div id="tool-hud" class="tool-hud hidden">
+        <span id="tool-hud-text"></span>
+        <canvas id="minimap-canvas" width="96" height="96" class="minimap-canvas hidden"></canvas>
+      </div>
       <div id="debug-panel" class="debug-panel hidden"></div>
     </div>
 
@@ -409,7 +449,7 @@
       </div>
 
       <!-- Bedrock Right-Hand Action Cluster -->
-      <div class="touch-actions">
+      <div id="touch-actions" class="touch-actions">
         <div class="touch-row touch-row-mini">
           <button id="btn-drop" class="t-btn sm hidden" type="button">Drop</button>
           <button id="btn-fly" class="t-btn sm" type="button">Fly</button>
@@ -422,6 +462,15 @@
           <button id="btn-sneak-right" class="t-btn sneak-right hidden" type="button" title="Sneak / Crouch">◆</button>
           <button id="btn-down" class="t-btn hidden" type="button" title="Fly Down">▼</button>
           <button id="btn-jump" class="t-btn green jump-big" type="button" title="Jump (2x Fly)">▲</button>
+        </div>
+      </div>
+
+      <!-- Custom Touch Button Repositioner Overlay -->
+      <div id="touch-edit-bar" class="touch-edit-bar hidden">
+        <span>Drag D-Pad, Stick &amp; Action Buttons to reposition</span>
+        <div style="display:flex;gap:8px;">
+          <button id="touch-edit-reset" class="mc-btn mc-btn-sm" type="button">Reset</button>
+          <button id="touch-edit-done" class="mc-btn mc-btn-sm mc-green" type="button">Done</button>
         </div>
       </div>
     </div>
@@ -471,7 +520,8 @@
       <div class="inv-box inv-box-wide mc-panel">
         <div class="card-head">
           <h2 id="inv-title">All Blocks</h2>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button id="touch-split-btn" class="mc-btn mc-btn-sm hidden" type="button" title="Split Half Stack on Tap">✂ Split: OFF</button>
             <button id="toggle-recipe-book-btn" class="mc-btn mc-btn-sm hidden" type="button">📖 Recipes</button>
             <span id="inv-hover-name" class="badge">Click to select</span>
           </div>
@@ -606,13 +656,59 @@
     </div>
 
     <div id="brewing-overlay" class="pause-overlay hidden">
-      <div class="mc-pause-shell" style="width:min(460px,95vw);">
+      <div class="mc-pause-shell" style="width:min(480px,95vw);">
         <div class="mc-modal-head">
           <h2 class="mc-heading" style="margin:0;">Brewing Stand</h2>
           <button id="brew-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
         </div>
-        <div id="brew-mats" class="badge" style="margin-bottom:10px;">Water Bottles: 0 | Nether Wart: 0</div>
+        <div id="brew-mats" class="badge" style="margin-bottom:8px;">Water Bottles: 0 | Nether Wart: 0 | Blaze Powder: 0</div>
+        <div id="brew-timer-bar" class="brew-timer-bar hidden"><div id="brew-timer-fill" class="brew-timer-fill"></div><span id="brew-timer-lbl">Brewing...</span></div>
         <div id="brew-list" class="trade-list"></div>
+      </div>
+    </div>
+
+    <div id="smithing-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(440px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Smithing Table</h2>
+          <button id="smithing-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="smithing-status" class="badge" style="margin-bottom:10px;">Netherite Ingots: 0</div>
+        <div id="smithing-info" class="muted" style="margin-bottom:12px;">Hold Diamond Armor or Tools to upgrade to Netherite while keeping enchantments!</div>
+        <button id="smithing-upgrade-btn" class="mc-btn mc-green" type="button">Upgrade Held Diamond Gear</button>
+      </div>
+    </div>
+
+    <div id="beacon-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(440px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Beacon Pyramid</h2>
+          <button id="beacon-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="beacon-pyramid-status" class="badge" style="margin-bottom:10px;">Pyramid Base: Checking...</div>
+        <div id="beacon-powers" class="trade-list"></div>
+      </div>
+    </div>
+
+    <div id="stonecutter-overlay" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(460px,95vw);">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Stonecutter</h2>
+          <button id="stonecutter-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="stonecutter-info" class="badge" style="margin-bottom:10px;">Hold Stone, Cobblestone, Deepslate, or Sandstone</div>
+        <div id="stonecutter-list" class="trade-list"></div>
+      </div>
+    </div>
+
+    <div id="adv-modal" class="pause-overlay hidden">
+      <div class="mc-pause-shell" style="width:min(540px,95vw);max-height:85vh;overflow-y:auto;">
+        <div class="mc-modal-head">
+          <h2 class="mc-heading" style="margin:0;">Advancements</h2>
+          <button id="adv-close-btn" class="mc-btn mc-btn-sm" type="button">Close (ESC)</button>
+        </div>
+        <div id="adv-summary" class="badge" style="margin-bottom:10px;">0 / 0 Completed</div>
+        <div id="adv-tree-grid" class="adv-tree-grid"></div>
       </div>
     </div>
 
@@ -647,6 +743,7 @@
             <h2 class="mc-heading">Game Menu</h2>
             <div class="mc-btn-stack">
               <button id="resume-btn" class="mc-btn mc-green" type="button">Resume Game</button>
+              <button id="open-adv-btn" class="mc-btn" type="button">Advancements</button>
               <button id="open-settings-btn" class="mc-btn" type="button">Settings</button>
               <button id="pause-fullscreen-btn" class="mc-btn" type="button">Toggle Fullscreen</button>
               <button id="exit-world-btn" class="mc-btn mc-danger" type="button">Save &amp; Quit to Title</button>
@@ -790,6 +887,10 @@
               <span>Look Sensitivity: <strong id="pause-sens-val">100%</strong></span>
               <input id="pause-sens" type="range" min="5" max="35" step="1" value="16" />
             </div>
+            <div class="mc-setting-row">
+              <span>Button Layout</span>
+              <button id="pause-touch-reposition-btn" class="mc-btn mc-btn-sm" type="button">Customize Touch Layout</button>
+            </div>
           </div>
 
           <!-- Video Tab -->
@@ -846,6 +947,27 @@
               <select id="pause-blob-shadows">
                 <option value="on">ON (Ground Soft)</option>
                 <option value="off">OFF (FPS Boost)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Entity Textures &amp; Skins</span>
+              <select id="pause-entity-tex">
+                <option value="on">ON (Detailed Mobs)</option>
+                <option value="off">OFF (Fast Flat)</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>3D Sign Text</span>
+              <select id="pause-sign-text">
+                <option value="on">ON (Readable Boards)</option>
+                <option value="off">OFF</option>
+              </select>
+            </div>
+            <div class="mc-setting-row">
+              <span>Biome Grass Tint</span>
+              <select id="pause-biome-tint">
+                <option value="on">ON (Lush Variation)</option>
+                <option value="off">OFF</option>
               </select>
             </div>
             <div class="mc-setting-row">
@@ -911,14 +1033,14 @@
     </div>
   </div>
 
-  <script src="/config.js?v=20261207v9"></script>
-  <script src="/world.js?v=20261207v9"></script>
-  <script src="/mobs.js?v=20261207v9"></script>
-  <script src="/engine.js?v=20261207v9"></script>
-  <script src="/audio.js?v=20261207v9"></script>
-  <script src="/storage.js?v=20261207v9"></script>
-  <script src="/supabase-client.js?v=20261207v9"></script>
-  <script src="/p2p.js?v=20261207v9"></script>
-  <script src="/app.js?v=20261207v9"></script>
+  <script src="/config.js?v=20261207v10"></script>
+  <script src="/world.js?v=20261207v10"></script>
+  <script src="/mobs.js?v=20261207v10"></script>
+  <script src="/engine.js?v=20261207v10"></script>
+  <script src="/audio.js?v=20261207v10"></script>
+  <script src="/storage.js?v=20261207v10"></script>
+  <script src="/supabase-client.js?v=20261207v10"></script>
+  <script src="/p2p.js?v=20261207v10"></script>
+  <script src="/app.js?v=20261207v10"></script>
 </body>
 </html>

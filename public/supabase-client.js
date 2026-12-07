@@ -306,6 +306,7 @@
   async function saveWorld(id, patch) {
     const sess = await ensureSession();
     const body = { updated_at: new Date().toISOString() };
+    if (typeof patch.name === 'string' && patch.name.trim()) body.name = patch.name.trim().slice(0, 32);
     if (typeof patch.dayTime === 'number') body.day_time = patch.dayTime | 0;
     if (patch.player) body.player = patch.player;
     if (patch.edits && Object.keys(patch.edits).length > 0) {

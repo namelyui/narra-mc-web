@@ -108,6 +108,31 @@
     { id: 99, name: 'Gold Ore',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'gold_ore', side: 'gold_ore', bottom: 'gold_ore', color: '#d4af37', hardness: 3.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 172, mat: 'stone', maxStack: 64 }
   ];
 
+  // Append-only Phase 2 & 3 Blocks [200..222] (fits in 1-byte Uint8Array chunks while leaving 100..199 free for ITEMS)
+  BLOCKS[200] = { id: 200, name: 'Ancient Debris',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'ancient_debris_top', side: 'ancient_debris_side', bottom: 'ancient_debris_top', color: '#6b4d44', hardness: 6.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 200, mat: 'stone', maxStack: 64 };
+  BLOCKS[201] = { id: 201, name: 'Smithing Table',    solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'smithing_top', side: 'smithing_side', bottom: 'planks', color: '#3b323d', hardness: 2.0, tool: 'axe', dropId: 201, mat: 'wood', interactive: 'smithing', maxStack: 64 };
+  BLOCKS[202] = { id: 202, name: 'Shulker Box',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'shulker_box', side: 'shulker_box', bottom: 'shulker_box', color: '#9c6aad', hardness: 2.0, tool: 'pickaxe', dropId: 202, mat: 'stone', interactive: 'shulker', maxStack: 1 };
+  BLOCKS[203] = { id: 203, name: 'Beacon',            solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 15, top: 'beacon', side: 'beacon', bottom: 'obsidian', color: '#6ef2ec', hardness: 3.0, tool: 'pickaxe', dropId: 203, mat: 'stone', interactive: 'beacon', maxStack: 64 };
+  BLOCKS[204] = { id: 204, name: 'Purpur Block',      solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'purpur', side: 'purpur', bottom: 'purpur', color: '#a979ad', hardness: 2.2, tool: 'pickaxe', requiresPickaxe: true, dropId: 204, mat: 'stone', maxStack: 64 };
+  BLOCKS[205] = { id: 205, name: 'End Rod',           solid: false, transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 14, shape: 'end_rod', top: 'end_rod', side: 'end_rod', bottom: 'end_rod', color: '#f8e6ff', hardness: 0.4, tool: null, dropId: 205, mat: 'stone', maxStack: 64 };
+  BLOCKS[206] = { id: 206, name: 'Lantern',           solid: false, transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 15, shape: 'lantern', top: 'lantern', side: 'lantern', bottom: 'lantern', color: '#f9a825', hardness: 0.8, tool: 'pickaxe', dropId: 206, mat: 'stone', maxStack: 64 };
+  BLOCKS[207] = { id: 207, name: 'Campfire',          solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, emissive: true, light: 14, shape: 'campfire', top: 'campfire_top', side: 'campfire_side', bottom: 'cobble', color: '#e67e22', hardness: 1.0, tool: 'axe', dropId: 102, mat: 'wood', interactive: 'campfire', maxStack: 64 };
+  BLOCKS[208] = { id: 208, name: 'Glass Pane',        solid: true,  transparent: true,  liquid: false, cross: false, translucent: true,  shape: 'pane', directional: true, top: 'glass', side: 'glass', bottom: 'glass', color: '#b4ecff', hardness: 0.4, tool: null, dropId: 0, mat: 'glass', maxStack: 64 };
+  BLOCKS[209] = { id: 209, name: 'Iron Bars',         solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'bars', directional: true, top: 'iron_bars', side: 'iron_bars', bottom: 'iron_bars', color: '#94a3b8', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 209, mat: 'stone', maxStack: 64 };
+  BLOCKS[210] = { id: 210, name: 'Ender Chest',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, light: 6, top: 'chest_top', side: 'ender_chest_side', front: 'ender_chest_front', bottom: 'obsidian', color: '#1b363a', hardness: 4.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 23, mat: 'stone', interactive: 'ender_chest', maxStack: 64 };
+  BLOCKS[211] = { id: 211, name: 'Stonecutter',       solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'stonecutter_top', side: 'stonecutter_side', bottom: 'cobble', color: '#8f969e', hardness: 2.0, tool: 'pickaxe', requiresPickaxe: true, dropId: 211, mat: 'stone', interactive: 'stonecutter', maxStack: 64 };
+  BLOCKS[212] = { id: 212, name: 'Jukebox',           solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'jukebox_top', side: 'jukebox_side', bottom: 'planks', color: '#7b4c2e', hardness: 1.8, tool: 'axe', dropId: 212, mat: 'wood', interactive: 'jukebox', maxStack: 64 };
+  BLOCKS[213] = { id: 213, name: 'Redstone Repeater', solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'repeater', directional: true, top: 'repeater_off', side: 'repeater_off', bottom: 'stone', color: '#b4b8c2', hardness: 0.3, tool: null, dropId: 213, mat: 'stone', interactive: 'repeater', maxStack: 64 };
+  BLOCKS[214] = { id: 214, name: 'Hopper',            solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'hopper', top: 'hopper_top', side: 'hopper_side', bottom: 'hopper_side', color: '#4c515c', hardness: 2.2, tool: 'pickaxe', requiresPickaxe: true, dropId: 214, mat: 'stone', interactive: 'hopper', maxStack: 64 };
+  BLOCKS[215] = { id: 215, name: 'Dispenser',         solid: true,  transparent: false, liquid: false, cross: false, translucent: false, directional: true, top: 'furnace_top', side: 'furnace_side', front: 'dispenser_front', bottom: 'cobble', color: '#7e838c', hardness: 2.5, tool: 'pickaxe', requiresPickaxe: true, dropId: 215, mat: 'stone', interactive: 'dispenser', maxStack: 64 };
+  BLOCKS[216] = { id: 216, name: 'Powered Rail',      solid: false, transparent: true,  liquid: false, cross: false, translucent: false, shape: 'carpet', top: 'powered_rail', side: 'powered_rail', bottom: 'powered_rail', color: '#d9a426', hardness: 0.7, tool: 'pickaxe', dropId: 216, mat: 'stone', maxStack: 64 };
+  BLOCKS[217] = { id: 217, name: 'Fire',              solid: false, transparent: true,  liquid: false, cross: true,  translucent: false, emissive: true, light: 14, top: 'fire', side: 'fire', bottom: 'fire', color: '#ff7a18', hardness: 0.05, tool: null, dropId: 0, mat: 'grass', maxStack: 1 };
+  BLOCKS[218] = { id: 218, name: 'Cherry Log',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'cherry_log_top', side: 'cherry_log_side', bottom: 'cherry_log_top', color: '#5b3940', hardness: 2.0, tool: 'axe', dropId: 218, mat: 'wood', maxStack: 64 };
+  BLOCKS[219] = { id: 219, name: 'Cherry Leaves',     solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, lightBlock: 1, top: 'cherry_leaves', side: 'cherry_leaves', bottom: 'cherry_leaves', color: '#f3a4c8', hardness: 0.25, tool: null, dropId: 0, mat: 'grass', maxStack: 64 };
+  BLOCKS[220] = { id: 220, name: 'Terracotta',        solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'terracotta', side: 'terracotta', bottom: 'terracotta', color: '#a85d44', hardness: 1.6, tool: 'pickaxe', requiresPickaxe: true, dropId: 220, mat: 'stone', maxStack: 64 };
+  BLOCKS[221] = { id: 221, name: 'Red Sand',          solid: true,  transparent: false, liquid: false, cross: false, translucent: false, top: 'red_sand', side: 'red_sand', bottom: 'red_sand', color: '#c45b2d', hardness: 0.6, tool: 'shovel', dropId: 221, mat: 'sand', maxStack: 64 };
+  BLOCKS[222] = { id: 222, name: 'Wither Skull',      solid: true,  transparent: true,  liquid: false, cross: false, translucent: false, shape: 'skull', top: 'wither_skull', side: 'wither_skull', bottom: 'wither_skull', color: '#22262e', hardness: 1.0, tool: null, dropId: 222, mat: 'stone', maxStack: 64 };
+
   const ITEMS = {
     101: { id: 101, name: 'Stick',           maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     102: { id: 102, name: 'Coal',            maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
@@ -192,7 +217,43 @@
     186: { id: 186, name: 'Ghast Tear',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     187: { id: 187, name: 'Spider Eye',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
     188: { id: 188, name: 'Magma Cream',     maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
-    189: { id: 189, name: 'Golden Carrot',   maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 6 }
+    189: { id: 189, name: 'Golden Carrot',   maxStack: 64, tool: null,      speed: 1.0, tier: 0, food: 6 },
+    // Phase 2 & 3 Items [300..323]
+    300: { id: 300, name: 'Netherite Scrap',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    301: { id: 301, name: 'Netherite Ingot',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    302: { id: 302, name: 'Netherite Pickaxe',    maxStack: 1,  tool: 'pickaxe', speed: 12.0, tier: 4, damage: 6 },
+    303: { id: 303, name: 'Netherite Axe',        maxStack: 1,  tool: 'axe',     speed: 12.0, tier: 4, damage: 9 },
+    304: { id: 304, name: 'Netherite Shovel',     maxStack: 1,  tool: 'shovel',  speed: 12.0, tier: 4, damage: 5 },
+    305: { id: 305, name: 'Netherite Sword',      maxStack: 1,  tool: 'sword',   speed: 12.0, tier: 4, damage: 9 },
+    306: { id: 306, name: 'Netherite Helmet',     maxStack: 1,  armorSlot: 'head',  defense: 4 },
+    307: { id: 307, name: 'Netherite Chestplate', maxStack: 1,  armorSlot: 'chest', defense: 9 },
+    308: { id: 308, name: 'Netherite Leggings',   maxStack: 1,  armorSlot: 'legs',  defense: 7 },
+    309: { id: 309, name: 'Netherite Boots',      maxStack: 1,  armorSlot: 'feet',  defense: 4 },
+    310: { id: 310, name: 'Elytra',               maxStack: 1,  armorSlot: 'chest', defense: 1, elytra: true },
+    311: { id: 311, name: 'Firework Rocket',      maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    312: { id: 312, name: 'Shulker Shell',        maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    313: { id: 313, name: 'Nether Star',          maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    314: { id: 314, name: 'Milk Bucket',          maxStack: 1,  tool: null,      speed: 1.0, tier: 0 },
+    315: { id: 315, name: 'Splash Healing Potion', maxStack: 1, splashPotion: 'heal' },
+    316: { id: 316, name: 'Splash Poison Potion',  maxStack: 1, splashPotion: 'poison' },
+    317: { id: 317, name: 'Compass',              maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    318: { id: 318, name: 'Clock',                maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    319: { id: 319, name: 'Map',                  maxStack: 64, tool: null,      speed: 1.0, tier: 0 },
+    320: { id: 320, name: 'Music Disc - Calm',    maxStack: 1,  musicDisc: true },
+    321: { id: 321, name: 'Music Disc - Nether',  maxStack: 1,  musicDisc: true },
+    322: { id: 322, name: 'Music Disc - Chiptune', maxStack: 1, musicDisc: true },
+    323: { id: 323, name: 'Cherry Sapling',       maxStack: 64, tool: null,      speed: 1.0, tier: 0 }
+  };
+
+  const SMITHING_UPGRADES = {
+    113: 302,
+    128: 303,
+    129: 304,
+    120: 305,
+    144: 306,
+    145: 307,
+    150: 308,
+    151: 309
   };
 
   const BREW_RECIPES = {
@@ -217,7 +278,9 @@
     19:  { out: 102, count: 1 },
     46:  { out: 102, count: 1 },
     87:  { out: 102, count: 1 },
-    21:  { out: 8,   count: 1 }
+    218: { out: 102, count: 1 },
+    21:  { out: 8,   count: 1 },
+    200: { out: 300, count: 1 }
   };
 
   const FUEL_VALUES = {
@@ -226,7 +289,7 @@
 
   function getItemDef(id) {
     if (!id) return null;
-    if (id < 100) return BLOCKS[id] || null;
+    if (BLOCKS[id]) return BLOCKS[id];
     return ITEMS[id] || null;
   }
 
@@ -327,7 +390,29 @@
     { out: 179, count: 1, in: [[178, 1], [177, 1]] },
     { out: 185, count: 1, in: [[121, 1], [172, 8]] },
     { out: 188, count: 1, in: [[177, 1], [167, 1]] },
-    { out: 189, count: 1, in: [[163, 1], [172, 8]] }
+    { out: 189, count: 1, in: [[163, 1], [172, 8]] },
+    { out: 5,   count: 4, in: [[218, 1]] },
+    { out: 301, count: 1, in: [[300, 4], [172, 4]] },
+    { out: 201, count: 1, in: [[5, 4], [103, 2]] },
+    { out: 202, count: 1, in: [[312, 2], [38, 1]] },
+    { out: 203, count: 1, in: [[9, 5], [23, 3], [313, 1]] },
+    { out: 311, count: 3, in: [[138, 1], [168, 1]] },
+    { out: 315, count: 1, in: [[181, 1], [138, 1]] },
+    { out: 316, count: 1, in: [[184, 1], [138, 1]] },
+    { out: 206, count: 1, in: [[36, 1], [103, 2]] },
+    { out: 207, count: 1, in: [[101, 3], [102, 1], [6, 3]] },
+    { out: 208, count: 16,in: [[9, 6]] },
+    { out: 209, count: 16,in: [[103, 6]] },
+    { out: 210, count: 1, in: [[23, 8], [179, 1]] },
+    { out: 211, count: 1, in: [[103, 1], [3, 3]] },
+    { out: 212, count: 1, in: [[5, 8], [104, 1]] },
+    { out: 213, count: 1, in: [[84, 2], [137, 1], [3, 3]] },
+    { out: 214, count: 1, in: [[103, 5], [38, 1]] },
+    { out: 215, count: 1, in: [[4, 7], [134, 1], [137, 1]] },
+    { out: 216, count: 6, in: [[172, 6], [101, 1], [137, 1]] },
+    { out: 317, count: 1, in: [[103, 4], [137, 1]] },
+    { out: 318, count: 1, in: [[172, 4], [137, 1]] },
+    { out: 319, count: 1, in: [[168, 8], [317, 1]] }
   ];
 
   // Canonical shaped patterns [w, h, cells] (row-major, 0 = empty) for real 2x2 / 3x3 crafting grid
@@ -402,7 +487,24 @@
     { out: 84,  count: 1, w: 1, h: 2, p: [137, 101] },
     { out: 85,  count: 1, w: 3, h: 3, p: [5,5,5, 4,103,4, 4,137,4] },
     { out: 162, count: 1, w: 3, h: 3, p: [0,0,101, 0,101,30, 101,0,30], mirror: true },
-    { out: 170, count: 1, w: 3, h: 2, p: [103,0,103, 103,103,103] }
+    { out: 170, count: 1, w: 3, h: 2, p: [103,0,103, 103,103,103] },
+    { out: 201, count: 1, w: 2, h: 3, p: [103,103, 5,5, 5,5] },
+    { out: 202, count: 1, w: 1, h: 3, p: [312, 38, 312] },
+    { out: 203, count: 1, w: 3, h: 3, p: [9,9,9, 9,313,9, 23,23,23] },
+    { out: 206, count: 1, w: 1, h: 3, p: [103, 36, 103] },
+    { out: 207, count: 1, w: 3, h: 3, p: [0,101,0, 101,102,101, 6,6,6] },
+    { out: 208, count: 16,w: 3, h: 2, p: [9,9,9, 9,9,9] },
+    { out: 209, count: 16,w: 3, h: 2, p: [103,103,103, 103,103,103] },
+    { out: 210, count: 1, w: 3, h: 3, p: [23,23,23, 23,179,23, 23,23,23] },
+    { out: 211, count: 1, w: 3, h: 2, p: [0,103,0, 3,3,3] },
+    { out: 212, count: 1, w: 3, h: 3, p: [5,5,5, 5,104,5, 5,5,5] },
+    { out: 213, count: 1, w: 3, h: 2, p: [84,137,84, 3,3,3] },
+    { out: 214, count: 1, w: 3, h: 3, p: [103,0,103, 103,38,103, 0,103,0] },
+    { out: 215, count: 1, w: 3, h: 3, p: [4,4,4, 4,134,4, 4,137,4] },
+    { out: 216, count: 6, w: 3, h: 3, p: [172,0,172, 172,101,172, 172,137,172] },
+    { out: 317, count: 1, w: 3, h: 3, p: [0,103,0, 103,137,103, 0,103,0] },
+    { out: 318, count: 1, w: 3, h: 3, p: [0,172,0, 172,137,172, 0,172,0] },
+    { out: 319, count: 1, w: 3, h: 3, p: [168,168,168, 168,317,168, 168,168,168] }
   ];
 
   function matchCraftingGrid(cells, gridSize = 2) {
@@ -428,6 +530,7 @@
       if (items[0] === 19) return { out: 17, count: 4 };
       if (items[0] === 46) return { out: 18, count: 4 };
       if (items[0] === 87) return { out: 5, count: 4 };
+      if (items[0] === 218) return { out: 5, count: 4 };
       if (items[0] === 176) return { out: 177, count: 2 };
       if (items[0] === 3)  return { out: 75, count: 1 };
       if (items[0] === 79) return { out: 167, count: 1 };
@@ -439,6 +542,14 @@
       if ((a === 80 && b === 167) || (a === 167 && b === 80)) return { out: 168, count: 1 };
       if ((a === 178 && b === 177) || (a === 177 && b === 178)) return { out: 179, count: 1 };
       if ((a === 177 && b === 167) || (a === 167 && b === 177)) return { out: 188, count: 1 };
+      if ((a === 138 && b === 168) || (a === 168 && b === 138)) return { out: 311, count: 3 };
+      if ((a === 181 && b === 138) || (a === 138 && b === 181)) return { out: 315, count: 1 };
+      if ((a === 184 && b === 138) || (a === 138 && b === 184)) return { out: 316, count: 1 };
+    }
+    if (items.length === 8) {
+      let s300 = 0, g172 = 0;
+      for (const id of items) { if (id === 300) s300++; else if (id === 172) g172++; }
+      if (s300 === 4 && g172 === 4) return { out: 301, count: 1 };
     }
 
     // 2. Shaped bounding-box exact match (supports mirror for tools)
@@ -478,7 +589,9 @@
     42, 44, 45, 46, 47, 48, 49, 50, 54, 55,
     57, 59, 60, 62, 63, 64, 65, 66, 67, 68,
     69, 70, 71, 72, 73, 74, 75, 76, 79, 80, 81, 82, 83, 84, 85, 87,
-    88, 89, 91, 92, 93, 97, 98, 99
+    88, 89, 91, 92, 93, 97, 98, 99,
+    200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211,
+    212, 213, 214, 215, 216, 218, 219, 220, 221, 222
   ];
 
   function hash2(x, z, seed) {
@@ -700,6 +813,8 @@
       const humid = valueNoise2d(wx * 0.0042, wz * 0.0042, this.seed + 2029);
       const ridge = valueNoise2d(wx * 0.0065, wz * 0.0065, this.seed + 3037);
       if (ridge > 0.42) return 'mountains';
+      if (temp > 0.32 && humid < -0.16) return 'badlands';
+      if (temp > -0.02 && temp < 0.24 && humid > 0.14 && ridge > 0.16) return 'cherry_grove';
       if (temp > 0.22 && humid > 0.24) return 'jungle';
       if (temp <= 0.22 && temp > -0.10 && humid > 0.24) return 'swamp';
       if (temp > 0.28 && humid >= -0.16 && humid <= 0.08) return 'savanna';
@@ -722,8 +837,9 @@
       const d = valueNoise2d(wx * 0.09, wz * 0.09, this.seed + 313);
       let base = 32 + c * 18 + h * 9 + d * 2.5;
       if (bio === 'desert' || bio === 'savanna') base = 31 + c * 7 + h * 3.5 + d * 1.2;
+      else if (bio === 'badlands') base = 35 + Math.abs(c) * 14 + h * 4 + d;
       else if (bio === 'swamp') base = 28 + c * 3.5 + h * 2.5;
-      else if (bio === 'jungle') base = 33 + c * 14 + h * 8 + d * 2;
+      else if (bio === 'jungle' || bio === 'cherry_grove') base = 33 + c * 14 + h * 8 + d * 2;
       else if (bio === 'mountains') base = 44 + Math.abs(c) * 24 + h * 12 + d * 3;
       else if (bio === 'taiga') base = 34 + c * 16 + h * 8 + d * 2;
       return Math.max(6, Math.min(88, Math.round(base)));
@@ -1049,6 +1165,30 @@
             setLocal(clx, pyTop + 1, clz, 96); // End Crystal
           }
         }
+        // Deterministic End City platform & tower at chunk (3,3) -> x=48..63, z=48..63
+        if (cx === 3 && cz === 3) {
+          for (let dx = 2; dx <= 13; dx++) {
+            for (let dz = 2; dz <= 13; dz++) {
+              setLocal(dx, 50, dz, 93);
+              setLocal(dx, 51, dz, 204); // Purpur Courtyard
+            }
+          }
+          for (let dy = 52; dy <= 62; dy++) {
+            for (let dx = 4; dx <= 11; dx++) {
+              for (let dz = 4; dz <= 11; dz++) {
+                const edge = dx === 4 || dx === 11 || dz === 4 || dz === 11;
+                const floor = dy === 52 || dy === 57 || dy === 62;
+                if (edge || floor) setLocal(dx, dy, dz, 204);
+                else setLocal(dx, dy, dz, 0);
+              }
+            }
+          }
+          for (let dy = 52; dy <= 61; dy++) setLocal(6, dy, 6, 66); // Ladder inside End City
+          setLocal(7, 54, 4, 0); setLocal(8, 54, 4, 0);
+          setLocal(4, 59, 7, 205); setLocal(11, 59, 8, 205); // End Rods
+          setLocal(7, 63, 7, 205); setLocal(8, 63, 8, 205);
+          setLocal(7, 63, 8, 38); // Top End City Elytra Treasure Chest (x=55, y=63, z=56)
+        }
         const ck = VoxelWorld.chunkKey(cx, cz);
         applyChunkEditsAndMeta(ck);
         const chunk = { cx, cz, data, meta, maxY, light: null };
@@ -1072,6 +1212,7 @@
               const oh = hash3(wx, y, wz, this.seed + 1999);
               let id = 62; // Netherrack
               if (y === floorY && floorY <= netherLava + 2 && soulPatch) id = 64; // Soul Sand
+              else if (y >= 8 && y <= 22 && (oh & 255) === 0) id = 200; // Rare Ancient Debris
               else if (y > 4 && (oh & 63) === 0) id = 65; // Quartz Ore
               setLocal(lx, y, lz, id);
             }
@@ -1138,49 +1279,62 @@
         return chunk;
       }
 
+      const caveSeed = (this.seed + 777) | 0;
+      const oreSeed = (this.seed + 1909) | 0;
       for (let lx = 0; lx < 16; lx++) {
         const wx = baseX + lx;
         for (let lz = 0; lz < 16; lz++) {
           const wz = baseZ + lz;
+          const colIdx = (lz << 4) | lx;
           const bio = this.getBiome(wx, wz);
-          biomes[(lz << 4) | lx] = bio;
+          biomes[colIdx] = bio;
           const topY = this.getSurfaceHeight(wx, wz, bio);
-          surface[(lz << 4) | lx] = topY;
+          surface[colIdx] = topY;
           const isRavine = topY > SEA_LEVEL + 2 && Math.abs(valueNoise2d(wx * 0.015, wz * 0.015, this.seed + 4242)) < 0.022;
 
-          setLocal(lx, 0, lz, 12); // Bedrock
+          data[colIdx] = 12; // Bedrock y=0
           const effTop = isRavine ? Math.max(12, topY - 16) : topY;
+          if (effTop > maxY) maxY = effTop;
+          const caveLimit = topY - 4 < 22 ? topY - 4 : 22;
+          const subStart = topY - 3;
+
+          const topBlock = (topY <= SEA_LEVEL + 1 && bio !== 'swamp')
+            ? (bio === 'badlands' ? 221 : 10)
+            : (bio === 'desert' ? 10 : (bio === 'badlands' ? 221 : ((bio === 'taiga' || topY >= 56) ? 13 : ((topY <= SEA_LEVEL && bio === 'swamp') ? 21 : 1))));
+          const subBlock = (topY <= SEA_LEVEL + 1 && bio !== 'swamp')
+            ? (bio === 'badlands' ? 221 : 10)
+            : (bio === 'desert' ? 22 : (bio === 'badlands' ? 220 : ((bio === 'mountains' && topY >= 52) ? 3 : 2)));
+
+          let caveCarved = false;
           for (let y = 1; y <= effTop; y++) {
-            if (y > 2 && y < Math.min(22, topY - 4)) {
-              if (caveNoise(wx * 0.09, y * 0.12, wz * 0.09, this.seed + 777) > 0.70) {
-                if (y <= 5) setLocal(lx, y, lz, 49); // Deep cave Lava pockets
+            if (y > 2 && y < caveLimit) {
+              if ((y & 1) === 1) caveCarved = caveNoise(wx * 0.09, y * 0.12, wz * 0.09, caveSeed) > 0.70;
+              if (caveCarved) {
+                if (y <= 5) data[(y << 8) | colIdx] = 49; // Deep cave Lava pockets
                 continue;
               }
             }
-            let b = y <= 14 ? 98 : 3; // Deepslate below y=14, Stone above
+            let b = y <= 14 ? 98 : 3;
             if (y === topY) {
-              if (topY <= SEA_LEVEL + 1 && bio !== 'swamp') b = 10;
-              else if (bio === 'desert') b = 10;
-              else if (bio === 'taiga' || topY >= 56) b = 13;
-              else if (topY <= SEA_LEVEL && bio === 'swamp') b = 21;
-              else b = 1;
-            } else if (y >= topY - 3) {
-              if (topY <= SEA_LEVEL + 1 && bio !== 'swamp') b = 10;
-              else if (bio === 'desert') b = y === topY - 1 ? 10 : 22;
-              else if (bio === 'mountains' && topY >= 52) b = 3;
-              else b = 2;
-            } else {
-              const oreH = hash3(wx, y, wz, this.seed + 1909);
+              b = topBlock;
+            } else if (y >= subStart) {
+              b = (bio === 'desert' && y === topY - 1 && topY > SEA_LEVEL + 1) ? 10 : subBlock;
+            } else if (y <= 34) {
+              const oreH = hash3(wx, y, wz, oreSeed);
               if (y >= 2 && y <= 14 && (oreH & 127) === 0) b = 34;      // Diamond Ore
               else if (y >= 4 && y <= 26 && (oreH & 63) === 1) b = 33;  // Iron Ore
               else if (y >= 4 && y <= 28 && (oreH & 127) === 5) b = 99; // Gold Ore
-              else if (y >= 6 && y <= 34 && (oreH & 31) === 2) b = 32;  // Coal Ore
+              else if (y >= 6 && (oreH & 31) === 2) b = 32;             // Coal Ore
             }
-            setLocal(lx, y, lz, b);
+            data[(y << 8) | colIdx] = b;
           }
 
-          for (let y = topY + 1; y <= SEA_LEVEL; y++) {
-            setLocal(lx, y, lz, (y === SEA_LEVEL && bio === 'taiga') ? 31 : 11); // Water / Ice
+          if (SEA_LEVEL > topY) {
+            if (SEA_LEVEL > maxY) maxY = SEA_LEVEL;
+            const iceTop = bio === 'taiga';
+            for (let y = topY + 1; y <= SEA_LEVEL; y++) {
+              data[(y << 8) | colIdx] = (y === SEA_LEVEL && iceTop) ? 31 : 11;
+            }
           }
 
           if (bio === 'swamp' && topY === SEA_LEVEL && (hash2(wx, wz, this.seed + 612) & 15) === 0) {
@@ -1207,15 +1361,16 @@
           const wz = baseZ + lz;
           const bio = biomes[(lz << 4) | lx];
           const topY = surface[(lz << 4) | lx];
-          if (bio === 'desert' || topY <= SEA_LEVEL + 2 || topY >= 56) continue;
+          if (bio === 'desert' || bio === 'badlands' || topY <= SEA_LEVEL + 2 || topY >= 56) continue;
           const h = hash2(wx, wz, this.seed + 515);
-          const mask = (bio === 'jungle' || bio === 'forest') ? 7 : (bio === 'taiga' ? 11 : (bio === 'savanna' ? 23 : 15));
+          const mask = (bio === 'jungle' || bio === 'forest' || bio === 'cherry_grove') ? 7 : (bio === 'taiga' ? 11 : (bio === 'savanna' ? 23 : 15));
           if ((h & mask) === 0) {
             const isJungle = bio === 'jungle';
             const isSpruce = bio === 'taiga';
-            const isBirch = !isJungle && !isSpruce && bio !== 'savanna' && ((h >>> 6) & 3) === 0;
-            const logId = isJungle ? 87 : (isSpruce ? 46 : (isBirch ? 19 : 6));
-            const leafId = isJungle ? 88 : (isSpruce ? 47 : 7);
+            const isCherry = bio === 'cherry_grove';
+            const isBirch = !isJungle && !isSpruce && !isCherry && bio !== 'savanna' && ((h >>> 6) & 3) === 0;
+            const logId = isCherry ? 218 : (isJungle ? 87 : (isSpruce ? 46 : (isBirch ? 19 : 6)));
+            const leafId = isCherry ? 219 : (isJungle ? 88 : (isSpruce ? 47 : 7));
             const trunkH = isJungle ? 6 + ((h >>> 4) & 3) : (isSpruce ? 5 + ((h >>> 4) & 1) : 4 + ((h >>> 4) & 1));
             for (let dy = 1; dy <= trunkH; dy++) setLocal(lx, topY + dy, lz, logId);
             const leafStart = topY + trunkH - (isSpruce ? 2 : 1);
@@ -1292,6 +1447,38 @@
           }
           setLocal(7, floorY + 1, 7, 38);
           setLocal(6, floorY + 2, 6, 36);
+        }
+        // Lightweight Desert Temple or Shipwreck on deterministic rare hash
+        const sth = hash2(cx, cz, this.seed + 7177);
+        if ((sth & 63) === 0) {
+          const midBio = biomes[(8 << 4) | 8];
+          const midY = surface[(8 << 4) | 8];
+          if (midBio === 'desert' && midY > SEA_LEVEL + 1 && midY < 56) {
+            for (let layer = 0; layer < 4; layer++) {
+              const r = 4 - layer;
+              for (let dx = 8 - r; dx <= 8 + r; dx++) {
+                for (let dz = 8 - r; dz <= 8 + r; dz++) {
+                  const rim = dx === 8 - r || dx === 8 + r || dz === 8 - r || dz === 8 + r;
+                  setLocal(dx, midY + layer + 1, dz, rim ? 22 : (layer === 0 ? 220 : 0));
+                }
+              }
+            }
+            setLocal(8, midY, 8, 67); // Hidden TNT trap below pressure plate
+            setLocal(8, midY + 1, 8, 59);
+            setLocal(6, midY + 1, 8, 38); // Desert Temple Loot Chest
+            setLocal(8, midY + 1, 10, 38);
+          } else if (midY <= SEA_LEVEL - 2) {
+            const wy = Math.max(SEA_LEVEL - 3, midY + 1);
+            for (let dx = 4; dx <= 11; dx++) {
+              for (let dz = 6; dz <= 9; dz++) {
+                const edge = dx === 4 || dx === 11 || dz === 6 || dz === 9;
+                setLocal(dx, wy, dz, 5);
+                setLocal(dx, wy + 1, dz, edge ? 18 : 0);
+              }
+            }
+            for (let dy = 1; dy <= 5; dy++) setLocal(8, wy + dy, 7, 6); // Mast
+            setLocal(9, wy + 1, 7, 38); // Shipwreck Treasure Chest
+          }
         }
         // Deterministic Stronghold End Portal Room at chunk (6,6)
         if (cx === 6 && cz === 6) {
@@ -1421,7 +1608,7 @@
       let moved = 0;
       for (let y = Math.max(1, wy); y < CHUNK_H - 1; y++) {
         const id = this.getBlock(wx, y, wz);
-        if (id !== 10 && id !== 20) {
+        if (id !== 10 && id !== 20 && id !== 221) {
           if (moved === 0 && y > wy + 1) break;
           continue;
         }
@@ -1509,11 +1696,91 @@
       return spreadCount;
     }
 
-    updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14, ignitedTntOut = null) {
+    flowLavaFrom(wx, wy, wz, maxSpread = 6, pendingEdits = null) {
+      const queue = [];
+      const seen = new Set();
+      const pushSeed = (x, y, z, depth) => {
+        if (y < 1 || y >= CHUNK_H) return;
+        const k = `${x},${y},${z}`;
+        if (seen.has(k)) return;
+        seen.add(k);
+        queue.push([x, y, z, depth]);
+      };
+      if (this.getBlock(wx, wy, wz) === 49) pushSeed(wx, wy, wz, 0);
+      else {
+        const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0]];
+        for (const [dx, dy, dz] of dirs) {
+          if (this.getBlock(wx + dx, wy + dy, wz + dz) === 49) pushSeed(wx + dx, wy + dy, wz + dz, 0);
+        }
+      }
+      let spreadCount = 0;
+      while (queue.length > 0 && spreadCount < maxSpread) {
+        const [x, y, z, depth] = queue.shift();
+        const below = this.getBlock(x, y - 1, z);
+        if (y > 1 && below === 11) {
+          this.setBlock(x, y - 1, z, 23, true);
+          if (pendingEdits) pendingEdits[`${x},${y - 1},${z}`] = 23;
+          spreadCount++;
+          continue;
+        }
+        if (y > 1 && below === 0) {
+          this.setBlock(x, y - 1, z, 49, true);
+          if (pendingEdits) pendingEdits[`${x},${y - 1},${z}`] = 49;
+          spreadCount++;
+          pushSeed(x, y - 1, z, depth);
+          continue;
+        }
+        if (depth >= 2) continue;
+        const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (const [dx, dz] of dirs) {
+          const nx = x + dx, nz = z + dz;
+          const nb = this.getBlock(nx, y, nz);
+          if (nb === 11 && spreadCount < maxSpread) {
+            this.setBlock(nx, y, nz, 4, true);
+            if (pendingEdits) pendingEdits[`${nx},${y},${nz}`] = 4;
+            spreadCount++;
+          } else if (nb === 0 && spreadCount < maxSpread) {
+            this.setBlock(nx, y, nz, 49, true);
+            if (pendingEdits) pendingEdits[`${nx},${y},${nz}`] = 49;
+            spreadCount++;
+            pushSeed(nx, y, nz, depth + 1);
+          }
+        }
+      }
+      return spreadCount;
+    }
+
+    tickFireAt(wx, wy, wz, pendingEdits = null) {
+      if (this.getBlock(wx, wy, wz) !== 217) return 0;
+      let changes = 0;
+      const flammable = new Set([5, 6, 7, 15, 17, 18, 19, 30, 35, 39, 40, 42, 46, 47, 74, 76, 87, 88, 218, 219]);
+      const dirs = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+      for (const [dx, dy, dz] of dirs) {
+        const nx = wx + dx, ny = wy + dy, nz = wz + dz;
+        const bid = this.getBlock(nx, ny, nz);
+        if (flammable.has(bid)) {
+          this.setBlock(nx, ny, nz, Math.random() < 0.55 ? 217 : 0, true);
+          if (pendingEdits) pendingEdits[`${nx},${ny},${nz}`] = this.getBlock(nx, ny, nz);
+          changes++;
+          break;
+        }
+      }
+      const under = this.getBlock(wx, wy - 1, wz);
+      if (under !== 62 && Math.random() < 0.35) {
+        this.setBlock(wx, wy, wz, 0, true);
+        if (pendingEdits) pendingEdits[`${wx},${wy},${wz}`] = 0;
+        changes++;
+      }
+      return changes;
+    }
+
+    updateRedstoneFrom(wx, wy, wz, pendingEdits = null, radius = 14, ignitedTntOut = null, dispOut = null) {
       const dustPos = [];
       const lampPos = [];
       const pistonPos = [];
       const torchPos = [];
+      const repeaterPos = [];
+      const dispPos = [];
       const activeSeeds = [];
       const visited = new Set();
       const q = [];
@@ -1528,6 +1795,8 @@
         else if (id === 60 || id === 61) lampPos.push([x, y, z]);
         else if (id === 85) pistonPos.push([x, y, z]);
         else if (id === 84) torchPos.push([x, y, z]);
+        else if (id === 213) repeaterPos.push([x, y, z]);
+        else if (id === 215) dispPos.push([x, y, z]);
         else if (
           id === 58 ||
           (id === 59 && this._activePlates?.has(`${x},${y},${z}`)) ||
@@ -1541,7 +1810,7 @@
           const k = `${nx},${ny},${nz}`;
           if (scanned.has(k) || ny < 1 || ny >= CHUNK_H) continue;
           const nid = this.getBlock(nx, ny, nz);
-          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 75 || nid === 84 || nid === 85 || nid === 74) {
+          if (nid === 55 || nid === 56 || nid === 57 || nid === 58 || nid === 59 || nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 75 || nid === 84 || nid === 85 || nid === 74 || nid === 213 || nid === 215 || nid === 216) {
             scanned.add(k);
             scanQueue.push([nx, ny, nz, d + 1]);
           }
@@ -1562,7 +1831,7 @@
             if (ny < 1 || ny >= CHUNK_H) continue;
             const nid = this.getBlock(nx, ny, nz);
             const nk = `${nx},${ny},${nz}`;
-            if (nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 85 || nid === 74 || nid === 84) {
+            if (nid === 60 || nid === 61 || nid === 42 || nid === 43 || nid === 67 || nid === 85 || nid === 74 || nid === 84 || nid === 213 || nid === 215 || nid === 216) {
               poweredKeys.add(nk);
             }
             if ((nid === 55 || nid === 56) && !visited.has(nk)) {
@@ -1599,6 +1868,40 @@
         if (!inputPwr) torchSeeds.push([tx, ty, tz, 15]);
       }
       if (torchSeeds.length > 0) runBfs(torchSeeds);
+
+      // Repeater directional boost pass (propagates 15 power forward along facing vector)
+      const repFace = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+      const repSeeds = [];
+      for (const [rx, ry, rz] of repeaterPos) {
+        const rm = this.getMeta(rx, ry, rz);
+        const dir = rm & 3;
+        const [fx, fz] = repFace[dir];
+        const bx = rx - fx, bz = rz - fz;
+        const backId = this.getBlock(bx, ry, bz);
+        const backPowered = poweredKeys.has(`${bx},${ry},${bz}`) || backId === 58 || (backId === 84 && !(this.getMeta(bx, ry, bz) & 4));
+        const wantOn = backPowered ? 1 : 0;
+        const nextMeta = (rm & 0b1011) | (wantOn ? 4 : 0);
+        if (nextMeta !== rm) this.setMeta(rx, ry, rz, nextMeta, true);
+        if (backPowered) {
+          const nx = rx + fx, nz = rz + fz;
+          const nk = `${nx},${ry},${nz}`;
+          poweredKeys.add(nk);
+          const nid = this.getBlock(nx, ry, nz);
+          if ((nid === 55 || nid === 56) && !visited.has(nk)) repSeeds.push([nx, ry, nz, 15]);
+        }
+      }
+      if (repSeeds.length > 0) runBfs(repSeeds);
+
+      for (const [dx, dy, dz] of dispPos) {
+        const dk = `${dx},${dy},${dz}`;
+        const dm = this.getMeta(dx, dy, dz);
+        const isP = poweredKeys.has(dk);
+        const wasP = Boolean(dm & 8);
+        if (isP !== wasP) {
+          this.setMeta(dx, dy, dz, (dm & 7) | (isP ? 8 : 0), true);
+          if (isP && dispOut) dispOut.push([dx, dy, dz, dm & 3]);
+        }
+      }
 
       let changes = 0;
       const setEdit = (x, y, z, id) => {
@@ -1676,8 +1979,9 @@
       };
       const isSpruce = saplingId === 82;
       const isBirch = saplingId === 81;
-      const logId = isSpruce ? 46 : (isBirch ? 19 : 6);
-      const leafId = isSpruce ? 47 : 7;
+      const isCherry = saplingId === 323;
+      const logId = isCherry ? 218 : (isSpruce ? 46 : (isBirch ? 19 : 6));
+      const leafId = isCherry ? 219 : (isSpruce ? 47 : 7);
       const trunkH = (isSpruce ? 5 : 4) + (hash2(wx, wz, this.seed) & 1);
       for (let dy = 0; dy <= trunkH; dy++) setE(wx, wy + dy, wz, logId);
       const ls = wy + trunkH - (isSpruce ? 2 : 1);
@@ -1961,6 +2265,14 @@
       this.ridingHorse = false;
       this.statusSpeed = 1.0;
       this.moveSpeedNow = 0;
+      this.gliding = false;
+      this.glideBoost = 0;
+    }
+
+    boostElytra() {
+      if (!this.gliding) return;
+      this.glideBoost = 1.4;
+      this.vy = Math.max(this.vy, 5.2);
     }
 
     addLook(dyaw, dpitch) {
@@ -2041,11 +2353,17 @@
       const inWater = BLOCKS[feetBlock]?.liquid && feetBlock !== 49;
       const inLava = feetBlock === 49 || headBlock === 49;
       const onLadder = feetBlock === 66 || midBlock === 66;
-      const onRail = feetBlock === 83 || world.getBlock(Math.floor(this.x), Math.floor(this.y), Math.floor(this.z)) === 83;
+      const footAt = world.getBlock(Math.floor(this.x), Math.floor(this.y), Math.floor(this.z));
+      const onPoweredRail = feetBlock === 216 || footAt === 216;
+      const onRail = onPoweredRail || feetBlock === 83 || footAt === 83;
       this.inWater = Boolean(inWater);
       this.headInWater = Boolean(BLOCKS[headBlock]?.liquid && headBlock !== 49);
       this.inLava = Boolean(inLava);
       this.onLadder = onLadder;
+      if (this.onGround || this.flying || inWater || onLadder || !keys.hasElytra) {
+        this.gliding = false;
+      }
+      if (this.glideBoost > 0) this.glideBoost = Math.max(0, this.glideBoost - dt);
       if (this.inBoat && (keys.sneak || (!inWater && this.onGround))) {
         this.inBoat = false;
       }
@@ -2063,13 +2381,22 @@
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z + 0.36)) === 45 ||
         world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.5), Math.floor(this.z - 0.36)) === 45;
 
+      const glideActive = this.gliding && keys.hasElytra && !this.onGround && !this.flying && !inWater;
+      const pitchRad = (this.pitch * Math.PI) / 180;
+      const glideSpd = glideActive ? (11.5 + Math.max(-2, Math.sin(pitchRad) * 9.0) + (this.glideBoost > 0 ? 10.5 : 0)) : 0;
       const baseSpd = this.flying
         ? (keys.sprint ? 16 : 9.5)
-        : (this.inMinecart ? (onRail ? 11.0 : 3.0) : (this.ridingHorse ? 9.2 : (this.inBoat ? (inWater ? 8.5 : 3.2) : ((inWater || inLava) ? 2.6 : (onLadder ? 3.2 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4)))))));
+        : (glideActive
+          ? glideSpd
+          : (this.inMinecart ? (onPoweredRail ? 18.5 : (onRail ? 11.0 : 3.0)) : (this.ridingHorse ? 9.2 : (this.inBoat ? (inWater ? 8.5 : 3.2) : ((inWater || inLava) ? 2.6 : (onLadder ? 3.2 : (keys.sneak ? 2.0 : (keys.sprint ? 6.0 : 4.4))))))));
       const speed = baseSpd * (this.statusSpeed || 1.0);
 
       if (this.flying) {
         this.vy = (keys.jump ? speed * 0.75 : 0) - (keys.sneak ? speed * 0.75 : 0);
+      } else if (glideActive) {
+        const sink = -1.6 - Math.max(0, Math.sin(pitchRad) * 4.2);
+        this.vy = this.glideBoost > 0 ? Math.max(this.vy, 3.2) : Math.max(sink, this.vy - 9.0 * dt);
+        if (Math.abs(mx) + Math.abs(mz) < 0.05) { mx = fwdX; mz = fwdZ; }
       } else if (onLadder) {
         this.fallStartY = null;
         if (keys.jump || keys.forward) this.vy = 4.6;
@@ -2200,6 +2527,7 @@
     RECIPES,
     SHAPED_CRAFTING,
     SMELT_RECIPES,
+    SMITHING_UPGRADES,
     BREW_RECIPES,
     FUEL_VALUES,
     HOTBAR_BLOCKS,

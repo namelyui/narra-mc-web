@@ -1,9 +1,18 @@
 {
-  "name": "NarraMC Web",
+  "name": "NarraMC",
   "short_name": "NarraMC",
+  "description": "Free browser-native 3D voxel sandbox and survival multiplayer for phone & PC.",
   "start_url": "/",
-  "display": "fullscreen",
-  "orientation": "landscape",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117"
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e1218",
+  "theme_color": "#48b658",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

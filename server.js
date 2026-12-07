@@ -542,7 +542,7 @@ function createServer(options = {}) {
           const by = msg.y | 0;
           const bz = msg.z | 0;
           const blockId = msg.blockId | 0;
-          if (by < 1 || by > 127 || blockId < 0 || blockId > 15) return;
+          if (by < 1 || by > 127 || blockId < 0 || blockId > 255) return;
           const key = `${bx},${by},${bz}`;
           room.edits[key] = blockId;
           scheduleRoomSave(room);
