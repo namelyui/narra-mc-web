@@ -1420,6 +1420,13 @@ textarea {
   gap: 2px;
 }
 
+#surv-offhand-slot,
+.mc-slot {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
 .craft-bench-row {
   display: flex;
   align-items: center;
@@ -1567,6 +1574,19 @@ textarea {
 }
 
 @media (max-width: 768px) {
+  .hud-top {
+    right: 222px;
+    font-size: 11px;
+  }
+  .hud-banner {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-area {
+    bottom: max(138px, calc(128px + env(safe-area-inset-bottom)));
+    width: min(350px, calc(100vw - 20px));
+  }
   .dpad-grid {
     grid-template-columns: repeat(3, 44px);
     grid-template-rows: repeat(3, 44px);

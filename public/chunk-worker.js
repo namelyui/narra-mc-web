@@ -1,5 +1,5 @@
 /* Background chunk generation & light worker (offloads CPU from UI thread) */
-importScripts('/world.js?v=20261207v4');
+importScripts('/world.js?v=20261207v5');
 
 const { VoxelWorld } = self.NarraWorld;
 let world = null;
