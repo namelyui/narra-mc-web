@@ -20,7 +20,14 @@
     resScale: 1.0,
     fastLeaves: false,
     autoFps: false,
-    touchStyle: 'dpad',
+    touchStyle: 'joy_crosshair',
+    floatingJoy: true,
+    autoJump: true,
+    btnSize: 'md',
+    btnOpacity: 85,
+    swapJumpSneak: false,
+    touchVis: 'auto',
+    pickedTouchOnce: false,
     sensitivity: 0.16,
     fov: 75,
     soundEnabled: true,
@@ -31,7 +38,10 @@
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return { ...defaultSettings };
-      return { ...defaultSettings, ...JSON.parse(raw) };
+      const parsed = { ...defaultSettings, ...JSON.parse(raw) };
+      if (parsed.touchStyle === 'dpad') parsed.touchStyle = 'dpad_tap';
+      else if (parsed.touchStyle === 'joy') parsed.touchStyle = 'joy_crosshair';
+      return parsed;
     } catch {
       return { ...defaultSettings };
     }
@@ -56,7 +66,7 @@
   let authMode = 'login';
   let renderer = null;
   let gameSession = null;
-  let touchMode = 'auto'; // 'auto' | 'on' | 'off'
+  let touchMode = settings.touchVis || 'auto'; // 'auto' | 'on' | 'off'
 
   const nodeStore = {
     register: (u, p) => api('/api/register', { method: 'POST', body: JSON.stringify({ username: u, password: p }) }),
@@ -1189,7 +1199,8 @@
 
     const keys = {
       forward: false, back: false, left: false, right: false,
-      jump: false, sneak: false, sprint: false
+      jump: false, sneak: false, sprint: false,
+      analogX: 0, analogY: 0, autoJump: false
     };
 
     const session = {
@@ -1250,6 +1261,7 @@
     let touchMining = false;
     let touchSneak = false;
     let touchSprint = false;
+    let touchPickerOpen = false;
     let mouseHeld = null;
     let mouseHoldTimer = 0;
     let lastSpaceTap = 0;
@@ -1266,7 +1278,7 @@
     const projTmp = { x: 0, y: 0, visible: false };
 
     const isAnyModalOpen = () =>
-      session.paused || session.invOpen || session.chatOpen || session.dead ||
+      session.paused || session.invOpen || session.chatOpen || session.dead || touchPickerOpen ||
       Boolean(activeChestKey || activeFurnaceKey || activeServerWin);
 
     const triggerSwing = () => {
@@ -1287,13 +1299,18 @@
 
     const clearInputs = () => {
       keys.forward = keys.back = keys.left = keys.right = false;
+      keys.analogX = 0;
+      keys.analogY = 0;
       keys.jump = false;
       touchSneak = false;
       touchSprint = false;
       keys.sneak = false;
       keys.sprint = false;
       $('btn-sneak')?.classList.remove('active');
+      $('btn-sneak-right')?.classList.remove('active');
       $('btn-sprint')?.classList.remove('active');
+      $('joy-base')?.classList.remove('sprinting');
+      $('joy-sprint-tag')?.classList.add('hidden');
       $('dpad-up')?.classList.remove('pressed');
       $('dpad-down')?.classList.remove('pressed');
       $('dpad-left')?.classList.remove('pressed');
@@ -1318,18 +1335,35 @@
       $('held-item-view').classList.toggle('hidden', hidden || modalOpen);
     };
 
+    const applyTouchAppearance = () => {
+      const tc = $('touch-controls');
+      if (!tc) return;
+      const scaleMap = { sm: 0.85, md: 1.0, lg: 1.18 };
+      const sc = scaleMap[settings.btnSize] || 1.0;
+      const op = Math.max(0.4, Math.min(1.0, (Number(settings.btnOpacity) || 85) / 100));
+      tc.style.setProperty('--touch-scale', String(sc));
+      tc.style.setProperty('--touch-opacity', String(op));
+      $('touch-row-bottom')?.classList.toggle('swapped', Boolean(settings.swapJumpSneak));
+    };
+
     const syncTouchVisibility = () => {
       const active = isTouchActive();
       const modalOpen = isAnyModalOpen();
-      const useJoy = settings.touchStyle === 'joy';
+      const style = settings.touchStyle || 'joy_crosshair';
+      const isDpad = style === 'dpad_tap';
+      const isCrosshair = style === 'joy_crosshair';
       $('touch-controls').classList.toggle('hidden', !active || modalOpen);
-      $('mc-dpad')?.classList.toggle('hidden', useJoy);
-      $('joy-base')?.classList.toggle('hidden', !useJoy);
+      $('mc-dpad')?.classList.toggle('hidden', !isDpad);
+      $('joy-zone')?.classList.toggle('hidden', isDpad);
+      $('btn-sneak-right')?.classList.toggle('hidden', isDpad);
+      $('btn-break')?.classList.toggle('hidden', !isCrosshair && settings.touchVis !== 'on');
       $('btn-down').classList.toggle('hidden', !session.player.flying);
       $('btn-fly').classList.toggle('hidden', session.gameMode === 'survival' && !session.allowServerFly);
       $('btn-drop').classList.toggle('hidden', session.gameMode !== 'survival' && session.mode !== 'java-bridge');
       $('btn-sneak')?.classList.toggle('active', touchSneak);
+      $('btn-sneak-right')?.classList.toggle('active', touchSneak);
       $('btn-sprint')?.classList.toggle('active', touchSprint);
+      applyTouchAppearance();
     };
 
     function getHeldItemId() {
@@ -2392,19 +2426,54 @@
     function syncPauseControls() {
       $('pause-gamemode-wrap').classList.toggle('hidden', session.mode !== 'private');
       $('pause-gamemode').value = session.gameMode;
+      if ($('pause-auto-jump')) $('pause-auto-jump').value = settings.autoJump === false ? 'off' : 'on';
+      if ($('pause-show-coords')) $('pause-show-coords').value = session.showDebug ? 'on' : 'off';
+      if ($('pause-hide-hud')) $('pause-hide-hud').value = session.hideHud ? 'on' : 'off';
+      if ($('pause-touch-style')) $('pause-touch-style').value = settings.touchStyle || 'joy_crosshair';
+      if ($('pause-floating-joy')) $('pause-floating-joy').value = settings.floatingJoy === false ? 'off' : 'on';
+      if ($('pause-btn-size')) $('pause-btn-size').value = settings.btnSize || 'md';
+      if ($('pause-btn-opacity')) $('pause-btn-opacity').value = String(settings.btnOpacity || 85);
+      if ($('pause-btn-opacity-val')) $('pause-btn-opacity-val').textContent = `${settings.btnOpacity || 85}%`;
+      if ($('pause-swap-js')) $('pause-swap-js').value = settings.swapJumpSneak ? 'on' : 'off';
+      if ($('pause-touch-vis')) $('pause-touch-vis').value = settings.touchVis || 'auto';
       $('pause-sound').value = settings.soundEnabled === false ? 'off' : 'on';
       $('pause-music').value = settings.musicEnabled === false ? 'off' : 'on';
       $('pause-render-dist').value = String(settings.renderDist);
       $('pause-res-scale').value = String(settings.resScale);
       $('pause-graphics').value = settings.fastLeaves ? 'fast' : 'fancy';
       if ($('pause-auto-fps')) $('pause-auto-fps').value = settings.autoFps === true ? 'on' : 'off';
-      if ($('pause-touch-style')) $('pause-touch-style').value = settings.touchStyle === 'joy' ? 'joy' : 'dpad';
       $('pause-sens').value = String(Math.round((settings.sensitivity || 0.16) * 100));
       $('pause-sens-val').textContent = `${Math.round(((settings.sensitivity || 0.16) / 0.16) * 100)}%`;
       $('pause-fov').value = String(settings.fov || 75);
       $('pause-fov-val').textContent = String(settings.fov || 75);
+
+      if ($('pause-mode-pill')) $('pause-mode-pill').textContent = session.gameMode === 'survival' ? 'Survival' : 'Creative';
+      if ($('pause-dim-pill')) $('pause-dim-pill').textContent = session.dimension === 'nether' ? 'The Nether' : 'Overworld';
+      const pList = $('pause-players-list');
+      if (pList) {
+        pList.innerHTML = '';
+        const addP = (nm, col, tag) => {
+          const row = document.createElement('div');
+          row.className = 'tab-players-row';
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.style.background = col || '#38bdf8';
+          row.append(dot, document.createTextNode(tag ? `${nm} ${tag}` : nm));
+          pList.appendChild(row);
+        };
+        addP(currentUser?.username || 'Player', currentUser?.color, '(You)');
+        for (const rp of session.remotePlayers.values()) {
+          if (rp.kind === 'item') continue;
+          addP(rp.username || rp.name || 'Player', rp.color, '');
+        }
+      }
     }
     syncPauseControls();
+
+    function showPauseScreen(settingsMode = false) {
+      $('pause-main-view')?.classList.toggle('hidden', settingsMode);
+      $('pause-settings-view')?.classList.toggle('hidden', !settingsMode);
+    }
 
     function setPaused(val) {
       if (session.dead) val = false;
@@ -2414,6 +2483,7 @@
         $('inventory-overlay').classList.add('hidden');
         closeAuxiliaryWindows();
         clearInputs();
+        showPauseScreen(false);
         syncPauseControls();
       }
       $('pause-overlay').classList.toggle('hidden', !val);
@@ -3019,43 +3089,100 @@
       dpadEl.addEventListener('touchcancel', onDpadEnd);
     }
 
-    // Optional Analog Joystick & Bedrock Look / Tap-to-Place / Hold-to-Mine Zone
+    // First-Time Mobile Control Picker
+    const pickerEl = $('touch-picker-overlay');
+    if (pickerEl) {
+      pickerEl.querySelectorAll('[data-pick]').forEach((card) => {
+        card.onclick = () => {
+          settings.touchStyle = card.dataset.pick || 'joy_crosshair';
+          settings.pickedTouchOnce = true;
+          saveSettings(settings);
+          touchPickerOpen = false;
+          pickerEl.classList.add('hidden');
+          syncTouchVisibility();
+          syncHudVisibility();
+        };
+      });
+      if (isTouchActive() && !settings.pickedTouchOnce) {
+        touchPickerOpen = true;
+        pickerEl.classList.remove('hidden');
+        syncTouchVisibility();
+        syncHudVisibility();
+      }
+    }
+
+    // Floating / Fixed 360° Analog Push-to-Sprint Joystick & Mode-Aware Look Zone
+    const joyZone = $('joy-zone');
     const joyBase = $('joy-base');
     const joyKnob = $('joy-knob');
+    const joySprintTag = $('joy-sprint-tag');
     let joyTouchId = null;
+    let joySprint = false;
+    let joyCenterX = 0, joyCenterY = 0;
     let lookTouchId = null;
     let lookLastX = 0, lookLastY = 0;
     let lookStartX = 0, lookStartY = 0, lookStartTime = 0, lookMoved = false;
     let lookHoldTimer = null, lookHoldMining = false;
 
     const updateJoy = (clientX, clientY) => {
-      const rect = joyBase.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const maxR = rect.width * 0.42;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
+      const w = joyBase.offsetWidth || 112;
+      const maxR = w * 0.42;
+      let dx = clientX - joyCenterX;
+      let dy = clientY - joyCenterY;
       const dist = Math.hypot(dx, dy);
+      const sprintAllowed = session.gameMode !== 'survival' || session.hunger > 6;
+      joySprint = Boolean(sprintAllowed && dist >= maxR * 1.15 && dy < -maxR * 0.45);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      const nx = dx / maxR;
-      const ny = dy / maxR;
-      keys.forward = ny < -0.25;
-      keys.back = ny > 0.25;
-      keys.left = nx < -0.25;
-      keys.right = nx > 0.25;
+      joyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      const nx = Math.max(-1, Math.min(1, dx / maxR));
+      const ny = Math.max(-1, Math.min(1, dy / maxR));
+      keys.analogX = Math.abs(nx) < 0.08 ? 0 : nx;
+      keys.analogY = Math.abs(ny) < 0.08 ? 0 : ny;
+      keys.forward = ny < -0.35;
+      keys.back = ny > 0.35;
+      keys.left = nx < -0.35;
+      keys.right = nx > 0.35;
+      keys.sprint = touchSprint || joySprint;
+      joyBase.classList.toggle('sprinting', joySprint);
+      joySprintTag?.classList.toggle('hidden', !joySprint);
     };
 
     const resetJoy = () => {
       joyTouchId = null;
-      joyKnob.style.transform = 'translate(0px, 0px)';
+      joySprint = false;
+      keys.analogX = 0;
+      keys.analogY = 0;
       keys.forward = keys.back = keys.left = keys.right = false;
+      keys.sprint = touchSprint;
+      joyKnob.style.transform = 'translate(0px, 0px)';
+      joyBase.style.left = '';
+      joyBase.style.top = '';
+      joyBase.style.bottom = '';
+      joyBase.classList.remove('sprinting');
+      joySprintTag?.classList.add('hidden');
     };
 
     const onJoyStart = (e) => {
       e.preventDefault();
       const t = e.changedTouches[0];
       joyTouchId = t.identifier;
+      const size = joyBase.offsetWidth || 112;
+      const half = size * 0.5;
+      if (settings.floatingJoy !== false) {
+        const minX = half + 12;
+        const maxX = Math.max(minX, window.innerWidth * 0.42 - half);
+        const minY = half + 54;
+        const maxY = Math.max(minY, window.innerHeight - half - 58);
+        joyCenterX = Math.max(minX, Math.min(maxX, t.clientX));
+        joyCenterY = Math.max(minY, Math.min(maxY, t.clientY));
+        joyBase.style.left = `${(joyCenterX - half).toFixed(0)}px`;
+        joyBase.style.top = `${(joyCenterY - half).toFixed(0)}px`;
+        joyBase.style.bottom = 'auto';
+      } else {
+        const rect = joyBase.getBoundingClientRect();
+        joyCenterX = rect.left + rect.width / 2;
+        joyCenterY = rect.top + rect.height / 2;
+      }
       updateJoy(t.clientX, t.clientY);
     };
     const onJoyMove = (e) => {
@@ -3069,10 +3196,12 @@
       }
     };
 
-    joyBase.addEventListener('touchstart', onJoyStart, { passive: false });
-    joyBase.addEventListener('touchmove', onJoyMove, { passive: false });
-    joyBase.addEventListener('touchend', onJoyEnd);
-    joyBase.addEventListener('touchcancel', onJoyEnd);
+    if (joyZone) {
+      joyZone.addEventListener('touchstart', onJoyStart, { passive: false });
+      joyZone.addEventListener('touchmove', onJoyMove, { passive: false });
+      joyZone.addEventListener('touchend', onJoyEnd);
+      joyZone.addEventListener('touchcancel', onJoyEnd);
+    }
 
     const lookZone = $('touch-look-zone');
     const clearLookHold = () => {
@@ -3097,21 +3226,25 @@
         lookStartTime = performance.now();
         lookMoved = false;
         clearLookHold();
-        lookHoldTimer = setTimeout(() => {
-          lookHoldTimer = null;
-          if (!lookMoved && session.running && !isAnyModalOpen()) {
-            if (tryAttackEntity()) return;
-            if (session.gameMode === 'survival') {
-              lookHoldMining = true;
-              touchMining = true;
-            } else {
-              breakTargetBlock();
+        const tapScreenEnabled = (settings.touchStyle || 'joy_crosshair') !== 'joy_crosshair';
+        if (tapScreenEnabled) {
+          lookHoldTimer = setTimeout(() => {
+            lookHoldTimer = null;
+            if (!lookMoved && session.running && !isAnyModalOpen()) {
+              if (tryAttackEntity()) return;
+              if (session.gameMode === 'survival') {
+                lookHoldMining = true;
+                touchMining = true;
+              } else {
+                breakTargetBlock();
+              }
             }
-          }
-        }, 260);
+          }, 260);
+        }
       }
     };
     const onLookMove = (e) => {
+      const touchSens = (settings.sensitivity || 0.16) * 2.0;
       for (const t of e.changedTouches) {
         if (t.identifier === lookTouchId) {
           e.preventDefault();
@@ -3123,16 +3256,17 @@
           const dy = t.clientY - lookLastY;
           lookLastX = t.clientX;
           lookLastY = t.clientY;
-          session.player.addLook(dx * 0.32, dy * 0.32);
+          session.player.addLook(dx * touchSens, dy * touchSens);
         }
       }
     };
     const onLookEnd = (e) => {
+      const tapScreenEnabled = (settings.touchStyle || 'joy_crosshair') !== 'joy_crosshair';
       for (const t of e.changedTouches) {
         if (t.identifier === lookTouchId) {
           const wasMining = lookHoldMining;
           clearLookHold();
-          if (!wasMining && !lookMoved && performance.now() - lookStartTime < 260 && session.running && !isAnyModalOpen()) {
+          if (tapScreenEnabled && !wasMining && !lookMoved && performance.now() - lookStartTime < 260 && session.running && !isAnyModalOpen()) {
             placeTargetBlock();
           }
           lookTouchId = null;
@@ -3171,12 +3305,12 @@
       touchSneak = !touchSneak;
       keys.sneak = touchSneak;
       $('btn-sneak')?.classList.toggle('active', touchSneak);
+      $('btn-sneak-right')?.classList.toggle('active', touchSneak);
     };
-    $('btn-sneak').addEventListener('touchstart', toggleTouchSneak, { passive: false });
-    $('btn-sneak').onclick = (e) => {
-      if (e.pointerType === 'touch') return;
-      toggleTouchSneak(e);
-    };
+    $('btn-sneak')?.addEventListener('touchstart', toggleTouchSneak, { passive: false });
+    if ($('btn-sneak')) $('btn-sneak').onclick = (e) => { if (e.pointerType !== 'touch') toggleTouchSneak(e); };
+    $('btn-sneak-right')?.addEventListener('touchstart', toggleTouchSneak, { passive: false });
+    if ($('btn-sneak-right')) $('btn-sneak-right').onclick = (e) => { if (e.pointerType !== 'touch') toggleTouchSneak(e); };
     $('btn-sprint').onclick = () => {
       touchSprint = !touchSprint;
       if (touchSprint && session.gameMode === 'survival' && session.hunger <= 6) touchSprint = false;
@@ -3596,6 +3730,7 @@
       $('underwater-tint').classList.add('hidden');
       $('damage-flash').classList.add('hidden');
       $('inventory-overlay').classList.add('hidden');
+      $('touch-picker-overlay')?.classList.add('hidden');
       $('death-overlay').classList.add('hidden');
       $('mine-bar').classList.add('hidden');
       $('tab-players').classList.add('hidden');
@@ -3660,11 +3795,76 @@
     }
     if ($('pause-touch-style')) {
       $('pause-touch-style').onchange = (e) => {
-        settings.touchStyle = e.target.value === 'joy' ? 'joy' : 'dpad';
+        settings.touchStyle = e.target.value || 'joy_crosshair';
+        settings.pickedTouchOnce = true;
         saveSettings(settings);
         syncTouchVisibility();
       };
     }
+    if ($('pause-auto-jump')) {
+      $('pause-auto-jump').onchange = (e) => {
+        settings.autoJump = e.target.value !== 'off';
+        saveSettings(settings);
+      };
+    }
+    if ($('pause-show-coords')) {
+      $('pause-show-coords').onchange = (e) => {
+        session.showDebug = e.target.value === 'on';
+        $('debug-panel').classList.toggle('hidden', !session.showDebug);
+      };
+    }
+    if ($('pause-hide-hud')) {
+      $('pause-hide-hud').onchange = (e) => {
+        session.hideHud = e.target.value === 'on';
+        syncHudVisibility();
+      };
+    }
+    if ($('pause-floating-joy')) {
+      $('pause-floating-joy').onchange = (e) => {
+        settings.floatingJoy = e.target.value !== 'off';
+        saveSettings(settings);
+      };
+    }
+    if ($('pause-btn-size')) {
+      $('pause-btn-size').onchange = (e) => {
+        settings.btnSize = e.target.value || 'md';
+        saveSettings(settings);
+        applyTouchAppearance();
+      };
+    }
+    if ($('pause-btn-opacity')) {
+      $('pause-btn-opacity').oninput = (e) => {
+        const v = Number(e.target.value) || 85;
+        settings.btnOpacity = v;
+        if ($('pause-btn-opacity-val')) $('pause-btn-opacity-val').textContent = `${v}%`;
+        saveSettings(settings);
+        applyTouchAppearance();
+      };
+    }
+    if ($('pause-swap-js')) {
+      $('pause-swap-js').onchange = (e) => {
+        settings.swapJumpSneak = e.target.value === 'on';
+        saveSettings(settings);
+        applyTouchAppearance();
+      };
+    }
+    if ($('pause-touch-vis')) {
+      $('pause-touch-vis').onchange = (e) => {
+        settings.touchVis = e.target.value || 'auto';
+        touchMode = settings.touchVis;
+        saveSettings(settings);
+        syncTouchVisibility();
+      };
+    }
+    if ($('open-settings-btn')) $('open-settings-btn').onclick = () => showPauseScreen(true);
+    if ($('settings-back-btn')) $('settings-back-btn').onclick = () => showPauseScreen(false);
+    document.querySelectorAll('#pause-settings-view .mc-tab').forEach((tabBtn) => {
+      tabBtn.onclick = () => {
+        const key = tabBtn.dataset.tab;
+        document.querySelectorAll('#pause-settings-view .mc-tab').forEach((b) => b.classList.toggle('active', b === tabBtn));
+        document.querySelectorAll('#pause-settings-view .mc-tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== `pane-${key}`));
+      };
+    });
     if ($('pause-pack-input')) {
       $('pause-pack-input').onchange = (e) => {
         const file = e.target.files?.[0];
@@ -3710,10 +3910,12 @@
     };
 
     $('resume-btn').onclick = () => setPaused(false);
-    $('toggle-touch-pause').onclick = () => {
-      touchMode = isTouchActive() ? 'off' : 'on';
-      syncTouchVisibility();
-    };
+    if ($('toggle-touch-pause')) {
+      $('toggle-touch-pause').onclick = () => {
+        touchMode = isTouchActive() ? 'off' : 'on';
+        syncTouchVisibility();
+      };
+    }
     $('exit-world-btn').onclick = exitToLobby;
 
     window.addEventListener('resize', resize);
@@ -3731,7 +3933,7 @@
     let lastTs = performance.now();
     let fpsFrames = 0, fpsClock = 0, fps = 60, netClock = 0, envClock = 0;
     let autoFpsFrames = 0, autoFpsClock = 0, autoFpsCooldown = 6.0, lowFpsStreak = 0;
-    let cropClock = 0, plateClock = 0;
+    let cropClock = 0, plateClock = 0, ctxLblClock = 0, lastPlaceLbl = '🧱';
     let stepDist = 0, swimClock = 0, wasInWater = false, mobAudioClock = 5;
     let curFov = settings.fov || 75;
 
@@ -3978,6 +4180,7 @@
       }
 
       if (!isAnyModalOpen()) {
+        keys.autoJump = Boolean(settings.autoJump !== false && isTouchActive());
         session.player.update(dt, session.world, keys);
         const targetFov = (settings.fov || 75) + ((keys.sprint && keys.forward && !session.player.flying) ? 6 : 0);
         curFov += (targetFov - curFov) * Math.min(1, dt * 10);
@@ -4154,6 +4357,29 @@
         session.player.x, session.player.y + session.player.eyeHeight, session.player.z,
         dir.x, dir.y, dir.z, 5.0
       );
+
+      // Throttled smart action button label (zero per-frame allocations)
+      if (isTouchActive()) {
+        ctxLblClock += dt;
+        if (ctxLblClock >= 0.16) {
+          ctxLblClock = 0;
+          const heldId = getHeldItemId();
+          const heldDef = getItemDef(heldId);
+          let nextLbl = '🧱';
+          if (heldId === 134) nextLbl = 'Shoot';
+          else if (session.gameMode === 'survival' && heldDef?.food > 0 && session.hunger < 20) nextLbl = 'Eat';
+          else if (hit.hit && !keys.sneak && BLOCKS[hit.blockId]?.interactive) nextLbl = 'Open';
+          else if (session.mobs) {
+            const hm = session.mobs.hitTest(session.player.x, session.player.y + session.player.eyeHeight, session.player.z, dir.x, dir.y, dir.z, 4.2);
+            if (hm && hm.mob.type === 'wolf') nextLbl = hm.mob.tamed ? (hm.mob.sitting ? 'Follow' : 'Sit') : 'Tame';
+          }
+          if (nextLbl !== lastPlaceLbl) {
+            lastPlaceLbl = nextLbl;
+            const lblEl = $('btn-place-lbl');
+            if (lblEl) lblEl.textContent = nextLbl;
+          }
+        }
+      }
 
       if (session.gameMode === 'survival' && !isAnyModalOpen()) {
         const miningActive = (mouseHeld === 0 && (document.pointerLockElement === canvas || isTouchActive())) || touchMining;

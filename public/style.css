@@ -643,6 +643,61 @@ textarea {
 .t-btn.blue { background: rgba(40, 115, 200, 0.62); }
 .t-btn.green { background: rgba(55, 145, 65, 0.65); }
 
+/* Floating Joystick Zone & Sprint Ring */
+.joy-zone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 44vw;
+  height: 58dvh;
+  z-index: 17;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.joy-sprint-tag {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(34, 197, 94, 0.9);
+  color: #052e16;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.joy-base.sprinting {
+  border-color: #4ade80;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.55);
+}
+
+.touch-controls {
+  --touch-scale: 1;
+  --touch-opacity: 0.85;
+}
+
+.mc-dpad, .joy-base, .touch-actions {
+  opacity: var(--touch-opacity, 0.85);
+}
+
+.mc-dpad {
+  transform: scale(var(--touch-scale, 1));
+  transform-origin: bottom left;
+}
+
+.touch-actions {
+  transform: scale(var(--touch-scale, 1));
+  transform-origin: bottom right;
+}
+
+.touch-row-bottom.swapped {
+  flex-direction: row-reverse;
+}
+
 .pause-overlay {
   position: fixed;
   inset: 0;
@@ -1403,4 +1458,233 @@ textarea {
     height: 48px;
     font-size: 15px;
   }
+}
+
+/* Minecraft Bedrock Pause Menu & Tabbed Settings */
+.mc-pause-shell {
+  width: min(640px, 95vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #2b303c;
+  border: 3px solid #11141a;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 18px 44px rgba(0, 0, 0, 0.68);
+  border-radius: 6px;
+  padding: 18px;
+  color: #f1f5f9;
+  text-align: left;
+}
+
+.mc-heading {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+}
+
+.mc-pause-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.mc-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mc-btn {
+  width: 100%;
+  padding: 10px 14px;
+  background: #4d5566;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.94rem;
+  border: 2px solid #151921;
+  border-radius: 3px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22), inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.mc-btn:hover { background: #5a6478; }
+.mc-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.mc-btn.mc-green { background: #3c8527; }
+.mc-btn.mc-green:hover { background: #489e30; }
+.mc-btn.mc-danger { background: #9e2a2b; }
+.mc-btn.mc-danger:hover { background: #b83435; }
+.mc-btn-sm { width: auto; padding: 6px 12px; font-size: 0.84rem; }
+
+.mc-world-card {
+  background: #1d212b;
+  border: 2px solid #11141a;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+
+.mc-card-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+.mc-world-name {
+  margin: 4px 0 8px;
+  font-size: 1.05rem;
+  color: #ffffff;
+}
+
+.mc-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mc-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+  font-size: 0.84rem;
+}
+
+.mc-settings-shell {
+  width: min(760px, 96vw);
+  height: min(520px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+}
+
+.mc-settings-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #161a22;
+}
+
+.mc-settings-split {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.mc-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mc-tab {
+  text-align: left;
+  padding: 9px 10px;
+  background: #212632;
+  color: #cbd5e1;
+  border: 2px solid #14171f;
+  border-left: 4px solid transparent;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.mc-tab:hover { background: #313847; color: #fff; }
+.mc-tab.active {
+  background: #3a4254;
+  color: #ffffff;
+  border-left-color: #4ade80;
+}
+
+.mc-settings-body {
+  background: #1e222d;
+  border: 2px solid #12151c;
+  border-radius: 4px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.mc-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.88rem;
+}
+
+.mc-setting-row:last-child { border-bottom: none; }
+.mc-setting-row select, .mc-setting-row input[type="range"] {
+  width: 210px;
+  max-width: 55%;
+}
+
+.mc-setting-col {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.picker-shell {
+  width: min(680px, 95vw);
+  text-align: center;
+}
+
+.touch-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.picker-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 10px;
+  background: #1e2330;
+  border: 2px solid #3c465d;
+  border-radius: 6px;
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-card:hover {
+  border-color: #4ade80;
+  background: #273042;
+}
+
+.picker-card strong {
+  font-size: 0.92rem;
+  color: #4ade80;
+}
+
+.picker-card small {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .mc-pause-grid { grid-template-columns: 1fr; }
+  .mc-settings-split { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .mc-sidebar { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .mc-tab { white-space: nowrap; border-left-width: 2px; border-bottom: 3px solid transparent; }
+  .mc-tab.active { border-left-color: #14171f; border-bottom-color: #4ade80; }
+  .touch-picker-grid { grid-template-columns: 1fr; }
+  .mc-setting-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .mc-setting-row select, .mc-setting-row input[type="range"] { width: 100%; max-width: 100%; }
 }

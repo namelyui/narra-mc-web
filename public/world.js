@@ -1275,12 +1275,21 @@
       const rightZ = -Math.sin(rad);
 
       let mx = 0, mz = 0;
-      if (keys.forward) { mx += fwdX; mz += fwdZ; }
-      if (keys.back)    { mx -= fwdX; mz -= fwdZ; }
-      if (keys.right)   { mx += rightX; mz += rightZ; }
-      if (keys.left)    { mx -= rightX; mz -= rightZ; }
-      const len = Math.hypot(mx, mz);
-      if (len > 1e-6) { mx /= len; mz /= len; }
+      const ax = keys.analogX || 0;
+      const ay = keys.analogY || 0;
+      if (Math.abs(ax) > 0.05 || Math.abs(ay) > 0.05) {
+        mx = fwdX * (-ay) + rightX * ax;
+        mz = fwdZ * (-ay) + rightZ * ax;
+        const len = Math.hypot(mx, mz);
+        if (len > 1.0) { mx /= len; mz /= len; }
+      } else {
+        if (keys.forward) { mx += fwdX; mz += fwdZ; }
+        if (keys.back)    { mx -= fwdX; mz -= fwdZ; }
+        if (keys.right)   { mx += rightX; mz += rightZ; }
+        if (keys.left)    { mx -= rightX; mz -= rightZ; }
+        const len = Math.hypot(mx, mz);
+        if (len > 1e-6) { mx /= len; mz /= len; }
+      }
 
       const feetBlock = world.getBlock(Math.floor(this.x), Math.floor(this.y + 0.3), Math.floor(this.z));
       const headBlock = world.getBlock(Math.floor(this.x), Math.floor(this.y + this.eyeHeight), Math.floor(this.z));
@@ -1314,6 +1323,7 @@
 
       const ledgeGuard = !this.flying && !inWater && keys.sneak && this.onGround;
       const oldX = this.x, oldZ = this.z;
+      let blockedHoriz = false;
       const nx = this.x + mx * speed * dt;
       if (!this.collides(world, nx, this.y, this.z)) {
         if (!ledgeGuard || this.collides(world, nx, this.y - 0.6, this.z)) {
@@ -1324,7 +1334,11 @@
         if (hitB && (hitB.shape === 'slab' || hitB.shape === 'stairs')) {
           this.x = nx;
           this.y += 0.51;
+        } else {
+          blockedHoriz = true;
         }
+      } else {
+        blockedHoriz = true;
       }
 
       const nz = this.z + mz * speed * dt;
@@ -1337,6 +1351,20 @@
         if (hitB && (hitB.shape === 'slab' || hitB.shape === 'stairs')) {
           this.z = nz;
           this.y += 0.51;
+        } else {
+          blockedHoriz = true;
+        }
+      } else {
+        blockedHoriz = true;
+      }
+
+      if (
+        blockedHoriz && keys.autoJump && this.onGround && !this.flying &&
+        !inWater && !keys.sneak && (mx * mx + mz * mz > 0.08)
+      ) {
+        if (!this.collides(world, this.x + mx * 0.45, this.y + 1.05, this.z + mz * 0.45)) {
+          this.vy = 8.4;
+          this.onGround = false;
         }
       }
 
